@@ -1,0 +1,587 @@
+{
+  "schema_version": 1,
+  "notice": "Starter ledger; add tool and auxiliary skill requirements and real executed test identifiers. No product PASS issued.",
+  "requirements": [
+    {
+      "id": "REL-001",
+      "mandatory": true,
+      "description": "Clean Windows install and first launch using documented command, no developer-specific paths or existing cache required",
+      "required_evidence": "Clean checkout install logs, startup timings, fresh browser trace",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-002",
+      "mandatory": true,
+      "description": "Pinned, compatible Python and Node dependencies; no dependency on global packages other than documented runtimes",
+      "required_evidence": "Lockfiles, clean environment `pip check`, frontend clean build, dependency inventory",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-003",
+      "mandatory": true,
+      "description": "All 20 stages and skills present, wired, tested; every registered tool has actual implementation and scoped permission",
+      "required_evidence": "Registry parity tests, stage transition matrix, actual stage artifacts",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-004",
+      "mandatory": true,
+      "description": "Real Gemini adapter, correct model, no paid fallback, controlled external consent, valid tool calls and structured outputs",
+      "required_evidence": "Authorized live smoke report, fixture quota and schema-failure tests",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-005",
+      "mandatory": true,
+      "description": "Exact selected-paper identity, authorized acquisition, missing-source handling, source immutability",
+      "required_evidence": "Discovery/acquisition fixture tests and authorized live provider smoke",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-006",
+      "mandatory": true,
+      "description": "PDF extraction and page-level provenance, tables and uncertain extraction visibly marked",
+      "required_evidence": "Parser fixture outputs and verified page comparisons",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-007",
+      "mandatory": true,
+      "description": "Hybrid RAG, reranking, evidence scope, no-answer behavior, deterministic provenance",
+      "required_evidence": "Gold retrieval report with actual metrics; Recall@10 >= 0.85 initial target",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-008",
+      "mandatory": true,
+      "description": "Original numerical results reproducible; no fabricated metrics or unsupported novelty",
+      "required_evidence": "Recipe replay, hash and units tests, negative fixtures",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-009",
+      "mandatory": true,
+      "description": "All substantive scientific claims verified or excluded/qualified; contradictory evidence retained",
+      "required_evidence": "Claim validation and reviewer reports, adversarial unsupported-claim tests",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-010",
+      "mandatory": true,
+      "description": "Exact revision approvals and hard export gates enforced server-side",
+      "required_evidence": "Stale-hash, direct API bypass, blocked export and revision tests",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-011",
+      "mandatory": true,
+      "description": "Valid manuscript, citations, bibliography, figures, safe TeX and PDF export for reference fixture",
+      "required_evidence": "Actual PDF compilation log, source bundle, page and citation inspection",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-012",
+      "mandatory": true,
+      "description": "Crash recovery, cancel, pause, resume, replay, duplicate prevention, persisted event history",
+      "required_evidence": "Fault-injection tests using actual worker process; before/after hashes",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-013",
+      "mandatory": true,
+      "description": "Security boundaries hold, no secrets exposed, no arbitrary execution, cross-project isolation",
+      "required_evidence": "Security tests and secret/dependency audit; no unresolved critical/high exploitable findings",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-014",
+      "mandatory": true,
+      "description": "All nine UI routes render and operate against production API with truthful state (chapter 33 adds UI-09)",
+      "required_evidence": "Production-build Playwright reports, action coverage matrix",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-015",
+      "mandatory": true,
+      "description": "Visual identity, typography, responsive layout, motion and quality gates in chapter 26 pass",
+      "required_evidence": "Screenshots, visual baseline diffs, manual review rubric and recording",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-016",
+      "mandatory": true,
+      "description": "Keyboard, reduced motion, contrast, no WebGL and error-state behavior",
+      "required_evidence": "axe and manual keyboard/contrast checks, accessibility test reports",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-017",
+      "mandatory": true,
+      "description": "Startup, memory, responsiveness and performance budgets measured",
+      "required_evidence": "Cold/warm benchmark, hardware and environment manifest",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-018",
+      "mandatory": true,
+      "description": "MCP component discovery attempted and provenance/licenses documented; offline runtime verified",
+      "required_evidence": "MCP readiness report, component manifest, offline browser trace",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-019",
+      "mandatory": true,
+      "description": "Real user setup, troubleshooting and backup/restore documented and exercised",
+      "required_evidence": "README walkthrough and recovery drill",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-020",
+      "mandatory": true,
+      "description": "All required checks green on final source revision, no silent skips or fixture substitution",
+      "required_evidence": "Signed-off local release report (content hashes, not a cryptographic signature unless implemented)",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-021",
+      "mandatory": true,
+      "description": "Clean Windows embedded graph install; persisted nodes and edges survive process restart; parameterized traversal and canonical reconciliation tests; no Docker/server",
+      "required_evidence": "Clean Windows embedded graph install; persisted nodes and edges survive process restart; parameterized traversal and canonical reconciliation tests; no Docker/server",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-022",
+      "mandatory": true,
+      "description": "Every approved draft has exact ancestry and traceable evidence; revision branch/concurrency/cancel tests; unchanged scientific claims preserved; changed claims reverified",
+      "required_evidence": "Every approved draft has exact ancestry and traceable evidence; revision branch/concurrency/cancel tests; unchanged scientific claims preserved; changed claims reverified",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-023",
+      "mandatory": true,
+      "description": "Mandatory master-agent memory retrieval before revision; golden graph+hybrid recall questions including stale, conflicting, rejected and cross-project memories; trace includes canonical source IDs",
+      "required_evidence": "Mandatory master-agent memory retrieval before revision; golden graph+hybrid recall questions including stale, conflicting, rejected and cross-project memories; trace includes canonical source IDs",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-024",
+      "mandatory": true,
+      "description": "Rebuild from SQLite/outbox yields equivalent graph after interrupted projection, duplicated event and corrupted graph; loss of projections cannot destroy accepted drafts",
+      "required_evidence": "Rebuild from SQLite/outbox yields equivalent graph after interrupted projection, duplicated event and corrupted graph; loss of projections cannot destroy accepted drafts",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-025",
+      "mandatory": true,
+      "description": "Policy learning cannot activate itself; holdout comparison, negative fixture, approval hash, scope, stale evaluation, rollback, revoked policy pause and no guardrail weakening tests",
+      "required_evidence": "Policy learning cannot activate itself; holdout comparison, negative fixture, approval hash, scope, stale evaluation, rollback, revoked policy pause and no guardrail weakening tests",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-026",
+      "mandatory": true,
+      "description": "Mnemosyne and integrated timeline/diff/lesson views use actual persisted state; production UI screenshots, keyboard navigation, no fake progress; bounded graph performance",
+      "required_evidence": "Mnemosyne and integrated timeline/diff/lesson views use actual persisted state; production UI screenshots, keyboard navigation, no fake progress; bounded graph performance",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-027",
+      "mandatory": true,
+      "description": "Real revision of a local fixture end-to-end after full process shutdown; original version unchanged, exact diff and evidence lineage present; export blocked until new approval",
+      "required_evidence": "Real revision of a local fixture end-to-end after full process shutdown; original version unchanged, exact diff and evidence lineage present; export blocked until new approval",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-028",
+      "mandatory": true,
+      "description": "Official versioned rank provenance; valid A*/A/B fixtures accepted, C/unranked/unknown/workshop/poster/ambiguous identities rejected; actual live lookup for at least one eligible venue; published full-paper identity check",
+      "required_evidence": "Official versioned rank provenance; valid A*/A/B fixtures accepted, C/unranked/unknown/workshop/poster/ambiguous identities rejected; actual live lookup for at least one eligible venue; published full-paper identity check",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-029",
+      "mandatory": true,
+      "description": "Real eligible exemplar processing, rights enforcement, profile observations traceable to page/paragraph; two-lane RAG isolation; 5 eligible profiled sources for calibrated reference project, or explicit blocker; authorized live discovery/acquisition/profile smoke",
+      "required_evidence": "Real eligible exemplar processing, rights enforcement, profile observations traceable to page/paragraph; two-lane RAG isolation; 5 eligible profiled sources for calibrated reference project, or explicit blocker; authorized live discovery/acquisition/profile smoke",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-030",
+      "mandatory": true,
+      "description": "Originality and scientific fidelity: exact-copy and near-copy fixtures flagged; normal domain vocabulary handled; style-only citation misuse rejected; numeric/claim strengthening invalidates approval; final manuscript hash binding",
+      "required_evidence": "Originality and scientific fidelity: exact-copy and near-copy fixtures flagged; normal domain vocabulary handled; style-only citation misuse rejected; numeric/claim strengthening invalidates approval; final manuscript hash binding",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-031",
+      "mandatory": true,
+      "description": "Graph-aware manuscript revision preserves prior facts, recalls prior style findings, creates versioned profile/lesson, rejects regressions and requires approval; evaluated candidate never self-activates",
+      "required_evidence": "Graph-aware manuscript revision preserves prior facts, recalls prior style findings, creates versioned profile/lesson, rejects regressions and requires approval; evaluated candidate never self-activates",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "REL-032",
+      "mandatory": true,
+      "description": "Production UI style inspectors, source links, rank provenance, profile approval, scoped revisions, originality review and all degraded states; screenshot and browser interaction evidence; nine screens remain functional",
+      "required_evidence": "Production UI style inspectors, source links, rank provenance, profile approval, scoped revisions, originality review and all degraded states; screenshot and browser interaction evidence; nine screens remain functional",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-01",
+      "mandatory": true,
+      "description": "workspace-init",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-02",
+      "mandatory": true,
+      "description": "research-ingestion",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-03",
+      "mandatory": true,
+      "description": "research-planning",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-04",
+      "mandatory": true,
+      "description": "search-strategy",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-05",
+      "mandatory": true,
+      "description": "paper-discovery",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-06",
+      "mandatory": true,
+      "description": "paper-screening",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-07",
+      "mandatory": true,
+      "description": "paper-acquisition",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-08",
+      "mandatory": true,
+      "description": "document-parsing",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-09",
+      "mandatory": true,
+      "description": "rag-indexing",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-10",
+      "mandatory": true,
+      "description": "evidence-extraction",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-11",
+      "mandatory": true,
+      "description": "literature-synthesis",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-12",
+      "mandatory": true,
+      "description": "experimental-analysis",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-13",
+      "mandatory": true,
+      "description": "novelty-analysis",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-14",
+      "mandatory": true,
+      "description": "paper-outlining",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-15",
+      "mandatory": true,
+      "description": "scientific-writing",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-16",
+      "mandatory": true,
+      "description": "figure-generation",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-17",
+      "mandatory": true,
+      "description": "peer-review",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-18",
+      "mandatory": true,
+      "description": "citation-verification",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-19",
+      "mandatory": true,
+      "description": "scientific-revision",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "STG-20",
+      "mandatory": true,
+      "description": "paper-export",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-01",
+      "mandatory": true,
+      "description": "Project Launchpad",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-02",
+      "mandatory": true,
+      "description": "Mission Control",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-03",
+      "mandatory": true,
+      "description": "Literature Vault",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-04",
+      "mandatory": true,
+      "description": "Evidence Atlas",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-05",
+      "mandatory": true,
+      "description": "Experiment Laboratory",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-06",
+      "mandatory": true,
+      "description": "Manuscript Studio",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-07",
+      "mandatory": true,
+      "description": "Review Tribunal",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-08",
+      "mandatory": true,
+      "description": "System Control",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    },
+    {
+      "id": "UI-09",
+      "mandatory": true,
+      "description": "Mnemosyne",
+      "status": "NOT_RUN",
+      "implementation": [],
+      "tests": [],
+      "evidence": []
+    }
+  ]
+}

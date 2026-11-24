@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.agents/mcp_config.json
+*.local.json
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+web/out/
+projects/
+artifacts/
+*.sqlite*
+*.db

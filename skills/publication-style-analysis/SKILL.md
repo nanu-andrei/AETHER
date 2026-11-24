@@ -1,0 +1,9 @@
+---
+name: publication-style-analysis
+description: Discover, verify and abstract rhetorical patterns from ranked full papers.
+---
+
+Front matter `name: publication-style-analysis`; description: discover, verify and abstract rhetorical patterns from relevant ranked full research papers without copying text or weakening claim standards. Inputs: research domain, target venue/article type, selected papers, approved ranking snapshot, rights settings and prior profile version. Tools: `search_ranked_exemplars`, `verify_venue_rank`, `verify_publication_track`, authorized discovery/acquisition tools, `get_exemplar_metrics`, `record_move_observation`, `propose_style_profile`, `get_applicable_lessons`. Procedure: search actual publications, validate identity/rank/track/access, parse full text, annotate rhetorical roles, aggregate across independent author groups, identify counterexamples and target-guideline constraints, produce original transferable guidance, request approval of exact version. Outputs: verified exemplar manifest, observations, metrics, profile version, rejected candidates, limitations and approval ID. Acceptance: each active pattern traces to eligible sources and locators, no copied exemplar prose, no rights violations, insufficient evidence produces explicit `limited` state. Failure: use bounded search/retry, pause for rights/track ambiguity, retain previous valid profile on interrupted update. Never invent rankings, article types, styles or observations.
+
+## Shared acceptance
+Only typed, scoped tool calls. Respect current versions and approval gates; persist evidence IDs and failure states. Use the applicable detailed contract in chapter 38 plus chapters 28–39. Implement deterministic validation and negative tests; no self-activation or unsupported scientific claims.

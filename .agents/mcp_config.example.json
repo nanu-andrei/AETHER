@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "21st": {
+      "serverUrl": "https://21st.dev/api/mcp",
+      "headers": {
+        "x-api-key": "REPLACE_LOCALLY"
+      },
+      "disabled": true,
+      "timeoutSeconds": 90
+    },
+    "shadcn-react-bits": {
+      "command": "npx",
+      "args": [
+        "shadcn@latest",
+        "mcp"
+      ],
+      "cwd": "web",
+      "disabled": true,
+      "timeoutSeconds": 90
+    }
+  }
+}

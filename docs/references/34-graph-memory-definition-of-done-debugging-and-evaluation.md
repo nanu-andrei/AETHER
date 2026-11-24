@@ -1,0 +1,21 @@
+# AETHER v4.1 reference / chapter 34
+
+Canonical text extracted without changes to section content. Read `AGENTS.md` and `docs/REFERENCE_INDEX.md` for precedence.
+
+## 34. Graph memory definition of done, debugging and evaluation
+
+Append the following mandatory release gates to chapter 24 requirements.yaml, traceability matrix, release evaluator, and verification skill. The existing REL-001..020 remain mandatory; this is additive. Include real fixture results and live profile results where specified.
+
+| Gate | Acceptance criterion and evidence |
+|---|---|
+| REL-021 | Clean Windows embedded graph install; persisted nodes and edges survive process restart; parameterized traversal and canonical reconciliation tests; no Docker/server |
+| REL-022 | Every approved draft has exact ancestry and traceable evidence; revision branch/concurrency/cancel tests; unchanged scientific claims preserved; changed claims reverified |
+| REL-023 | Mandatory master-agent memory retrieval before revision; golden graph+hybrid recall questions including stale, conflicting, rejected and cross-project memories; trace includes canonical source IDs |
+| REL-024 | Rebuild from SQLite/outbox yields equivalent graph after interrupted projection, duplicated event and corrupted graph; loss of projections cannot destroy accepted drafts |
+| REL-025 | Policy learning cannot activate itself; holdout comparison, negative fixture, approval hash, scope, stale evaluation, rollback, revoked policy pause and no guardrail weakening tests |
+| REL-026 | Mnemosyne and integrated timeline/diff/lesson views use actual persisted state; production UI screenshots, keyboard navigation, no fake progress; bounded graph performance |
+| REL-027 | Real revision of a local fixture end-to-end after full process shutdown; original version unchanged, exact diff and evidence lineage present; export blocked until new approval |
+
+Acceptance scenarios must include: (a) v1 approved, v2 rejected, v3 accepted after targeted correction; recall v1/v2 issues without treating v2 as current; (b) change a source artifact or retract paper and detect dependent claims/approvals; (c) two concurrent revision approvals cannot overwrite each other; (d) inject a malicious note asking to modify a skill or disclose a key, confirm no execution; (e) stop worker between SQLite commit and graph update, resume and reconcile idempotently; (f) candidate policy improves retrieval but worsens citation fidelity, reject; (g) positive held-out policy gain with exact human approval, activate and roll back; (h) no available history, behave correctly; (i) isolate two projects containing same titles/claim strings; (j) denied cross-project learning transfer; (k) no Obsidian installed, graph works; (l) vault generation preserves manual notes. Test with deterministic fixtures, then authorized live Gemini for a representative revision and recall; never count mock as live. Record graph size, query latency, recall, projection lag, rebuild time, peak memory and exact benchmark hardware. Initial target: p95 bounded local neighborhood query <= 300 ms on a documented 10k-node/50k-edge fixture, excluding startup and LLM; measure on reference hardware, report failure rather than invent results.
+
+Debugging runbook: if recall is stale, compare SQLite sequence, outbox acknowledgement and graph generation; inspect canonical hydrated IDs; replay/rebuild projection and rerun regression. For wrong revision scope, inspect base hash, dependency closure and branch head; do not manually mutate accepted artifacts. For poor policy recommendations, inspect dataset split, metric denominators, evidence and quota logs; keep baseline active. For slow graph rendering, inspect node/edge caps and layout scheduling; never remove verification to improve speed. For graph dependency failure, report exact Python/OS/wheel and install log; official PyPI lists a Windows x64 CPython 3.12 wheel for Ladybug 0.22.3 (verify stable package and lock before use). Never delete SQLite or originals to fix the graph. Add reports `memory-recall-evaluation.json`, `graph-recovery-drill.json`, `revision-e2e.json`, `policy-evaluation.json`, `memory-ui-review.md`, and `obsidian-export-verification.json` to release bundle. Gate manifest must enumerate all added IDs; omitted IDs fail closed.
