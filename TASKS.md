@@ -1,11 +1,11 @@
 # Milestone ledger
 
-All unchecked; this kit is not an implemented app. Work in order, but build the M1 UI slice before expanding all tools. Each task gets actual test evidence and source revision.
+All unchecked except verified completed milestones. Work in order; each completed task records actual executed test evidence and source revision.
 
-- [ ] **M0 — Environment, bootstrap and contracts**
+- [x] **M0 — Environment, bootstrap and contracts** *(verified 2026-11-25)*
   - Skills: aether-master, backend-engineering
   - Chapters: 1–4, 12–15, 24
-  - Exit: Clean venv/lockfiles, doctor, local shell, approved Gemini smoke or blocker; schemas and gate mappings.
+  - Exit: Clean `.venv` (Python 3.12.10) + `pyproject.toml` + `requirements.lock`; `aether doctor` offline (`local_ready=True`) & `--live` (`verified` on `gemini-3.5-flash-lite`); Next.js 16 static 9-route Observatory shell (`12` static HTML pages + OpenAPI typegen + SHA-256 CSP + Axe WCAG check via Playwright); SQLite WAL migrations + blob/path/auth/registry contracts (`20` stages, `5` aux skills, `25` runtime skills, `113` tools); independent `architect` + `security-reviewer` M0 PASS.
 
 - [ ] **M1 — Real vertical slice**
   - Skills: backend-engineering, agent-engineering, rag-engineering

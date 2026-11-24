@@ -1,0 +1,256 @@
+"""Strict Pydantic v2 domain models shared across AETHER."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from aether.domain.statuses import (
+    ApprovalKind,
+    CapabilityState,
+    ClaimType,
+    FreshnessStatus,
+    ProviderConfigState,
+    RunStatus,
+    StageStatus,
+)
+
+
+class StrictRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Locator(StrictRecord):
+    source_id: str
+    source_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    page_index: int | None = Field(default=None, ge=0)
+    printed_page: str | None = None
+    section_path: tuple[str, ...] = ()
+    bbox: tuple[float, float, float, float] | None = None
+    coordinate_system: Literal["pdf-top-left", "docling-bottom-left"] | None = None
+    block_id: str
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def check_span(self) -> Locator:
+        if self.end <= self.start:
+            raise ValueError("Invalid half-open span: end must be > start")
+        return self
+
+
+class EvidenceCandidate(StrictRecord):
+    chunk_id: str
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    relation: Literal["supports", "contradicts", "context"]
+    rationale: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_span(self) -> EvidenceCandidate:
+        if self.end <= self.start:
+            raise ValueError("Invalid half-open span: end must be > start")
+        return self
+
+
+class EvidenceRecord(StrictRecord):
+    evidence_id: str
+    chunk_id: str
+    locator: Locator
+    exact_text: str = Field(min_length=1)
+    relation: Literal["supports", "contradicts", "context"]
+    status: Literal["span_verified", "needs_review", "rejected"]
+
+
+class ClaimProposal(StrictRecord):
+    text: str = Field(min_length=1, max_length=2500)
+    kind: ClaimType
+    evidence_ids: tuple[str, ...] = ()
+    result_ids: tuple[str, ...] = ()
+    uncertainty: str | None = None
+
+
+class StageResult(StrictRecord):
+    stage_id: str
+    status: Literal["succeeded", "blocked", "failed", "needs_review", "retryable"]
+    artifact_ids: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+    error_code: str | None = None
+
+
+class DomainEvent(StrictRecord):
+    seq: int = Field(ge=1)
+    event_id: str
+    project_id: str
+    run_id: str
+    type: str
+    stage_id: str | None = None
+    schema_version: int = Field(default=1, ge=1)
+    payload: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+    dedupe_key: str
+
+
+class ProblemDetails(StrictRecord):
+    type: str = "about:blank"
+    title: str
+    status: int = Field(ge=400, le=599)
+    code: str
+    detail: str
+    request_id: str
+    retryable: bool = False
+    field_errors: dict[str, str] | None = None
+
+
+class ToolSpec(StrictRecord):
+    name: str
+    family: Literal[
+        "discovery",
+        "acquisition",
+        "parsing",
+        "rag",
+        "evidence",
+        "experiments",
+        "writing",
+        "verification",
+        "export",
+        "memory",
+        "style",
+        "infra",
+    ]
+    description: str
+    llm_visible: bool = True
+    allowed_stages: tuple[str, ...]
+    side_effect: Literal["read", "proposal", "approved_write", "internal_state"]
+    timeout_seconds: float = Field(gt=0, le=600)
+    max_calls_per_stage: int = Field(default=20, ge=1, le=200)
+    max_response_chars: int = Field(default=32000, ge=256, le=200000)
+    egress_policy: Literal["local_only", "metadata_query", "approved_excerpt"]
+    retry_classification: Literal["never", "transient", "quota"]
+    error_codes: tuple[str, ...] = ()
+    input_schema_name: str
+    output_schema_name: str
+
+
+class StageSpec(StrictRecord):
+    stage_id: str = Field(pattern=r"^STG-(0[1-9]|1[0-9]|20)$")
+    order: int = Field(ge=1, le=20)
+    slug: str
+    mode: Literal["deterministic", "agent", "hybrid"]
+    skill_path: str
+    tool_names: tuple[str, ...]
+    input_artifact_kinds: tuple[str, ...]
+    output_artifact_kind: str
+    output_schema_name: str
+    approval_gate: ApprovalKind | None = None
+    max_attempts: int = Field(default=3, ge=1, le=10)
+    max_model_calls: int = Field(default=8, ge=0, le=30)
+    max_tool_calls: int = Field(default=20, ge=0, le=100)
+    allowed_next_stages: tuple[str, ...]
+
+
+class AuxiliarySkillSpec(StrictRecord):
+    skill_id: str = Field(pattern=r"^AUX-0[1-5]$")
+    slug: str
+    skill_path: str
+    tool_names: tuple[str, ...]
+    integration_points: tuple[str, ...]
+
+
+class ArtifactRecord(StrictRecord):
+    artifact_id: str
+    kind: str
+    relative_path: str
+    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    bytes: int = Field(ge=0)
+    schema_version: int = Field(ge=1)
+    producer_stage: str
+    producer_attempt_id: str | None = None
+    valid: bool = True
+    created_at: datetime
+
+
+class ApprovalRecord(StrictRecord):
+    approval_id: str
+    run_id: str
+    kind: ApprovalKind
+    target_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    status: Literal["pending", "approved", "rejected", "stale", "superseded"]
+    decision: dict[str, Any] | None = None
+    created_at: datetime
+    decided_at: datetime | None = None
+
+
+class RunSummary(StrictRecord):
+    run_id: str
+    thread_id: str
+    project_id: str
+    run_kind: Literal["initial", "revision"] = "initial"
+    status: RunStatus
+    freshness: FreshnessStatus = FreshnessStatus.FRESH
+    active_stage: str | None = None
+    config_hash: str
+    workflow_version: str
+    created_at: datetime
+    updated_at: datetime
+    error_code: str | None = None
+    last_event_seq: int = Field(default=0, ge=0)
+
+
+class ProjectSummary(StrictRecord):
+    project_id: str
+    slug: str
+    display_name: str
+    objective: str = ""
+    language: str = "en"
+    stage_status_summary: StageStatus | None = None
+    latest_run: RunSummary | None = None
+    created_at: datetime
+    archived_at: datetime | None = None
+
+
+class CapabilityEntry(StrictRecord):
+    name: str
+    state: CapabilityState
+    version: str | None = None
+    detail: str = ""
+    required_for: tuple[str, ...] = ()
+
+
+class HealthResponse(StrictRecord):
+    status: Literal["ok", "degraded"]
+    instance_id: str
+    release_version: str
+    api_contract_version: str
+    db_status: Literal["ok", "error"]
+    worker_status: Literal["online", "stale", "offline"]
+    worker_heartbeat_age_seconds: float | None = None
+    static_ui_ready: bool
+    frontend_build_id: str | None = None
+
+
+class CapabilitiesResponse(StrictRecord):
+    instance_id: str
+    release_version: str
+    api_contract_version: str
+    local_ready: bool
+    research_run_eligible: bool
+    provider_config_state: ProviderConfigState
+    gemini_model: str | None = None
+    gemini_key_present: bool
+    allow_external_llm: bool
+    last_verified_at: datetime | None = None
+    last_verification_detail: str | None = None
+    terms_notice: str
+    capabilities: tuple[CapabilityEntry, ...]
+
+
+class BootstrapRequest(StrictRecord):
+    bootstrap_token: str | None = None
+
+
+class BootstrapResponse(StrictRecord):
+    csrf_token: str
+    expires_at: datetime

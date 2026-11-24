@@ -8,5 +8,14 @@
 - D006: controlled evaluated learning, approval and rollback; no self-rewriting.
 - D007: premium nine-screen UI, development-only MCP, no paid generation.
 - D008: strict 32-gate release contract; no blocked gate counted as pass.
+- D009 (2026-11-25): Canonical milestone numbering follows `TASKS.md` (`M0..M10`), superseding Ch. 12.3 `M0..M7` for traceability.
+- D010 (2026-11-25): Canonical auxiliary skill slug is `improvement-learning` (`AUX-03`, matching Ch. 32 & `kit-manifest.json`), not `iterative-improvement`.
+- D011 (2026-11-25): Consolidate all backend modules under `src/aether/` (`config, domain, storage, llm, agents, workflow, academic, parsing, retrieval, evidence, experiments, manuscript, memory, writing_style, release, services, api, worker`).
+- D012 (2026-11-25): Implement `UI-09` Mnemosyne as static-export route `/memory/` (`web/app/memory/page.tsx`) using `?project=...` query parameters to satisfy `output: 'export'`.
+- D013 (2026-11-25): Keep strict `StageStatus` on `stage_attempts` and `RunStatus` on `runs`; project `waiting_approval`/`waiting_quota` onto UI stage read DTOs only.
+- D014 (2026-11-25): Expand `ApprovalKind` to all 9 exact-hash gates (`external_data_scope`, `missing_selected_paper_waiver`, `extraction_quality`, `analysis_plan`, `contribution_statement`, `final_manuscript`, `revision_candidate`, `policy_activation`, `style_profile`) and track `FreshnessStatus` separately.
+- D015 (2026-11-25): Maintain `docs/requirements.json` (61 mandatory IDs checked by `verify-kit.py` & `check-release-ledger.py`) alongside `docs/acceptance/requirements.yaml` (78 IDs including `AUX-01..05` and `TOOL-*` families); `src/aether/release/` validates both.
+- D016 (2026-11-25): Enforce tool registry parity across Ch. 05, 06, 16, 29, 32, and 38 with explicit separation of LLM-visible `StructuredTool`s vs internal infrastructure tools.
+- D017 (2026-11-25): Include `ui_sessions`, `schema_migrations`, `instance_metadata`, and `venue_rankings` in `catalog.sqlite` and Scriptorium tables (`exemplar_records`, `move_observations`, `style_patterns`, `style_profiles`, `style_reviews`, `originality_checks`) in `research.sqlite`.
 
 Append new decisions with date, rationale, options, affected tests and approval where required.
