@@ -8,13 +8,24 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from aether.domain.errors import ConflictError, NotFoundError, StaleApprovalError
-from aether.domain.ids import new_uuid, sha256_bytes, utc_now, utc_now_iso, validate_slug
+from aether.domain.errors import ConflictError, NotFoundError, StaleApprovalError, ValidationError
+from aether.domain.ids import (
+    new_uuid,
+    sha256_bytes,
+    sha256_json,
+    utc_now,
+    utc_now_iso,
+    validate_slug,
+)
 from aether.domain.schemas import (
     ApprovalRecord,
     ArtifactRecord,
     DomainEvent,
     EvidenceRecord,
+    PaperLocationSummary,
+    PaperRecordSummary,
+    PaperVersionSummary,
+    SourceSummary,
 )
 from aether.domain.statuses import ApprovalKind, RunStatus, StageStatus
 from aether.storage.db import apply_migrations, db_session
@@ -723,6 +734,7 @@ class ProjectRepository:
         origin: str,
         license_name: str | None,
         paper_id: str | None = None,
+        version_id: str | None = None,
     ) -> dict[str, Any]:
         with db_session(self.db_path, immediate=True) as conn:
             existing = conn.execute(
@@ -730,6 +742,26 @@ class ProjectRepository:
                 (source_type, artifact.sha256),
             ).fetchone()
             if existing is not None:
+                if paper_id is not None and existing["paper_id"] is None:
+                    conn.execute(
+                        """
+                        UPDATE sources
+                        SET paper_id = ?, version_id = COALESCE(?, version_id), access_status = ?
+                        WHERE source_id = ?
+                        """,
+                        (paper_id, version_id, access_status, str(existing["source_id"])),
+                    )
+                    updated = conn.execute(
+                        "SELECT * FROM sources WHERE source_id = ?",
+                        (str(existing["source_id"]),),
+                    ).fetchone()
+                    assert updated is not None
+                    return dict(updated)
+                if paper_id is not None and existing["paper_id"] not in {None, paper_id}:
+                    raise ConflictError(
+                        "Identical PDF content is already registered to a different paper in this project.",
+                        code="duplicate_source_sha256",
+                    )
                 return dict(existing)
 
             conn.execute(
@@ -760,11 +792,12 @@ class ProjectRepository:
                     source_id, paper_id, version_id, artifact_id, source_type,
                     sha256, access_status, origin, license
                 )
-                VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     source_id,
                     paper_id,
+                    version_id,
                     artifact.artifact_id,
                     source_type,
                     artifact.sha256,
@@ -776,6 +809,34 @@ class ProjectRepository:
             row = conn.execute("SELECT * FROM sources WHERE source_id = ?", (source_id,)).fetchone()
             assert row is not None
             return dict(row)
+
+    def get_source(self, source_id: str) -> SourceSummary:
+        with db_session(self.db_path) as conn:
+            row = conn.execute(
+                """
+                SELECT s.*, a.relative_path, a.bytes, a.created_at
+                FROM sources s
+                JOIN artifacts a ON a.artifact_id = s.artifact_id
+                WHERE s.source_id = ?
+                """,
+                (source_id,),
+            ).fetchone()
+        if row is None:
+            raise NotFoundError(f"Source '{source_id}' not found", code="source_not_found")
+        return SourceSummary(
+            source_id=str(row["source_id"]),
+            paper_id=str(row["paper_id"]) if row["paper_id"] is not None else None,
+            version_id=str(row["version_id"]) if row["version_id"] is not None else None,
+            artifact_id=str(row["artifact_id"]),
+            source_type=str(row["source_type"]),
+            sha256=str(row["sha256"]),
+            access_status=str(row["access_status"]),
+            origin=str(row["origin"]),
+            license=str(row["license"]) if row["license"] is not None else None,
+            relative_path=str(row["relative_path"]),
+            bytes=int(row["bytes"]),
+            created_at=datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00")),
+        )
 
     def list_sources(self, *, source_type: str | None = None) -> list[dict[str, Any]]:
         with db_session(self.db_path) as conn:
@@ -1231,4 +1292,631 @@ class ProjectRepository:
                 VALUES (?, ?, NULL, ?, ?)
                 """,
                 (cache_key, provider, artifact_id, json.dumps(metadata, sort_keys=True)),
+            )
+
+    def record_discovery_query(
+        self,
+        *,
+        query_text: str,
+        provider_id: str,
+        cursor_or_offset: str | None,
+        result_count: int,
+        status: str,
+        error_detail: str | None = None,
+    ) -> str:
+        query_id = new_uuid()
+        with db_session(self.db_path, immediate=True) as conn:
+            conn.execute(
+                """
+                INSERT INTO discovery_queries(
+                    query_id, query_text, provider_id, cursor_or_offset,
+                    result_count, status, error_detail, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    query_id,
+                    query_text,
+                    provider_id,
+                    cursor_or_offset,
+                    result_count,
+                    status,
+                    error_detail,
+                    utc_now_iso(),
+                ),
+            )
+        return query_id
+
+    @staticmethod
+    def _retraction_rank(status_val: str) -> int:
+        order = {
+            "unknown": 0,
+            "verified_clean": 1,
+            "corrected": 2,
+            "expression_of_concern": 3,
+            "retracted": 4,
+        }
+        return order.get(status_val, 0)
+
+    def _hydrate_paper_row(self, conn: sqlite3.Connection, row: sqlite3.Row) -> PaperRecordSummary:
+        paper_id = str(row["paper_id"])
+        meta = json.loads(str(row["metadata_json"]))
+        authors = tuple(str(a) for a in json.loads(str(row["authors_json"])))
+
+        ver_rows = conn.execute(
+            "SELECT * FROM paper_versions WHERE paper_id = ? ORDER BY checked_at DESC",
+            (paper_id,),
+        ).fetchall()
+        versions = tuple(
+            PaperVersionSummary(
+                version_id=str(v["version_id"]),
+                paper_id=paper_id,
+                provider_id=str(v["provider_id"]),
+                version_type=str(v["version_type"]),
+                metadata_hash=str(v["metadata_hash"]),
+                source_url=str(v["source_url"]) if v["source_url"] is not None else None,
+                retraction_status=str(v["retraction_status"]),
+                checked_at=datetime.fromisoformat(str(v["checked_at"]).replace("Z", "+00:00")),
+            )
+            for v in ver_rows
+        )
+
+        loc_rows = conn.execute(
+            "SELECT * FROM paper_locations WHERE paper_id = ? ORDER BY checked_at DESC",
+            (paper_id,),
+        ).fetchall()
+        locations = tuple(
+            PaperLocationSummary(
+                location_id=str(loc["location_id"]),
+                paper_id=paper_id,
+                provider_id=str(loc["provider_id"]),
+                resolved_url=str(loc["resolved_url"]),
+                url_type=loc["url_type"],
+                declared_license=str(loc["declared_license"]) if loc["declared_license"] is not None else None,
+                version_label=str(loc["version_label"]) if loc["version_label"] is not None else None,
+                access_status=str(loc["access_status"]),
+                host=str(loc["host"]),
+                checked_at=datetime.fromisoformat(str(loc["checked_at"]).replace("Z", "+00:00")),
+            )
+            for loc in loc_rows
+        )
+
+        src_rows = conn.execute(
+            """
+            SELECT s.*, a.relative_path, a.bytes, a.created_at
+            FROM sources s
+            JOIN artifacts a ON a.artifact_id = s.artifact_id
+            WHERE s.paper_id = ?
+            ORDER BY a.created_at DESC
+            """,
+            (paper_id,),
+        ).fetchall()
+        sources = tuple(
+            SourceSummary(
+                source_id=str(s["source_id"]),
+                paper_id=paper_id,
+                version_id=str(s["version_id"]) if s["version_id"] is not None else None,
+                artifact_id=str(s["artifact_id"]),
+                source_type=str(s["source_type"]),
+                sha256=str(s["sha256"]),
+                access_status=str(s["access_status"]),
+                origin=str(s["origin"]),
+                license=str(s["license"]) if s["license"] is not None else None,
+                relative_path=str(s["relative_path"]),
+                bytes=int(s["bytes"]),
+                created_at=datetime.fromisoformat(str(s["created_at"]).replace("Z", "+00:00")),
+            )
+            for s in src_rows
+        )
+
+        updated_raw = row["updated_at"] if "updated_at" in row.keys() else None
+        return PaperRecordSummary(
+            paper_id=paper_id,
+            normalized_doi=str(row["normalized_doi"]) if row["normalized_doi"] is not None else None,
+            normalized_title=str(row["normalized_title"]),
+            display_title=str(meta.get("display_title") or row["normalized_title"]),
+            year=int(row["year"]) if row["year"] is not None else None,
+            authors=authors,
+            venue=str(row["venue"]) if row["venue"] is not None else None,
+            publication_type=str(row["publication_type"]) if row["publication_type"] is not None else None,
+            abstract=str(meta["abstract"]) if meta.get("abstract") else None,
+            status=str(row["status"]),
+            user_selected=bool(int(row["user_selected"])),
+            retraction_status=str(row["retraction_status"]) if "retraction_status" in row.keys() else "unknown",
+            screening_reason=str(row["screening_reason"]) if "screening_reason" in row.keys() and row["screening_reason"] is not None else None,
+            retraction_override_reason=(
+                str(row["retraction_override_reason"])
+                if "retraction_override_reason" in row.keys() and row["retraction_override_reason"] is not None
+                else None
+            ),
+            ambiguity_candidates=tuple(meta.get("ambiguity_candidates") or ()),
+            versions=versions,
+            locations=locations,
+            sources=sources,
+            updated_at=datetime.fromisoformat(str(updated_raw).replace("Z", "+00:00")) if updated_raw else None,
+        )
+
+    def upsert_paper_candidate(
+        self,
+        *,
+        normalized_doi: str | None,
+        normalized_title: str,
+        display_title: str,
+        year: int | None,
+        authors: list[str],
+        venue: str | None,
+        publication_type: str | None,
+        abstract: str | None,
+        status: str,
+        user_selected: bool,
+        retraction_status: str = "unknown",
+        provider_id: str,
+        version_type: str = "publishedVersion",
+        source_url: str | None = None,
+        locations: list[dict[str, Any]] | None = None,
+        extra_metadata: dict[str, Any] | None = None,
+        screening_reason: str | None = None,
+        selected_input: dict[str, Any] | None = None,
+    ) -> PaperRecordSummary:
+        now = utc_now_iso()
+        clean_doi = normalized_doi.strip().lower() if normalized_doi and normalized_doi.strip() else None
+        with db_session(self.db_path, immediate=True) as conn:
+            existing: sqlite3.Row | None = None
+            if clean_doi is not None:
+                existing = conn.execute(
+                    "SELECT * FROM papers WHERE normalized_doi = ?",
+                    (clean_doi,),
+                ).fetchone()
+            if existing is None:
+                if year is not None:
+                    existing = conn.execute(
+                        "SELECT * FROM papers WHERE normalized_title = ? AND (year = ? OR year IS NULL)",
+                        (normalized_title, year),
+                    ).fetchone()
+                else:
+                    existing = conn.execute(
+                        "SELECT * FROM papers WHERE normalized_title = ?",
+                        (normalized_title,),
+                    ).fetchone()
+
+            if existing is not None:
+                paper_id = str(existing["paper_id"])
+                merged_meta = json.loads(str(existing["metadata_json"]))
+                if display_title and (not merged_meta.get("display_title") or len(display_title) > len(str(merged_meta.get("display_title")))):
+                    merged_meta["display_title"] = display_title
+                if abstract and not merged_meta.get("abstract"):
+                    merged_meta["abstract"] = abstract
+                if extra_metadata:
+                    merged_meta.update(extra_metadata)
+
+                old_authors = list(json.loads(str(existing["authors_json"])))
+                final_authors = authors if len(authors) > len(old_authors) else old_authors
+                final_year = existing["year"] if existing["year"] is not None else year
+                final_venue = existing["venue"] if existing["venue"] else venue
+                final_pub_type = existing["publication_type"] if existing["publication_type"] else publication_type
+                final_doi = existing["normalized_doi"] or clean_doi
+                final_selected = 1 if (int(existing["user_selected"]) == 1 or user_selected) else 0
+                old_retraction = str(existing["retraction_status"])
+                final_retraction = (
+                    retraction_status
+                    if self._retraction_rank(retraction_status) >= self._retraction_rank(old_retraction)
+                    else old_retraction
+                )
+                old_status = str(existing["status"])
+                final_status = old_status
+                if old_status != "acquired":
+                    if final_retraction == "retracted":
+                        final_status = "retracted_excluded"
+                    elif status in {"ambiguous", "unresolved_selected", "included", "excluded"}:
+                        final_status = status
+
+                selected_json = (
+                    json.dumps(selected_input, sort_keys=True)
+                    if selected_input is not None
+                    else existing["selected_input_json"]
+                )
+                conn.execute(
+                    """
+                    UPDATE papers
+                    SET normalized_doi = ?, year = ?, authors_json = ?, venue = ?,
+                        publication_type = ?, metadata_json = ?, status = ?, user_selected = ?,
+                        retraction_status = ?, screening_reason = COALESCE(?, screening_reason),
+                        selected_input_json = ?, updated_at = ?
+                    WHERE paper_id = ?
+                    """,
+                    (
+                        final_doi,
+                        final_year,
+                        json.dumps(final_authors, ensure_ascii=False),
+                        final_venue,
+                        final_pub_type,
+                        json.dumps(merged_meta, sort_keys=True, ensure_ascii=False),
+                        final_status,
+                        final_selected,
+                        final_retraction,
+                        screening_reason,
+                        selected_json,
+                        now,
+                        paper_id,
+                    ),
+                )
+            else:
+                paper_id = new_uuid()
+                meta_payload: dict[str, Any] = {
+                    "display_title": display_title or normalized_title,
+                    "abstract": abstract,
+                }
+                if extra_metadata:
+                    meta_payload.update(extra_metadata)
+                final_status = "retracted_excluded" if retraction_status == "retracted" else status
+                conn.execute(
+                    """
+                    INSERT INTO papers(
+                        paper_id, normalized_doi, normalized_title, year, authors_json,
+                        venue, publication_type, metadata_json, status, user_selected,
+                        retraction_status, screening_reason, retraction_override_reason,
+                        selected_input_json, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
+                    """,
+                    (
+                        paper_id,
+                        clean_doi,
+                        normalized_title,
+                        year,
+                        json.dumps(authors, ensure_ascii=False),
+                        venue,
+                        publication_type,
+                        json.dumps(meta_payload, sort_keys=True, ensure_ascii=False),
+                        final_status,
+                        1 if user_selected else 0,
+                        retraction_status,
+                        screening_reason,
+                        json.dumps(selected_input, sort_keys=True) if selected_input is not None else None,
+                        now,
+                    ),
+                )
+
+            meta_hash = sha256_json(
+                {
+                    "doi": clean_doi,
+                    "title": normalized_title,
+                    "year": year,
+                    "venue": venue,
+                    "provider_id": provider_id,
+                    "source_url": source_url,
+                }
+            )
+            existing_ver = conn.execute(
+                """
+                SELECT version_id FROM paper_versions
+                WHERE paper_id = ? AND provider_id = ? AND metadata_hash = ?
+                """,
+                (paper_id, provider_id, meta_hash),
+            ).fetchone()
+            if existing_ver is None:
+                conn.execute(
+                    """
+                    INSERT INTO paper_versions(
+                        version_id, paper_id, provider_id, version_type,
+                        metadata_hash, source_url, retraction_status, checked_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        new_uuid(),
+                        paper_id,
+                        provider_id,
+                        version_type,
+                        meta_hash,
+                        source_url,
+                        retraction_status,
+                        now,
+                    ),
+                )
+
+            for loc in locations or ():
+                conn.execute(
+                    """
+                    INSERT INTO paper_locations(
+                        location_id, paper_id, provider_id, resolved_url, url_type,
+                        declared_license, version_label, access_status, host, checked_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(paper_id, provider_id, resolved_url) DO UPDATE SET
+                        declared_license = COALESCE(excluded.declared_license, paper_locations.declared_license),
+                        version_label = COALESCE(excluded.version_label, paper_locations.version_label),
+                        access_status = excluded.access_status,
+                        checked_at = excluded.checked_at
+                    """,
+                    (
+                        new_uuid(),
+                        paper_id,
+                        str(loc["provider_id"]),
+                        str(loc["resolved_url"]),
+                        str(loc["url_type"]),
+                        loc.get("declared_license"),
+                        loc.get("version_label"),
+                        str(loc["access_status"]),
+                        str(loc["host"]),
+                        now,
+                    ),
+                )
+
+            row = conn.execute("SELECT * FROM papers WHERE paper_id = ?", (paper_id,)).fetchone()
+            assert row is not None
+            return self._hydrate_paper_row(conn, row)
+
+    def get_paper(self, paper_id: str) -> PaperRecordSummary:
+        with db_session(self.db_path) as conn:
+            row = conn.execute("SELECT * FROM papers WHERE paper_id = ?", (paper_id,)).fetchone()
+            if row is None:
+                raise NotFoundError(f"Paper '{paper_id}' not found", code="paper_not_found")
+            return self._hydrate_paper_row(conn, row)
+
+    def list_papers(
+        self,
+        *,
+        status: str | None = None,
+        user_selected: bool | None = None,
+        search: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[PaperRecordSummary], int]:
+        clauses: list[str] = []
+        args: list[Any] = []
+        if status:
+            clauses.append("status = ?")
+            args.append(status)
+        if user_selected is not None:
+            clauses.append("user_selected = ?")
+            args.append(1 if user_selected else 0)
+        if search and search.strip():
+            like = f"%{search.strip().lower()}%"
+            clauses.append("(normalized_title LIKE ? OR COALESCE(normalized_doi, '') LIKE ? OR LOWER(metadata_json) LIKE ?)")
+            args.extend([like, like, like])
+
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with db_session(self.db_path) as conn:
+            total_row = conn.execute(f"SELECT COUNT(*) AS cnt FROM papers {where}", tuple(args)).fetchone()
+            total = int(total_row["cnt"]) if total_row is not None else 0
+            rows = conn.execute(
+                f"""
+                SELECT * FROM papers {where}
+                ORDER BY user_selected DESC, COALESCE(year, 0) DESC, normalized_title ASC
+                LIMIT ? OFFSET ?
+                """,
+                (*args, limit, offset),
+            ).fetchall()
+            return [self._hydrate_paper_row(conn, r) for r in rows], total
+
+    def update_paper(
+        self,
+        paper_id: str,
+        *,
+        user_selected: bool | None = None,
+        status: str | None = None,
+        screening_reason: str | None = None,
+        retraction_override_reason: str | None = None,
+        resolved_candidate: dict[str, Any] | None = None,
+    ) -> PaperRecordSummary:
+        now = utc_now_iso()
+        with db_session(self.db_path, immediate=True) as conn:
+            row = conn.execute("SELECT * FROM papers WHERE paper_id = ?", (paper_id,)).fetchone()
+            if row is None:
+                raise NotFoundError(f"Paper '{paper_id}' not found", code="paper_not_found")
+            retraction_status = str(row["retraction_status"])
+            existing_override = row["retraction_override_reason"]
+            effective_override = retraction_override_reason.strip() if retraction_override_reason else existing_override
+
+            meta = json.loads(str(row["metadata_json"]))
+            new_doi = row["normalized_doi"]
+            new_title = str(row["normalized_title"])
+            new_year = row["year"]
+            new_authors_json = str(row["authors_json"])
+            new_venue = row["venue"]
+            if resolved_candidate is not None:
+                cand_doi = resolved_candidate.get("normalized_doi")
+                if cand_doi:
+                    new_doi = str(cand_doi).strip().lower()
+                cand_retraction = str(resolved_candidate.get("retraction_status") or "unknown")
+                if self._retraction_rank(cand_retraction) > self._retraction_rank(retraction_status):
+                    retraction_status = cand_retraction
+                cand_norm_title = str(resolved_candidate.get("normalized_title") or new_title)
+                new_title = cand_norm_title
+                meta["display_title"] = str(resolved_candidate.get("display_title") or cand_norm_title)
+                meta["ambiguity_candidates"] = []
+                if resolved_candidate.get("abstract"):
+                    meta["abstract"] = str(resolved_candidate["abstract"])
+                if resolved_candidate.get("year") is not None:
+                    new_year = int(resolved_candidate["year"])
+                if isinstance(resolved_candidate.get("authors"), list):
+                    new_authors_json = json.dumps([str(a) for a in resolved_candidate["authors"]], ensure_ascii=False)
+                if resolved_candidate.get("venue"):
+                    new_venue = str(resolved_candidate["venue"])
+
+            final_selected = int(row["user_selected"]) if user_selected is None else (1 if user_selected else 0)
+            final_status = str(row["status"]) if status is None else status
+            if resolved_candidate is not None and final_status in {"ambiguous", "unresolved_selected"}:
+                final_status = "included"
+
+            wants_active_or_pin = (
+                (user_selected is True)
+                or final_status not in {"excluded", "retracted_excluded"}
+            )
+            if retraction_status == "retracted" and wants_active_or_pin:
+                if not effective_override or len(effective_override) < 8:
+                    raise ValidationError(
+                        "Cannot pin, include, or reactivate a retracted paper without an explicit scientific override reason (>= 8 chars).",
+                        code="retracted_override_reason_required",
+                    )
+            if retraction_status == "retracted" and wants_active_or_pin and effective_override:
+                final_status = "retracted_pinned" if str(row["status"]) != "acquired" else "acquired"
+
+            if resolved_candidate is not None and new_doi is not None:
+                dup = conn.execute(
+                    "SELECT * FROM papers WHERE normalized_doi = ? AND paper_id != ?",
+                    (new_doi, paper_id),
+                ).fetchone()
+                if dup is not None:
+                    dup_id = str(dup["paper_id"])
+                    if int(dup["user_selected"]) == 1:
+                        final_selected = 1
+                    if str(dup["status"]) == "acquired":
+                        final_status = "acquired"
+                    dup_retraction = str(dup["retraction_status"])
+                    if self._retraction_rank(dup_retraction) > self._retraction_rank(retraction_status):
+                        retraction_status = dup_retraction
+                        if retraction_status == "retracted":
+                            if not effective_override or len(effective_override) < 8:
+                                raise ValidationError(
+                                    "Cannot pin or include a retracted paper without an explicit scientific override reason (>= 8 chars).",
+                                    code="retracted_override_reason_required",
+                                )
+                            final_status = "retracted_pinned" if final_status != "acquired" else "acquired"
+
+                    conn.execute("UPDATE sources SET paper_id = ? WHERE paper_id = ?", (paper_id, dup_id))
+                    conn.execute("UPDATE paper_versions SET paper_id = ? WHERE paper_id = ?", (paper_id, dup_id))
+                    dup_locs = conn.execute("SELECT * FROM paper_locations WHERE paper_id = ?", (dup_id,)).fetchall()
+                    for dloc in dup_locs:
+                        conn.execute(
+                            """
+                            INSERT INTO paper_locations(
+                                location_id, paper_id, provider_id, resolved_url, url_type,
+                                declared_license, version_label, access_status, host, checked_at
+                            )
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ON CONFLICT(paper_id, provider_id, resolved_url) DO NOTHING
+                            """,
+                            (
+                                new_uuid(),
+                                paper_id,
+                                dloc["provider_id"],
+                                dloc["resolved_url"],
+                                dloc["url_type"],
+                                dloc["declared_license"],
+                                dloc["version_label"],
+                                dloc["access_status"],
+                                dloc["host"],
+                                dloc["checked_at"],
+                            ),
+                        )
+                    conn.execute("DELETE FROM papers WHERE paper_id = ?", (dup_id,))
+
+            try:
+                conn.execute(
+                    """
+                    UPDATE papers
+                    SET normalized_doi = ?, normalized_title = ?, year = ?, authors_json = ?,
+                        venue = ?, metadata_json = ?, status = ?, user_selected = ?,
+                        retraction_status = ?,
+                        screening_reason = COALESCE(?, screening_reason),
+                        retraction_override_reason = ?,
+                        updated_at = ?
+                    WHERE paper_id = ?
+                    """,
+                    (
+                        new_doi,
+                        new_title,
+                        new_year,
+                        new_authors_json,
+                        new_venue,
+                        json.dumps(meta, sort_keys=True, ensure_ascii=False),
+                        final_status,
+                        final_selected,
+                        retraction_status,
+                        screening_reason,
+                        effective_override,
+                        now,
+                        paper_id,
+                    ),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ConflictError(f"Another paper already owns DOI '{new_doi}'", code="duplicate_doi") from exc
+
+            if resolved_candidate is not None:
+                for loc in resolved_candidate.get("locations") or ():
+                    conn.execute(
+                        """
+                        INSERT INTO paper_locations(
+                            location_id, paper_id, provider_id, resolved_url, url_type,
+                            declared_license, version_label, access_status, host, checked_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(paper_id, provider_id, resolved_url) DO UPDATE SET
+                            declared_license = COALESCE(excluded.declared_license, paper_locations.declared_license),
+                            access_status = excluded.access_status,
+                            checked_at = excluded.checked_at
+                        """,
+                        (
+                            new_uuid(),
+                            paper_id,
+                            str(loc["provider_id"]),
+                            str(loc["resolved_url"]),
+                            str(loc["url_type"]),
+                            loc.get("declared_license"),
+                            loc.get("version_label"),
+                            str(loc["access_status"]),
+                            str(loc["host"]),
+                            now,
+                        ),
+                    )
+
+            updated = conn.execute("SELECT * FROM papers WHERE paper_id = ?", (paper_id,)).fetchone()
+            assert updated is not None
+            return self._hydrate_paper_row(conn, updated)
+
+    def mark_paper_acquired(self, paper_id: str) -> PaperRecordSummary:
+        now = utc_now_iso()
+        with db_session(self.db_path, immediate=True) as conn:
+            row = conn.execute("SELECT * FROM papers WHERE paper_id = ?", (paper_id,)).fetchone()
+            if row is None:
+                raise NotFoundError(f"Paper '{paper_id}' not found", code="paper_not_found")
+            conn.execute(
+                "UPDATE papers SET status = 'acquired', updated_at = ? WHERE paper_id = ?",
+                (now, paper_id),
+            )
+            updated = conn.execute("SELECT * FROM papers WHERE paper_id = ?", (paper_id,)).fetchone()
+            assert updated is not None
+            return self._hydrate_paper_row(conn, updated)
+
+    def add_paper_location(
+        self,
+        *,
+        paper_id: str,
+        provider_id: str,
+        resolved_url: str,
+        url_type: str,
+        declared_license: str | None,
+        version_label: str | None,
+        access_status: str,
+        host: str,
+    ) -> None:
+        now = utc_now_iso()
+        with db_session(self.db_path, immediate=True) as conn:
+            conn.execute(
+                """
+                INSERT INTO paper_locations(
+                    location_id, paper_id, provider_id, resolved_url, url_type,
+                    declared_license, version_label, access_status, host, checked_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(paper_id, provider_id, resolved_url) DO UPDATE SET
+                    declared_license = COALESCE(excluded.declared_license, paper_locations.declared_license),
+                    version_label = COALESCE(excluded.version_label, paper_locations.version_label),
+                    access_status = excluded.access_status,
+                    checked_at = excluded.checked_at
+                """,
+                (
+                    new_uuid(),
+                    paper_id,
+                    provider_id,
+                    resolved_url,
+                    url_type,
+                    declared_license,
+                    version_label,
+                    access_status,
+                    host,
+                    now,
+                ),
             )

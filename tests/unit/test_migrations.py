@@ -34,13 +34,19 @@ def test_catalog_and_research_migrations_wal_fk_and_fts5(tmp_path: Path) -> None
 
     res_path = tmp_path / "wifi-csi" / "database" / "research.sqlite"
     repo = ProjectRepository(res_path, project_id="proj-1")
-    assert repo.ensure_ready() == [1]
+    assert repo.ensure_ready() == [1, 2]
+    assert current_schema_version(res_path) == 2
 
     with db_session(res_path) as conn:
         fk = conn.execute("PRAGMA foreign_keys").fetchone()[0]
         jm = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert fk == 1
         assert str(jm).lower() == "wal"
+        tables = {
+            str(r[0])
+            for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        }
+        assert {"paper_locations", "discovery_queries"}.issubset(tables)
 
         # FTS5 smoke check
         conn.execute(

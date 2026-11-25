@@ -20,5 +20,7 @@
 - D018 (2026-11-25): M1 dense retrieval uses deterministic `LocalHashEmbedder` (384-d L2 unit vectors) with embedded Qdrant + SQLite FTS5 when local `BAAI/bge-m3` weights are absent, preserving swappable `TextEmbedder` protocol for M3 full benchmark.
 - D019 (2026-11-25): Configure Zod v4 `z.config({ jitless: true })` in frontend providers and event schemas so strict CSP `script-src` executes without `'unsafe-eval'` or `Function("")` violations.
 - D020 (2026-11-25): Keep `GET /api/v1/auth/session` non-error (`200 OK {authenticated: false}`) on unauthenticated checks to avoid startup browser 403 console errors while keeping all workspace/project/capabilities routes strictly gated by `require_session` (403).
+- D021 (2026-11-25): Add forward migration `RESEARCH_V2_SQL` (`paper_locations`, `discovery_queries`, and `papers` retraction/override columns) and atomically fold duplicate-DOI discovery rows during `update_paper` ambiguity resolution instead of failing on `UNIQUE(normalized_doi)`.
+- D022 (2026-11-25): Render authenticated source PDFs in UI-03 Literature Vault using `pdfjs-dist` `<canvas>` (`isEvalSupported: false`) with local same-origin `/pdf.worker.min.mjs` under CSP `worker-src 'self'`, preserving strict `object-src 'none'` and `X-Frame-Options: DENY` on API responses.
 
 Append new decisions with date, rationale, options, affected tests and approval where required.

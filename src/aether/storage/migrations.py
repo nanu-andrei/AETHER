@@ -610,10 +610,49 @@ CREATE INDEX IF NOT EXISTS idx_exemplar_rank_status ON exemplar_records(ranking_
 CREATE INDEX IF NOT EXISTS idx_style_reviews_rev ON style_reviews(section_revision_id, manuscript_hash);
 """
 
+RESEARCH_V2_SQL = """
+ALTER TABLE papers ADD COLUMN retraction_status TEXT NOT NULL DEFAULT 'unknown';
+ALTER TABLE papers ADD COLUMN screening_reason TEXT;
+ALTER TABLE papers ADD COLUMN retraction_override_reason TEXT;
+ALTER TABLE papers ADD COLUMN selected_input_json TEXT;
+ALTER TABLE papers ADD COLUMN updated_at TEXT;
+
+CREATE TABLE IF NOT EXISTS paper_locations (
+    location_id TEXT PRIMARY KEY,
+    paper_id TEXT NOT NULL REFERENCES papers(paper_id) ON DELETE CASCADE,
+    provider_id TEXT NOT NULL,
+    resolved_url TEXT NOT NULL,
+    url_type TEXT NOT NULL CHECK (url_type IN ('pdf','html','doi','local')),
+    declared_license TEXT,
+    version_label TEXT,
+    access_status TEXT NOT NULL,
+    host TEXT NOT NULL,
+    checked_at TEXT NOT NULL,
+    UNIQUE (paper_id, provider_id, resolved_url)
+);
+
+CREATE TABLE IF NOT EXISTS discovery_queries (
+    query_id TEXT PRIMARY KEY,
+    query_text TEXT NOT NULL,
+    provider_id TEXT NOT NULL,
+    cursor_or_offset TEXT,
+    result_count INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL,
+    error_detail TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_papers_status ON papers(status, user_selected);
+CREATE INDEX IF NOT EXISTS idx_paper_versions_paper ON paper_versions(paper_id, provider_id);
+CREATE INDEX IF NOT EXISTS idx_paper_locations_paper ON paper_locations(paper_id, access_status);
+CREATE INDEX IF NOT EXISTS idx_sources_paper ON sources(paper_id, source_type);
+"""
+
 CATALOG_MIGRATIONS: tuple[Migration, ...] = (
     Migration(version=1, name="initial_catalog", sql=CATALOG_V1_SQL),
 )
 
 RESEARCH_MIGRATIONS: tuple[Migration, ...] = (
     Migration(version=1, name="initial_research", sql=RESEARCH_V1_SQL),
+    Migration(version=2, name="paper_locations_and_discovery", sql=RESEARCH_V2_SQL),
 )

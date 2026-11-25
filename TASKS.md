@@ -12,10 +12,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 13–20
   - Exit: Licensed PDF + synthetic CSV (`sample_fixture.py`), real parse (`pymupdf` + `docling`) / chunk / FTS5 + Qdrant RRF index/retrieval, deterministic `binary_detection_v1`, byte-exact `validate_span` evidence (`supports` + `contradicts`), AST-rendered claim+result section, `SqliteSaver` LangGraph holds (`waiting_approval`, `waiting_quota`) & fingerprint reuse, OS-locked `WorkerRunner`, dual-process `start.ps1`/`stop.ps1`, real UI Launchpad (`/`) + Mission Control (`/workspace/`) + Playwright E2E & live `ModelGateway` smoke.
 
-- [ ] **M2 — Discovery and acquisition**
+- [x] **M2 — Discovery and acquisition** *(verified 2026-11-25)*
   - Skills: agent-engineering, rag-engineering
   - Chapters: 16–17
-  - Exit: Exact selected paper matching, all adapters, lawful download and negative URL/retraction tests.
+  - Exit: Exact selected-paper matching & ambiguity surfacing (`identity.py`), `OpenAlex`/`SemanticScholar`/`Crossref`/`ArXiv`/`Unpaywall` paginated/redacted adapters (`clients.py`), `RESEARCH_V2_SQL` (`paper_locations`, `discovery_queries`), SSRF-hardened `DownloadBroker` (`https`-only/443/DNS/redirect/peer-socket/`%PDF-`/size-cap/paywall non-bypass), retraction override gate, `/papers` & `/sources/{id}/pdf` API + CLI `discover`/`acquire`, real **UI-03 Literature Vault** (`/library/`) with offline registration, local PDF attach & PDF.js canvas viewer (`57` offline tests + `3/3` Playwright E2E + `security-reviewer` PASS).
 
 - [ ] **M3 — Hybrid retrieval**
   - Skills: rag-engineering

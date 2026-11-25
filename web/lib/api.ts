@@ -16,6 +16,13 @@ export type SectionSummary = components["schemas"]["SectionSummary"];
 export type SampleSetupResponse = components["schemas"]["SampleSetupResponse"];
 export type BootstrapResponse = components["schemas"]["BootstrapResponse"];
 export type SessionStatusResponse = components["schemas"]["SessionStatusResponse"];
+export type PaperLocationSummary = components["schemas"]["PaperLocationSummary"];
+export type PaperVersionSummary = components["schemas"]["PaperVersionSummary"];
+export type SourceSummary = components["schemas"]["SourceSummary"];
+export type PaperRecordSummary = components["schemas"]["PaperRecordSummary"];
+export type PaperListResponse = components["schemas"]["PaperListResponse"];
+export type DiscoverResponse = components["schemas"]["DiscoverResponse"];
+export type AcquireResponse = components["schemas"]["AcquireResponse"];
 
 export class ApiProblemError extends Error {
   status: number;
@@ -282,4 +289,159 @@ export function fetchProjectSections(projectId: string): Promise<{ items: Sectio
   return apiRequest<{ items: SectionSummary[] }>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/sections`,
   );
+}
+
+export function fetchProjectPapers(
+  projectId: string,
+  params: {
+    status?: string;
+    user_selected?: boolean;
+    search?: string;
+    limit?: number;
+    offset?: number;
+  } = {},
+): Promise<PaperListResponse> {
+  const qs = new URLSearchParams();
+  if (params.status) qs.set("status", params.status);
+  if (typeof params.user_selected === "boolean") qs.set("user_selected", String(params.user_selected));
+  if (params.search && params.search.trim()) qs.set("search", params.search.trim());
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.offset) qs.set("offset", String(params.offset));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return apiRequest<PaperListResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/papers${suffix}`,
+  );
+}
+
+export function discoverProjectPapers(
+  projectId: string,
+  input: {
+    queries?: string[];
+    selected_papers?: Array<{ title?: string; doi?: string; url?: string }>;
+    providers?: Array<"openalex" | "semantic_scholar" | "crossref" | "arxiv">;
+    limit_per_provider?: number;
+  },
+): Promise<DiscoverResponse> {
+  return apiRequest<DiscoverResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/papers/discover`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function registerProjectPaper(
+  projectId: string,
+  input: {
+    title: string;
+    doi?: string;
+    year?: number;
+    authors?: string[];
+    venue?: string;
+    user_selected?: boolean;
+  },
+): Promise<PaperRecordSummary> {
+  return apiRequest<PaperRecordSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/papers`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function updateProjectPaper(
+  projectId: string,
+  paperId: string,
+  input: {
+    user_selected?: boolean;
+    status?:
+      | "discovered"
+      | "included"
+      | "excluded"
+      | "ambiguous"
+      | "retracted_excluded"
+      | "retracted_pinned";
+    screening_reason?: string;
+    retraction_override_reason?: string;
+    selected_candidate_index?: number;
+  },
+): Promise<PaperRecordSummary> {
+  return apiRequest<PaperRecordSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/papers/${encodeURIComponent(paperId)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function acquireProjectPaper(
+  projectId: string,
+  paperId: string,
+  input: { explicit_url?: string; run_id?: string } = {},
+): Promise<AcquireResponse> {
+  return apiRequest<AcquireResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/papers/${encodeURIComponent(paperId)}/acquire`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export async function uploadPaperPdf(
+  projectId: string,
+  paperId: string,
+  file: File,
+): Promise<SourceSummary> {
+  if (!memoryCsrfToken) {
+    throw new ApiProblemError({
+      status: 403,
+      code: "csrf_missing",
+      detail: "Unlock your local session with the bootstrap token first.",
+    });
+  }
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/papers/${encodeURIComponent(paperId)}/upload-pdf`,
+    {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "X-CSRF-Token": memoryCsrfToken,
+      },
+      body: form,
+    },
+  );
+  if (!res.ok) {
+    return parseErrorResponse(res);
+  }
+  return (await res.json()) as SourceSummary;
+}
+
+export async function fetchSourcePdfBytes(
+  projectId: string,
+  sourceId: string,
+): Promise<ArrayBuffer> {
+  const res = await fetch(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/pdf`,
+    {
+      credentials: "same-origin",
+    },
+  );
+  if (!res.ok) {
+    return parseErrorResponse(res);
+  }
+  return res.arrayBuffer();
 }

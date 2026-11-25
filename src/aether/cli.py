@@ -18,6 +18,7 @@ from aether.api.app import create_app
 from aether.config.settings import Settings
 from aether.domain.statuses import CapabilityState
 from aether.services.doctor import run_doctor
+from aether.services.papers import PaperService
 from aether.services.projects import ProjectService
 from aether.services.runs import RunService
 from aether.worker import WorkerRunner
@@ -264,6 +265,58 @@ def approve(
         note=note,
     )
     console.print(f"Approval {rec.approval_id} decided: {rec.status} (hash={rec.target_hash[:12]}...).")
+
+
+@app.command()
+def discover(
+    project: Annotated[str, typer.Argument(help="Project slug or ID.")],
+    query: Annotated[
+        list[str] | None,
+        typer.Option("--query", "-q", help="Academic search query (repeatable)."),
+    ] = None,
+    limit: Annotated[int, typer.Option("--limit", help="Max hits per provider.")] = 8,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Run multi-provider discovery, selected-paper resolution, and screening."""
+    settings = Settings()
+    svc = PaperService(settings, repo_root=_repo_root())
+    res = svc.discover_papers(project, queries=query, limit_per_provider=limit)
+    if json_output:
+        typer.echo(json.dumps(res.model_dump(mode="json"), indent=2))
+        return
+    console.print(
+        f"Discovered/updated {res.discovered_count} papers "
+        f"(selected exact={res.resolved_selected_count}, ambiguous={res.ambiguous_selected_count}, "
+        f"unresolved={res.unresolved_selected_count})."
+    )
+    for w in res.warnings:
+        console.print(f"[yellow]Warning:[/yellow] {w}")
+
+
+@app.command()
+def acquire(
+    project: Annotated[str, typer.Argument(help="Project slug or ID.")],
+    paper_id: Annotated[str, typer.Argument(help="Target paper ID in Literature Vault.")],
+    url: Annotated[str | None, typer.Option("--url", help="Explicit HTTPS OA PDF URL.")] = None,
+    local_pdf: Annotated[Path | None, typer.Option("--local-pdf", help="Attach a local PDF file.")] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Acquire an approved paper's PDF lawfully via OA URL or local user-supplied PDF."""
+    settings = Settings()
+    svc = PaperService(settings, repo_root=_repo_root())
+    if local_pdf is not None:
+        with local_pdf.open("rb") as handle:
+            src = svc.attach_local_pdf(project, paper_id, filename=local_pdf.name, stream=handle)
+        if json_output:
+            typer.echo(json.dumps(src.model_dump(mode="json"), indent=2))
+        else:
+            console.print(f"Attached local PDF source {src.source_id} (sha256={src.sha256[:12]}...).")
+        return
+    res = svc.acquire_paper(project, paper_id, explicit_url=url)
+    if json_output:
+        typer.echo(json.dumps(res.model_dump(mode="json"), indent=2))
+    else:
+        console.print(f"Acquire status={res.status} | waiver_required={res.requires_waiver} | {res.detail}")
 
 
 if __name__ == "__main__":

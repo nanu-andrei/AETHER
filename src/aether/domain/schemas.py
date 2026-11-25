@@ -333,3 +333,91 @@ class SampleSetupResponse(StrictRecord):
     pdf_sha256: str
     csv_sha256: str
 
+
+class PaperLocationSummary(StrictRecord):
+    location_id: str
+    paper_id: str
+    provider_id: str
+    resolved_url: str
+    url_type: Literal["pdf", "html", "doi", "local"]
+    declared_license: str | None = None
+    version_label: str | None = None
+    access_status: str
+    host: str
+    checked_at: datetime
+
+
+class PaperVersionSummary(StrictRecord):
+    version_id: str
+    paper_id: str
+    provider_id: str
+    version_type: str
+    metadata_hash: str
+    source_url: str | None = None
+    retraction_status: str
+    checked_at: datetime
+
+
+class SourceSummary(StrictRecord):
+    source_id: str
+    paper_id: str | None = None
+    version_id: str | None = None
+    artifact_id: str
+    source_type: str
+    sha256: str
+    access_status: str
+    origin: str
+    license: str | None = None
+    relative_path: str
+    bytes: int
+    created_at: datetime
+
+
+class PaperRecordSummary(StrictRecord):
+    paper_id: str
+    normalized_doi: str | None = None
+    normalized_title: str
+    display_title: str
+    year: int | None = None
+    authors: tuple[str, ...] = ()
+    venue: str | None = None
+    publication_type: str | None = None
+    abstract: str | None = None
+    status: str
+    user_selected: bool = False
+    retraction_status: str = "unknown"
+    screening_reason: str | None = None
+    retraction_override_reason: str | None = None
+    ambiguity_candidates: tuple[dict[str, Any], ...] = ()
+    versions: tuple[PaperVersionSummary, ...] = ()
+    locations: tuple[PaperLocationSummary, ...] = ()
+    sources: tuple[SourceSummary, ...] = ()
+    updated_at: datetime | None = None
+
+
+class PaperListResponse(StrictRecord):
+    items: tuple[PaperRecordSummary, ...]
+    total: int
+    limit: int
+    offset: int
+
+
+class DiscoverResponse(StrictRecord):
+    project_id: str
+    discovered_count: int
+    resolved_selected_count: int
+    ambiguous_selected_count: int
+    unresolved_selected_count: int
+    warnings: tuple[str, ...] = ()
+    items: tuple[PaperRecordSummary, ...] = ()
+
+
+class AcquireResponse(StrictRecord):
+    project_id: str
+    paper_id: str
+    status: str
+    source: SourceSummary | None = None
+    requires_waiver: bool = False
+    approval_id: str | None = None
+    detail: str = ""
+

@@ -53,7 +53,7 @@ def _build_csp(script_hashes: tuple[str, ...]) -> str:
         script_src = f"'self' {' '.join(script_hashes)}"
     return (
         f"default-src 'self'; script-src {script_src}; style-src 'self' 'unsafe-inline'; "
-        "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; "
+        "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
     )
 
