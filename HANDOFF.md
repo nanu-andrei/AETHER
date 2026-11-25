@@ -40,4 +40,4 @@
 - `.agents/skills/aether-release-verification/SKILL.md`, `docs/references/{24,25,26,27}*.md`.
 
 ## 10. Current Git Commit & Uncommitted Changes
-- **Latest commit prior to M10 commit**: `dc08a44`. M10 deliverables & updated ledgers being committed now.
+- **Latest release bundle commit**: `12321a1` (`artifacts/release/20261125-192743Z/`); subsequent hardening commit adds global serialized 1 req/s gating across all Semantic Scholar endpoints (`src/aether/academic/{clients,pipeline}.py`, verified via `scripts/test.ps1` `84 passed, 3 deselected`). Re-run `scripts/verify-release.ps1 -IncludeLive -UpdateLedger` after installing TeX (`REL-011`) to refresh `artifacts/release/` fingerprint.

@@ -165,7 +165,11 @@ class AcademicPipeline:
                     warnings.append(f"arxiv lookup ({arxiv_id}): {sanitize_provider_error(str(exc))}")
             url_doi = normalize_doi(sel.url)
             if url_doi and url_doi != doi:
-                for name, adapter in (("crossref", self.crossref), ("openalex", self.openalex)):
+                for name, adapter in (
+                    ("crossref", self.crossref),
+                    ("openalex", self.openalex),
+                    ("semantic_scholar", self.semantic_scholar),
+                ):
                     if name not in providers:
                         continue
                     try:

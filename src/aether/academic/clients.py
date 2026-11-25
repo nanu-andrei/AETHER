@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import logging
 import re
+import tempfile
 import threading
 import time
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urlsplit
 
 import httpx
+from filelock import FileLock
 
 from aether.academic.identity import normalize_doi, normalize_title
 from aether.academic.models import (
@@ -288,6 +293,51 @@ class OpenAlexClient:
         return tuple(out)
 
 
+_S2_GLOBAL_LOCK = threading.Lock()
+_S2_LAST_CALL_MONOTONIC = 0.0
+
+
+@contextmanager
+def _semantic_scholar_global_slot(min_interval_seconds: float, *, cross_process: bool) -> Iterator[None]:
+    """Serialize ALL Semantic Scholar endpoint calls globally to at most 1 active request per second."""
+    global _S2_LAST_CALL_MONOTONIC
+    with _S2_GLOBAL_LOCK:
+        if cross_process:
+            runtime_tmp = Path(tempfile.gettempdir())
+            lock = FileLock(str(runtime_tmp / "aether-semanticscholar-global.lock"), timeout=30.0)
+            ts_file = runtime_tmp / "aether-semanticscholar-last.txt"
+            with lock:
+                if min_interval_seconds > 0.0 and ts_file.is_file():
+                    try:
+                        last_wall = float(ts_file.read_text(encoding="utf-8").strip())
+                        rem_wall = min_interval_seconds - (time.time() - last_wall)
+                        if rem_wall > 0:
+                            time.sleep(rem_wall)
+                    except (OSError, ValueError):
+                        pass
+                if min_interval_seconds > 0.0 and _S2_LAST_CALL_MONOTONIC > 0.0:
+                    rem_mono = min_interval_seconds - (time.monotonic() - _S2_LAST_CALL_MONOTONIC)
+                    if rem_mono > 0:
+                        time.sleep(rem_mono)
+                try:
+                    yield
+                finally:
+                    _S2_LAST_CALL_MONOTONIC = time.monotonic()
+                    try:
+                        ts_file.write_text(f"{time.time():.6f}", encoding="utf-8")
+                    except OSError:
+                        pass
+        else:
+            if min_interval_seconds > 0.0 and _S2_LAST_CALL_MONOTONIC > 0.0:
+                rem = min_interval_seconds - (time.monotonic() - _S2_LAST_CALL_MONOTONIC)
+                if rem > 0:
+                    time.sleep(rem)
+            try:
+                yield
+            finally:
+                _S2_LAST_CALL_MONOTONIC = time.monotonic()
+
+
 class SemanticScholarClient:
     provider_id = "semantic_scholar"
     base_url = "https://api.semanticscholar.org/graph/v1"
@@ -298,14 +348,18 @@ class SemanticScholarClient:
         settings: Settings,
         *,
         client: httpx.Client | None = None,
-        min_interval_seconds: float = 1.0,
+        min_interval_seconds: float = 1.05,
     ) -> None:
         self.settings = settings
         self._client = client
-        self._limiter = _RateLimiter(min_interval_seconds)
+        # Real network calls strictly enforce >= 1.0s global serialization across all endpoints.
+        self._min_interval = (
+            max(1.0, float(min_interval_seconds))
+            if client is None
+            else max(0.0, float(min_interval_seconds))
+        )
 
     def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
-        self._limiter.wait()
         headers: dict[str, str] = {}
         if self.settings.semantic_scholar_api_key is not None:
             secret = self.settings.semantic_scholar_api_key.get_secret_value().strip()
@@ -313,17 +367,18 @@ class SemanticScholarClient:
                 headers["x-api-key"] = secret
 
         own_client = self._client is None
-        client = self._client or _build_default_client()
-        try:
-            resp = client.get(f"{self.base_url}{path}", params=params or {}, headers=headers)
-            resp.raise_for_status()
-            data = resp.json()
-            return data if isinstance(data, dict) else {}
-        except httpx.HTTPError as exc:
-            raise RuntimeError(f"Semantic Scholar request failed: {sanitize_provider_error(str(exc))}") from None
-        finally:
-            if own_client:
-                client.close()
+        with _semantic_scholar_global_slot(self._min_interval, cross_process=own_client):
+            client = self._client or _build_default_client()
+            try:
+                resp = client.get(f"{self.base_url}{path}", params=params or {}, headers=headers)
+                resp.raise_for_status()
+                data = resp.json()
+                return data if isinstance(data, dict) else {}
+            except httpx.HTTPError as exc:
+                raise RuntimeError(f"Semantic Scholar request failed: {sanitize_provider_error(str(exc))}") from None
+            finally:
+                if own_client:
+                    client.close()
 
     @classmethod
     def _parse_paper(cls, item: dict[str, Any]) -> PaperCandidate | None:

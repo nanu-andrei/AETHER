@@ -197,3 +197,64 @@ def test_validate_pdf_bytes_rejects_corrupt_and_html_payloads() -> None:
         validate_pdf_bytes(b"<html>not a pdf</html>")
     with pytest.raises(ValidationError):
         validate_pdf_bytes(b"%PDF-1.4 broken binary")
+
+
+def test_semantic_scholar_global_rate_limiter_serializes_all_endpoints_one_per_second() -> None:
+    """Only one Semantic Scholar endpoint request can run per second globally across instances and threads."""
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    from pydantic import SecretStr
+
+    import aether.academic.clients as s2_mod
+    from aether.academic.clients import SemanticScholarClient
+    from aether.config.settings import Settings
+
+    s2_mod._S2_LAST_CALL_MONOTONIC = 0.0
+    active_lock = threading.Lock()
+    active_count = 0
+    max_active = 0
+    call_spans: list[tuple[str, float, float]] = []
+    seen_headers: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal active_count, max_active
+        with active_lock:
+            active_count += 1
+            max_active = max(max_active, active_count)
+        t_start = time.monotonic()
+        seen_headers.append(request.headers.get("x-api-key", ""))
+        time.sleep(0.03)
+        t_end = time.monotonic()
+        with active_lock:
+            active_count -= 1
+            call_spans.append((request.url.path, t_start, t_end))
+
+        if request.url.path.endswith("/paper/search"):
+            return httpx.Response(200, json={"total": 1, "data": [{"paperId": "p1", "title": "Paper One", "year": 2024}]})
+        if "/references" in request.url.path:
+            return httpx.Response(200, json={"data": [{"citedPaper": {"paperId": "p2", "title": "Cited Ref"}}]})
+        return httpx.Response(200, json={"paperId": "p3", "title": "Resolved DOI", "externalIds": {"DOI": "10.1000/abc"}})
+
+    cfg = Settings(semantic_scholar_api_key=SecretStr("s2-test-key-secret"), _env_file=None)  # type: ignore[call-arg]
+    client_a = SemanticScholarClient(cfg, client=httpx.Client(transport=httpx.MockTransport(handler)))
+    client_b = SemanticScholarClient(cfg, client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        f1 = pool.submit(client_a.search, "csi sensing", limit=2)
+        f2 = pool.submit(client_b.resolve_doi, "10.1000/abc")
+        f3 = pool.submit(client_a.get_references, "p1", limit=2)
+        res_search = f1.result()
+        res_doi = f2.result()
+        res_refs = f3.result()
+
+    assert max_active == 1, f"Multiple Semantic Scholar endpoints ran concurrently (max_active={max_active})"
+    assert len(call_spans) == 3
+    for idx in range(1, len(call_spans)):
+        gap = call_spans[idx][1] - call_spans[idx - 1][2]
+        assert gap >= 0.95, f"Expected >= 1.0s global gap between Semantic Scholar calls, got {gap:.3f}s"
+    assert res_search.items[0].display_title == "Paper One"
+    assert res_doi is not None and res_doi.normalized_doi == "10.1000/abc"
+    assert len(res_refs) == 1 and res_refs[0].display_title == "Cited Ref"
+    assert seen_headers == ["s2-test-key-secret", "s2-test-key-secret", "s2-test-key-secret"]
