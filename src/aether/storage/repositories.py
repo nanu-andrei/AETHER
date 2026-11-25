@@ -30,6 +30,7 @@ from aether.domain.schemas import (
 from aether.domain.statuses import ApprovalKind, RunStatus, StageStatus
 from aether.storage.db import apply_migrations, db_session
 from aether.storage.migrations import CATALOG_MIGRATIONS, RESEARCH_MIGRATIONS
+from aether.storage.paths import safe_resolve_under
 
 
 class CatalogRepository:
@@ -226,6 +227,25 @@ class CatalogRepository:
             row = conn.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
             assert row is not None
             return dict(row)
+
+    def reclaim_orphaned_jobs(self, *, active_worker_id: str) -> int:
+        """Re-queue stale claimed/running jobs owned by crashed workers after OS lock re-acquisition."""
+        now_iso = utc_now_iso()
+        with db_session(self.db_path, immediate=True) as conn:
+            res = conn.execute(
+                """
+                UPDATE jobs
+                SET state = 'queued',
+                    lease_owner = NULL,
+                    lease_until = NULL,
+                    updated_at = ?
+                WHERE state IN ('claimed', 'running')
+                  AND (lease_owner IS NULL OR lease_owner != ?)
+                  AND cancel_requested = 0
+                """,
+                (now_iso, active_worker_id),
+            )
+            return int(res.rowcount or 0)
 
     def claim_next_job(self, *, worker_id: str, lease_seconds: int = 30) -> dict[str, Any] | None:
         now = utc_now()
@@ -1498,7 +1518,7 @@ class ProjectRepository:
             ).fetchone()
         if row is None:
             return None
-        path = self.db_path.parent.parent / str(row["relative_path"])
+        path = safe_resolve_under(self.db_path.parent.parent, str(row["relative_path"]))
         if not path.is_file():
             return None
         loaded = json.loads(path.read_text(encoding="utf-8"))

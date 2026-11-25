@@ -2,7 +2,8 @@ param(
     [ValidateRange(1024, 65535)]
     [int]$Port = 8765,
     [switch]$NoBrowser,
-    [switch]$NoWorker
+    [switch]$NoWorker,
+    [switch]$StrictPort
 )
 
 Set-StrictMode -Version Latest
@@ -12,6 +13,11 @@ $Root = Split-Path -Parent $PSScriptRoot
 $VenvPy = Join-Path $Root '.venv\Scripts\python.exe'
 if (-not (Test-Path $VenvPy)) { throw 'Missing .venv. Run scripts/setup.ps1 first.' }
 $VenvPyResolved = (Resolve-Path $VenvPy).Path
+
+$WebOutIndex = Join-Path $Root 'web\out\index.html'
+if (-not (Test-Path $WebOutIndex)) {
+    throw 'Missing static UI build web/out/index.html. Run scripts/build.ps1 first.'
+}
 
 $RunDir = Join-Path $Root 'projects\.runtime'
 $LogsDir = Join-Path $RunDir 'logs'
@@ -47,9 +53,72 @@ function Test-OwnedAetherProcess {
     }
 }
 
+function Test-LoopbackPortInUse {
+    param([int]$CandidatePort)
+    $listener = $null
+    try {
+        $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $CandidatePort)
+        $listener.Start()
+        return $false
+    } catch {
+        return $true
+    } finally {
+        if ($listener) {
+            try { $listener.Stop() } catch { }
+        }
+    }
+}
+
+function Write-Utf8NoBomFile {
+    param(
+        [string]$Path,
+        [string]$Content
+    )
+    [System.IO.File]::WriteAllText($Path, $Content, [System.Text.UTF8Encoding]::new($false))
+}
+
 $ApiPidFile = Join-Path $RunDir 'api.pid.json'
 $WorkerPidFile = Join-Path $RunDir 'worker.pid.json'
 
+if (Test-Path $ApiPidFile) {
+    try {
+        $prev = Get-Content $ApiPidFile -Raw | ConvertFrom-Json
+        $prevPid = [int]$prev.pid
+        $prevPort = [int]$prev.port
+        $prevStart = if ($prev.PSObject.Properties.Name -contains 'start_time_utc') { [string]$prev.start_time_utc } else { '' }
+        $prevExe = if ($prev.PSObject.Properties.Name -contains 'executable_path') { [string]$prev.executable_path } else { $VenvPyResolved }
+        if ($prevPort -ge 1024 -and $prevPort -le 65535 -and (Test-OwnedAetherProcess -TargetPid $prevPid -ExpectedExe $prevExe -CmdPattern 'aether\.cli\s+serve' -ExpectedStartTimeUtc $prevStart)) {
+            $health = Invoke-RestMethod -Uri "http://127.0.0.1:$prevPort/api/v1/health" -TimeoutSec 2 -ErrorAction SilentlyContinue
+            if ($health -and $health.instance_id) {
+                Write-Output "AETHER already running at http://127.0.0.1:$prevPort/ (instance $($health.instance_id), worker=$($health.worker_status))"
+                if (-not $NoBrowser) { Start-Process "http://127.0.0.1:$prevPort/" }
+                exit 0
+            }
+        }
+    } catch { }
+}
+
+if (Test-LoopbackPortInUse -CandidatePort $Port) {
+    $requestedPort = $Port
+    if ($StrictPort) {
+        throw "Loopback port $requestedPort is already occupied by another process; refusing to kill unrelated process."
+    }
+    $resolvedPort = $null
+    for ($candidate = $requestedPort + 1; $candidate -le [Math]::Min(65535, $requestedPort + 50); $candidate++) {
+        if (-not (Test-LoopbackPortInUse -CandidatePort $candidate)) {
+            $resolvedPort = $candidate
+            break
+        }
+    }
+    if (-not $resolvedPort) {
+        throw "No free loopback port found in range $requestedPort..$([Math]::Min(65535, $requestedPort + 50))."
+    }
+    Write-Output "Loopback port $requestedPort is occupied by another process; selecting free port $resolvedPort."
+    $Port = $resolvedPort
+}
+
+$StartedWorkerThisCall = $false
+$SpawnedWorkerPid = $null
 if (-not $NoWorker) {
     $workerRunning = $false
     if (Test-Path $WorkerPidFile) {
@@ -78,32 +147,17 @@ if (-not $NoWorker) {
             $wErrText = if (Test-Path $wStderr) { Get-Content $wStderr -Tail 30 | Out-String } else { '' }
             throw "AETHER worker exited prematurely with code $($wProc.ExitCode).`n$wErrText"
         }
+        $StartedWorkerThisCall = $true
+        $SpawnedWorkerPid = $wProc.Id
         $wRefresh = Get-Process -Id $wProc.Id -ErrorAction Stop
-        @{
+        $wPidJson = @{
             pid = $wProc.Id
             started_at = (Get-Date).ToUniversalTime().ToString('o')
             start_time_utc = $wRefresh.StartTime.ToUniversalTime().ToString('o')
             executable_path = $VenvPyResolved
-        } | ConvertTo-Json | Set-Content -Path $WorkerPidFile -Encoding UTF8
+        } | ConvertTo-Json
+        Write-Utf8NoBomFile -Path $WorkerPidFile -Content $wPidJson
     }
-}
-
-if (Test-Path $ApiPidFile) {
-    try {
-        $prev = Get-Content $ApiPidFile -Raw | ConvertFrom-Json
-        $prevPid = [int]$prev.pid
-        $prevPort = [int]$prev.port
-        $prevStart = if ($prev.PSObject.Properties.Name -contains 'start_time_utc') { [string]$prev.start_time_utc } else { '' }
-        $prevExe = if ($prev.PSObject.Properties.Name -contains 'executable_path') { [string]$prev.executable_path } else { $VenvPyResolved }
-        if ($prevPort -ge 1024 -and $prevPort -le 65535 -and (Test-OwnedAetherProcess -TargetPid $prevPid -ExpectedExe $prevExe -CmdPattern 'aether\.cli\s+serve' -ExpectedStartTimeUtc $prevStart)) {
-            $health = Invoke-RestMethod -Uri "http://127.0.0.1:$prevPort/api/v1/health" -TimeoutSec 2 -ErrorAction SilentlyContinue
-            if ($health -and $health.instance_id) {
-                Write-Output "AETHER already running at http://127.0.0.1:$prevPort/ (instance $($health.instance_id), worker=$($health.worker_status))"
-                if (-not $NoBrowser) { Start-Process "http://127.0.0.1:$prevPort/" }
-                exit 0
-            }
-        }
-    } catch { }
 }
 
 $BootstrapFile = Join-Path $RunDir 'bootstrap.token'
@@ -122,6 +176,10 @@ $proc = Start-Process -FilePath $VenvPyResolved `
 $ready = $false
 for ($i = 0; $i -lt 40; $i++) {
     if ($proc.HasExited) {
+        if ($StartedWorkerThisCall -and $SpawnedWorkerPid) {
+            Stop-Process -Id $SpawnedWorkerPid -ErrorAction SilentlyContinue
+            Remove-Item -Path $WorkerPidFile -Force -ErrorAction SilentlyContinue
+        }
         $errText = if (Test-Path $StderrLog) { Get-Content $StderrLog -Tail 30 | Out-String } else { '' }
         throw "AETHER API exited prematurely with code $($proc.ExitCode).`n$errText"
     }
@@ -139,17 +197,22 @@ for ($i = 0; $i -lt 40; $i++) {
 
 if (-not $ready) {
     Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+    if ($StartedWorkerThisCall -and $SpawnedWorkerPid) {
+        Stop-Process -Id $SpawnedWorkerPid -ErrorAction SilentlyContinue
+        Remove-Item -Path $WorkerPidFile -Force -ErrorAction SilentlyContinue
+    }
     throw "Timed out waiting for AETHER API/worker readiness on 127.0.0.1:$Port"
 }
 
 $procRefresh = Get-Process -Id $proc.Id -ErrorAction Stop
-@{
+$apiPidJson = @{
     pid = $proc.Id
     port = $Port
     started_at = (Get-Date).ToUniversalTime().ToString('o')
     start_time_utc = $procRefresh.StartTime.ToUniversalTime().ToString('o')
     executable_path = $VenvPyResolved
-} | ConvertTo-Json | Set-Content -Path $ApiPidFile -Encoding UTF8
+} | ConvertTo-Json
+Write-Utf8NoBomFile -Path $ApiPidFile -Content $apiPidJson
 
 $LaunchUrl = "http://127.0.0.1:$Port/"
 Write-Output "AETHER ready at $LaunchUrl (API PID $($proc.Id))."

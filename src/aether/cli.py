@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import secrets
+import signal
+import threading
 from pathlib import Path
 from typing import Annotated
 
@@ -16,6 +19,7 @@ from aether import __version__
 from aether.agents.tool_registry import verify_registry_parity
 from aether.api.app import create_app
 from aether.config.settings import Settings
+from aether.domain.errors import AetherError
 from aether.domain.statuses import CapabilityState
 from aether.services.doctor import run_doctor
 from aether.services.manuscript import ManuscriptAppService
@@ -25,6 +29,7 @@ from aether.services.projects import ProjectService
 from aether.services.retrieval import RetrievalAppService
 from aether.services.runs import RunService
 from aether.services.style import StyleAppService
+from aether.storage.paths import safe_resolve_under
 from aether.worker import WorkerRunner
 
 app = typer.Typer(
@@ -186,6 +191,25 @@ def verify_registry() -> None:
     console.print(f"Registry parity OK: {summary}")
 
 
+def _write_restricted_bootstrap_token(bootstrap_file: Path, token: str) -> None:
+    if bootstrap_file.is_symlink() or bootstrap_file.parent.is_symlink():
+        raise typer.BadParameter("Refusing to write bootstrap token to a symbolic link or symlink parent.")
+    bootstrap_file.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        target = safe_resolve_under(bootstrap_file.parent, bootstrap_file.name)
+    except AetherError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    fd = os.open(str(target), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(token)
+    finally:
+        try:
+            os.chmod(target, 0o600)
+        except OSError:
+            pass
+
+
 @app.command()
 def serve(
     port: Annotated[
@@ -206,8 +230,7 @@ def serve(
         settings = settings.model_copy(update={"port": port})
     token = secrets.token_urlsafe(32)
     if bootstrap_file is not None:
-        bootstrap_file.parent.mkdir(parents=True, exist_ok=True)
-        bootstrap_file.write_text(token, encoding="utf-8")
+        _write_restricted_bootstrap_token(bootstrap_file, token)
     else:
         console.print("AETHER API listening on loopback; provide startup bootstrap token via launcher.")
     fastapi_app = create_app(settings, bootstrap_token=token, repo_root=_repo_root())
@@ -233,7 +256,20 @@ def worker(
         typer.echo(json.dumps(handled or {"status": "idle"}))
         return
     console.print(f"AETHER durable worker active ({runner.worker_id}) owning {runner.lock_path}.")
-    runner.run_forever(poll_interval=poll_interval)
+    stop_event = threading.Event()
+
+    def _request_stop(_signum: int, _frame: object) -> None:
+        stop_event.set()
+
+    for sig_name in ("SIGINT", "SIGTERM"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            try:
+                signal.signal(sig, _request_stop)
+            except (ValueError, OSError):
+                pass
+
+    runner.run_forever(stop_event=stop_event, poll_interval=poll_interval)
 
 
 @app.command("run")

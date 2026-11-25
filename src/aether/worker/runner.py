@@ -144,6 +144,7 @@ class WorkerRunner:
         stopper = stop_event or threading.Event()
         with acquire_process_lock(self.lock_path, timeout_seconds=1.0):
             self.catalog.ensure_ready()
+            self.catalog.reclaim_orphaned_jobs(active_worker_id=self.worker_id)
             self.catalog.record_worker_heartbeat(self.worker_id)
             while not stopper.is_set():
                 handled = self.process_next_job()

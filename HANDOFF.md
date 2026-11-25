@@ -1,49 +1,51 @@
 # Handoff
 
 ## 1. Current Milestone & Active Task
-- **Milestone**: **M8 — Cinematic production UI** COMPLETED & VERIFIED (`9/9` Playwright E2E PASS, `227.2 KiB` gzipped shell); transitioning immediately into **M9 — Reliability, startup and security**.
-- **Active task**: Commit M8 cleanly on `main`, then harden **M9** (`docs/references/24, 25, 34, 39`, `backend-engineering`, `debugging`, and `security-reviewer`): audit Windows startup/shutdown scripts, run crash/fault-injection recovery & lock-contention tests, audit offline/CPU fallback & security boundaries, and perform independent security review.
+- **Milestone**: **M9 — Reliability, startup and security** COMPLETED & VERIFIED (`80` offline backend tests, `9/9` Playwright E2E, `Launch-AETHER.cmd` smoke, independent `security-reviewer` PASS); transitioning immediately into **M10 — Final release**.
+- **Active task**: Commit M9 cleanly on `main`, then execute **M10** (`aether-release-verification`, `docs/references/{11,22,23,24,25,26,27,34,39}*.md`): complete requirement-to-test traceability across `docs/acceptance/requirements.yaml` & `docs/requirements.json`, implement `scripts/verify-release.ps1` + coverage/benchmark/bundle emission under `artifacts/release/<build-id>/`, run live/offline/production-UI/clean-environment checks, and audit all 32 release gates honestly via `src/aether/release/evaluator.py` & `scripts/check-release-ledger.py`.
 
 ## 2. Completed & Verified Functionality
-- **M0 (`2233095`)**, **M1 (`f28927f`)**, **M2 (`0facc2f`)**, **M3 (`4b3d4ad`)**, **M4 (`2f2205f`)**, **M5 (`9a10e4e`)**, **M6 (`2b3ec9b`)**, **M7 (`34ef751`)** committed and verified.
-- **M8 (Verified cleanly)**:
-  - `web/components/observatory-hero-field.tsx`: localized WebGL-free Observatory spectral gradient, coordinate mesh, and astrolabe orbital geometry respecting `prefers-reduced-motion` and `[data-effects="low"]`.
-  - `web/components/aether-shell.tsx`, `web/styles/tokens.css`, `web/app/page.tsx`: responsive mobile drawer (`390x844`), persistent Light/Obsidian theme & Low-Effects controls (`useSyncExternalStore`), Newsreader `clamp()` display scale, WCAG AA Light contrast (`--accent: #00587a`, `--accent-fg: #ffffff`).
-  - Responsive layout & accessibility polish across all 9 routes (`experiments`, `manuscript`, `review`, `memory`, `settings`, `workspace`, `evidence`, `library`, `pdf-preview-canvas`).
-  - Provenance & audit ledgers: `web/docs/component-sources.json`, `docs/acceptance/VISUAL_REVIEW.md`, `web/tests/e2e/m8-visual-audit.spec.ts`.
+- **M0 (`2233095`)** through **M8 (`ff0bb22`)** committed and verified.
+- **M9 (Verified cleanly)**:
+  - `Launch-AETHER.cmd` & `scripts/start.ps1`: execution-policy-clean launcher, static `web/out/index.html` guard, loopback port-in-use probe with `-StrictPort` opt-out, idempotent re-attach, BOM-free UTF-8 PID files (`Write-Utf8NoBomFile`), and worker cleanup on API startup failure.
+  - `src/aether/storage/repositories.py`, `src/aether/worker/runner.py`, `src/aether/cli.py`: `reclaim_orphaned_jobs` on OS lock re-acquisition, graceful `SIGINT`/`SIGTERM` worker shutdown, symlink/parent-symlink-safe `0o600` bootstrap token creation.
+  - Hardened security boundaries (`ids.py`, `api/routes/projects.py`, `services/runs.py`, `academic/download.py`, `manuscript/export.py`): Windows reserved device slug validation, fail-closed `network_stream` peer IP guard, `safe_resolve_under` provider cache lookup, and originality recheck carry-forward across post-flag manuscript edits.
+  - `tests/integration/test_m9_recovery_and_startup.py`: 4 integration/security/recovery tests covering spaces/Unicode data root, worker crash lease reclamation, occupied-port/`StrictPort`/relaunch, Host/Origin/CSRF/CSP/redaction, and all 4 defense-in-depth guards.
 
 ## 3. Exact Next Implementation Action
-1. Commit M8 cleanly to `main`.
-2. Begin **M9 — Reliability, startup and security**:
-   - Read targeted sections of `docs/references/24*`, `25*`, `34*`, `39*` plus `.agents/skills/{backend-engineering,debugging}/SKILL.md` and `scripts/{setup,start,stop,test,build}.ps1`.
-   - Write comprehensive M9 reliability/fault-injection tests (`tests/unit/test_m9_fault_injection_and_security.py` / `tests/integration/test_m9_recovery_and_startup.py`): worker kill/crash recovery mid-stage, SQLite/file-lock contention recovery, corrupt index/graph quarantine recovery, offline/CPU fallback under absent GPU/TeX/LadybugDLL/network, SSRF/path-escape/CSP/CORS/secret-redaction regression verification.
-   - Invoke independent `security-reviewer` subagent over M3–M9 changes and remediate any findings before committing M9.
+1. Commit M9 cleanly to `main`.
+2. Begin **M10 — Final release**:
+   - Read targeted sections of `.agents/skills/aether-release-verification/SKILL.md` and `docs/references/27*.md` (plus verify `docs/acceptance/requirements.yaml`, `docs/acceptance/TRACEABILITY.md`, `docs/requirements.json`, `src/aether/release/evaluator.py`).
+   - Add any missing stage/tool/auxiliary-skill traceability tests so every ID (`REL-001..032`, `STG-01..20`, `AUX-01..05`, `UI-01..09`, `TOOL-*`) maps to real implemented files and executed tests.
+   - Implement `scripts/verify-release.ps1` producing immutable hashed `artifacts/release/<build-id>/` bundle (`release-report.json`, `RELEASE_REPORT.md`, `backend.xml`, `coverage.xml`, `browser.xml`, `live.xml` / documented blockers, `commands.jsonl`, `performance.json`, `retrieval-evaluation.json`, screenshots).
+   - Run full verification across profiles (`offline-fixture`, `production-ui`, `live-free`, `windows-clean`), evaluate via `src/aether/release/evaluator.py` + `scripts/check-release-ledger.py`, record honest verdicts in `VERIFICATION.md`, and perform clean-checkout walkthrough before final handoff.
 
 ## 4. Relevant Source File Paths & Responsibilities
-- `scripts/{setup,start,stop,test,build}.ps1` — Windows `.venv` bootstrap, dual-process API+worker startup, ownership stop, verification & build wrappers.
-- `src/aether/workers/runner.py`, `src/aether/storage/{locks,repositories}.py`, `src/aether/security/*` — Crash recovery, leases, file locks, SSRF/path/redaction enforcement.
-- `web/components/{aether-shell,observatory-hero-field,pdf-preview-canvas}.tsx` & `web/styles/tokens.css` — Observatory shell & M8 visual tokens.
+- `scripts/{setup,start,stop,test,build}.ps1`, `Launch-AETHER.cmd` — Windows setup, dual-process launch/stop, offline test & static UI build orchestration.
+- `src/aether/release/evaluator.py`, `scripts/check-release-ledger.py`, `docs/acceptance/requirements.yaml`, `docs/requirements.json` — Release evaluator & requirement registries.
+- `tests/integration/test_m9_recovery_and_startup.py` — Crash/lease recovery, port collision, spaces/Unicode path, security & hardening verification.
 
 ## 5. Commands Required to Execute & Test
 - Full offline + build suite: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1`
-- Dual-process Windows launch & E2E: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -NoBrowser` -> `Push-Location web; npx playwright test; Pop-Location` -> `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1`
+- Dual-process Windows launch & E2E: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -NoBrowser` -> `Push-Location web; npx playwright test --reporter=list; Pop-Location` -> `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1`
+- Convenience launcher check: `cmd.exe /c Launch-AETHER.cmd -NoBrowser` -> `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1`
 
 ## 6. Latest Verification Results & Artifact Paths
-- Frontend build (`eslint`, `tsc --noEmit`, `vitest run`, `next build` 12 pages): exit 0; initial shell JS `227.2 KiB` gzipped (`<= 350 KiB`).
-- Dual-process `start.ps1` + Playwright (`m0`–`m8`) + `stop.ps1`: exit 0 (`9/9 passed` in `1.7m`), `0` console/page/CSP/Axe/overflow errors; screenshots + timings in [audit-metrics.json](artifacts/screenshots/m8/audit-metrics.json) and [VISUAL_REVIEW.md](docs/acceptance/VISUAL_REVIEW.md).
-- Backend offline `scripts/test.ps1`: `76 passed, 3 deselected` (`backend.xml` on `34ef751` baseline).
+- Offline full suite (`scripts/test.ps1`): PASS (`80 passed, 3 deselected` in [backend.xml](artifacts/backend.xml); `pip check`, `ruff`, `mypy` 110 files, `eslint`, `tsc`, `vitest`, `next build` 12 static pages).
+- Dual-process `start.ps1` + Playwright (`m0`–`m8`) + `stop.ps1`: PASS (`9/9 passed` in `1.6m`), clean owned PID stop.
+- Independent `security-reviewer` M9 audit (`79f72639-4609-4d68-86d9-593f1593c8e6`): PASS (0 Critical/High/Medium; 4 Low remediated & verified).
 
 ## 7. Outstanding Bugs, Blockers & Dependencies
 - `BUG-008` (Mitigated in M6): `ladybug 0.22.3`/`0.23.0` OpenSSL 3 host DLL gap (`doctor` stays truthful while isolated `SqliteAdjacencyGraphStore` passes all M6 contracts).
-- `tex_compiler` absent on host `PATH` (honest `compiler_unavailable`).
+- `tex_compiler` absent on host `PATH` (honest `"compiler_unavailable"`, `REL-011` PDF compilation requires honest `BLOCKED` or installed MiKTeX/TeX Live — verify against M10 evaluator contract).
 
 ## 8. Relevant Architectural Decisions
-- `D001..D027` in `DECISIONS.md`.
+- `D001..D028` in `DECISIONS.md`.
 
-## 9. Required Skills & Reference Documents for Next Task (M9)
-- Skills: `.agents/skills/{backend-engineering,debugging}/SKILL.md`
-- References: `docs/references/{24,25,34,39}*.md`
+## 9. Required Skills & Reference Documents for Next Task (M10)
+- Skills: `.agents/skills/aether-release-verification/SKILL.md`
+- References: `docs/references/{11,22,23,24,25,26,27,34,39}*.md`
 
 ## 10. Current Git Commit & Uncommitted Changes
-- **Latest commit**: `34ef751` (M7 verified baseline; M8 commit immediately following continuity checkpoint).
-- **Uncommitted changes**: Verified M8 UI/accessibility/responsive files + `m8-visual-audit.spec.ts` + `VISUAL_REVIEW.md` + updated ledgers.
+- **Latest commit**: `ff0bb22` (M8 verified baseline; M9 commit immediately following this checkpoint).
+- **Uncommitted changes**: Verified M9 startup/recovery/security files, tests, and continuity ledgers.

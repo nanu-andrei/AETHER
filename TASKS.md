@@ -47,10 +47,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 20–22, 26, 33, 39
   - Exit: Elevated Observatory Launchpad hero (`web/components/observatory-hero-field.tsx`, Newsreader `clamp()` editorial scale, WebGL-free CSS/SVG astrolabe geometry), MCP provenance ledger (`web/docs/component-sources.json` referencing `@react-bits/Aurora-TS-TW`, `@react-bits/Threads-TS-TW`, `21st`), responsive mobile drawer & persistent Obsidian/Light theme + Low-Effects toggles (`web/components/aether-shell.tsx`), Light WCAG AA contrast tokens (`--accent: #00587a`, `--accent-fg`), keyboard-accessible scroll regions & TipTap labeling, and visual review across all 9 routes (`docs/acceptance/VISUAL_REVIEW.md`, `artifacts/screenshots/m8/*`, `9/9` Playwright E2E `m0..m8` PASS).
 
-- [ ] **M9 — Reliability, startup and security**
+- [x] **M9 — Reliability, startup and security** *(verified 2026-11-25)*
   - Skills: backend-engineering, debugging
   - Chapters: 24–25, 34, 39
-  - Exit: One-click launch after setup, recovery, security, offline/CPU fallback and fault injection.
+  - Exit: `Launch-AETHER.cmd` (without `-ExecutionPolicy Bypass`) + hardened `scripts/start.ps1` (`Test-LoopbackPortInUse` free-port probing, `-StrictPort`, `Write-Utf8NoBomFile` PID metadata, `web/out/index.html` static check, worker cleanup on startup error); crash-safe `CatalogRepository.reclaim_orphaned_jobs` called on OS-lock acquisition in `WorkerRunner.run_forever` + `SIGINT`/`SIGTERM` clean worker shutdown; Windows reserved device slugs blocked across `validate_slug` & `CreateProjectRequest`; independent `security-reviewer` (`79f72639-4609-4d68-86d9-593f1593c8e6`) PASS + 4 Low defense-in-depth fixes remediated & regression-tested (`tests/integration/test_m9_recovery_and_startup.py`: `80` offline tests + `9/9` Playwright E2E PASS).
 
 - [ ] **M10 — Final release**
   - Skills: aether-release-verification

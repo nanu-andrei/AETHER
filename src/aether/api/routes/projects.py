@@ -6,10 +6,10 @@ from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Query, Request, status
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from aether.api.auth import require_csrf, require_session
-from aether.domain.ids import SLUG_RE
+from aether.domain.ids import SLUG_RE, validate_slug
 from aether.domain.schemas import ProjectSummary
 from aether.services.projects import ProjectService
 
@@ -47,6 +47,11 @@ class CreateProjectRequest(BaseModel):
     objective: str = Field(min_length=5, max_length=4000)
     language: str = Field(default="en", min_length=2, max_length=16)
     selected_papers: list[SelectedPaperCreate] = Field(default_factory=list, max_length=200)
+
+    @field_validator("slug")
+    @classmethod
+    def check_slug_not_reserved(cls, value: str) -> str:
+        return validate_slug(value)
 
 
 class ProjectListResponse(BaseModel):

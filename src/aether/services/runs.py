@@ -12,7 +12,7 @@ from typing import Any, BinaryIO
 from aether.config.project_config import load_project_config
 from aether.config.settings import Settings
 from aether.domain.errors import InvalidStateTransitionError, ValidationError
-from aether.domain.ids import new_uuid, sha256_bytes, utc_now_iso
+from aether.domain.ids import WINDOWS_RESERVED_STEMS, new_uuid, sha256_bytes, utc_now_iso
 from aether.domain.schemas import (
     ApprovalRecord,
     EvidenceSummary,
@@ -30,13 +30,7 @@ from aether.storage.paths import safe_resolve_under
 from aether.storage.repositories import CatalogRepository, ProjectRepository
 from aether.workflow.vertical_slice import WORKFLOW_VERSION
 
-_WINDOWS_RESERVED_STEMS: frozenset[str] = frozenset(
-    {
-        "con", "prn", "aux", "nul",
-        *(f"com{i}" for i in range(1, 10)),
-        *(f"lpt{i}" for i in range(1, 10)),
-    }
-)
+_WINDOWS_RESERVED_STEMS = WINDOWS_RESERVED_STEMS
 
 
 def _atomic_write_bytes(target: Path, data: bytes) -> None:

@@ -131,11 +131,17 @@ class DownloadOutcome:
     reason: str = ""
 
 
-def _validate_connected_peer(response: httpx.Response) -> None:
+def _validate_connected_peer(
+    response: httpx.Response,
+    *,
+    allow_missing_stream: bool = False,
+) -> None:
     """Fail-closed verification of underlying OS socket peer IP on live network streams."""
     stream = response.extensions.get("network_stream")
     if stream is None:
-        return
+        if allow_missing_stream:
+            return
+        raise SecurityBoundaryError("Live network stream lacked socket peer metadata", code="ssrf_blocked")
     if not hasattr(stream, "get_extra_info"):
         raise SecurityBoundaryError("Live network stream lacks peer inspection support", code="ssrf_blocked")
     sock = stream.get_extra_info("socket")
@@ -229,7 +235,7 @@ class DownloadBroker:
         try:
             for hop in range(_MAX_REDIRECTS + 1):
                 with client.stream("GET", current) as resp:
-                    _validate_connected_peer(resp)
+                    _validate_connected_peer(resp, allow_missing_stream=(self._client is not None))
                     if resp.status_code in {301, 302, 303, 307, 308}:
                         location = resp.headers.get("location")
                         if not location:

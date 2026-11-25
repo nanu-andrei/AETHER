@@ -96,10 +96,22 @@ def export_manuscript_bundle(
                 "SELECT status FROM originality_checks WHERE manuscript_hash = ? ORDER BY created_at DESC LIMIT 1",
                 (manuscript_hash,),
             ).fetchone()
+            latest_orig = (
+                conn.execute(
+                    "SELECT status FROM originality_checks ORDER BY created_at DESC LIMIT 1"
+                ).fetchone()
+                if orig_row is None
+                else None
+            )
         if orig_row is not None and str(orig_row["status"]) in {"flagged_needs_review", "blocked"}:
             raise ValidationError(
                 "Verified export blocked by unresolved originality overlap review finding.",
                 code="originality_flagged_blocks_export",
+            )
+        if latest_orig is not None and str(latest_orig["status"]) in {"flagged_needs_review", "blocked"}:
+            raise ValidationError(
+                "Manuscript changed after a prior originality overlap finding; re-run originality check before verified export.",
+                code="originality_recheck_required",
             )
         if open_blocking or live_blocking:
             raise ValidationError(
