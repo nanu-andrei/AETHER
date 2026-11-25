@@ -1,18 +1,20 @@
 # Handoff
 
 ## 1. Current Milestone & Active Task
-- **Milestone**: **M10 — Final release** verification executed cleanly on `2026-11-25`; **`76 / 78` mandatory gates `PASS`**, **`0` FAIL**, **`0` NOT_RUN**, **`2` BLOCKED** (`REL-011`, `REL-020`) — honest verdict: **NOT FULLY RELEASE READY (`BLOCKED`)** until a host TeX compiler (`xelatex`/`pdflatex`) is installed for `REL-011` PDF compilation and human review gates sign off.
-- **Active task**: Commit M10 changes and deliver honest final summary to the user.
+- **Latest milestone**: **Full 20-Stage Automated Paper Pipeline** (`STG-01..STG-20`, `FULL_WORKFLOW_VERSION = "aether-full-20stage-1.0"`) implemented, wired across API/Worker/CLI/UI-02, and verified end-to-end (`86/86` offline pytest, `mypy` 115 files, `ruff`, `eslint`, `tsc`, `vitest`, `next build`, and `10/10` Edge Playwright E2E specs).
+- **Previous M10 release gate status**: **`76 / 78` mandatory gates `PASS`**, **`0` FAIL**, **`0` NOT_RUN**, **`2` BLOCKED** (`REL-011`, `REL-020`) until host TeX compiler (`xelatex`/`pdflatex`) is installed and release bundle is refreshed.
 
 ## 2. Completed & Verified Functionality
-- Complete M0–M10 local-first research workbench:
-  - FastAPI loopback server + single-owner durable worker + `Launch-AETHER.cmd` / `scripts/{setup,build,start,stop,backup,test,verify-release}.ps1`.
-  - 20 core stages (`STG-01..20`), 5 auxiliary runtime skills (`AUX-01..05`), `113` typed tools across 12 `TOOL-*` families, 9 static Observatory UI screens (`UI-01..09`), free-tier Gemini gateway (`allow_external_llm=False` default), hybrid Qdrant+FTS5 RAG (`Recall@10 = 0.9667`), 4 deterministic recipes, Mnemosyne graph memory (`0.66ms` 10k/50k p95) + Obsidian export + holdout policy learning, Scriptorium ICORE2026 rank/style/originality/rubric, and consistent SQLite backup/restore (`29` files / `4` DBs integrity-verified).
+- Complete M0–M10 local-first research workbench + global Semantic Scholar 1 req/s serialization (`77d52bb`).
+- Complete 20-stage durable LangGraph workflow (`src/aether/workflow/full_pipeline.py`, `src/aether/workflow/runtime_helpers.py`) producing 6 AST sections, multi-recipe statistics, Matplotlib figures, verified BibTeX, 6-perspective + Scriptorium review, 12-gram originality check, Mnemosyne snapshot/graph projection, exact-hash `FINAL_MANUSCRIPT` gate, verified zip export, and Obsidian vault notes.
+- Dual-mode UI-02 Mission Control (`Start full 20-stage paper` + optional `Online discovery (STG-05)` checkbox, plus existing `Start vertical slice`) and `aether run --mode full`.
 
-## 3. Exact Next Implementation Action (Only to Unblock Full Release)
-1. Install MiKTeX or TeX Live (`xelatex` / `pdflatex` on host `PATH`) so `REL-011` can compile and inspect `paper.pdf`.
-2. Re-run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -IncludeLive -UpdateLedger`.
-3. Perform final human sign-off on `requires_human` artifacts (`REL-011`, `REL-015`, `REL-016`, `REL-019`, `REL-020`, `REL-025`, `REL-026`, `REL-031`, `REL-032`).
+## 3. Exact External Setup Remaining for User
+1. Install MiKTeX or TeX Live (`xelatex` / `pdflatex` on host `PATH`) so `STG-20` compiles `paper.pdf` and unblocks `REL-011`/`REL-020`.
+2. Set `GEMINI_API_KEY` (+ optional `AETHER_GEMINI_MODEL`) and explicitly opt into `AETHER_ALLOW_EXTERNAL_LLM=true` (via `.env` or `/settings/`) if live Gemini narrative synthesis is desired over offline deterministic prose.
+3. Optionally configure `OPENALEX_API_KEY`, `SEMANTIC_SCHOLAR_API_KEY`, and `UNPAYWALL_EMAIL` and enable `Online discovery (STG-05)` when searching live academic APIs.
+4. Optionally add OpenSSL 3 DLLs (`libssl-3-x64.dll` / `libcrypto-3-x64.dll`) on `PATH` to enable native `ladybugdb` instead of the verified Ch. 28.1 SQLite fallback.
+5. Re-run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -IncludeLive -UpdateLedger` after TeX setup for fresh signed release evidence.
 
 ## 4. Relevant Source File Paths & Responsibilities
 - [scripts/verify-release.ps1](scripts/verify-release.ps1), [src/aether/release/evaluator.py](src/aether/release/evaluator.py), [src/aether/release/verifier.py](src/aether/release/verifier.py), [src/aether/release/benchmarks.py](src/aether/release/benchmarks.py) — End-to-end release harness, benchmarks, and AND gate evaluator.

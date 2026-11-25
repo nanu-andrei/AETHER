@@ -1651,6 +1651,17 @@ export interface components {
              * @default false
              */
             simulate_quota_hold: boolean;
+            /**
+             * Pipeline Mode
+             * @default vertical_slice
+             * @enum {string}
+             */
+            pipeline_mode: "vertical_slice" | "full";
+            /**
+             * Discover Online
+             * @default false
+             */
+            discover_online: boolean;
         };
         /** CreateSnapshotRequest */
         CreateSnapshotRequest: {

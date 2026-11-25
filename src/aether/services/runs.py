@@ -28,6 +28,7 @@ from aether.services.sample_fixture import generate_sample_fixture_bundle
 from aether.storage.db import db_session
 from aether.storage.paths import safe_resolve_under
 from aether.storage.repositories import CatalogRepository, ProjectRepository
+from aether.workflow.full_pipeline import FULL_WORKFLOW_VERSION
 from aether.workflow.vertical_slice import WORKFLOW_VERSION
 
 _WINDOWS_RESERVED_STEMS = WINDOWS_RESERVED_STEMS
@@ -149,14 +150,20 @@ class RunService:
         idempotency_key: str | None = None,
         use_docling: bool = False,
         simulate_quota_hold: bool = False,
+        pipeline_mode: str = "vertical_slice",
+        discover_online: bool = False,
     ) -> RunSummary:
+        if pipeline_mode not in {"vertical_slice", "full"}:
+            raise ValidationError(f"Unsupported pipeline_mode '{pipeline_mode}'", code="invalid_pipeline_mode")
+        wf_version = FULL_WORKFLOW_VERSION if pipeline_mode == "full" else WORKFLOW_VERSION
+        job_kind = "run_full_paper" if pipeline_mode == "full" else "run_vertical_slice"
         project_id, project_root, repo = self._resolve_project(project_id_or_slug)
         if idempotency_key:
             existing_job = None
             with db_session(self.catalog.db_path) as conn:
                 row = conn.execute(
-                    "SELECT * FROM jobs WHERE project_id = ? AND kind = 'run_vertical_slice' AND idempotency_key = ?",
-                    (project_id, idempotency_key),
+                    "SELECT * FROM jobs WHERE project_id = ? AND kind = ? AND idempotency_key = ?",
+                    (project_id, job_kind, idempotency_key),
                 ).fetchone()
                 if row is not None:
                     existing_job = dict(row)
@@ -171,15 +178,17 @@ class RunService:
             run_id=run_id,
             thread_id=thread_id,
             config_hash=cfg.config_hash(),
-            workflow_version=WORKFLOW_VERSION,
+            workflow_version=wf_version,
             policy_version_id=pol_id,
         )
         self.catalog.enqueue_job(
             project_id=project_id,
-            kind="run_vertical_slice",
+            kind=job_kind,
             payload={
+                "pipeline_mode": pipeline_mode,
                 "use_docling": use_docling,
                 "simulate_quota_hold": simulate_quota_hold,
+                "discover_online": discover_online,
             },
             run_id=run_id,
             idempotency_key=idempotency_key or run_id,

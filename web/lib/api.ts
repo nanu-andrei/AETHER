@@ -231,7 +231,13 @@ export function fetchProjectRuns(projectId: string): Promise<{ items: RunSummary
 
 export function startProjectRun(
   projectId: string,
-  options: { simulate_quota_hold?: boolean; use_docling?: boolean; idempotency_key?: string } = {},
+  options: {
+    pipeline_mode?: "vertical_slice" | "full";
+    discover_online?: boolean;
+    simulate_quota_hold?: boolean;
+    use_docling?: boolean;
+    idempotency_key?: string;
+  } = {},
 ): Promise<RunSummary> {
   return apiRequest<RunSummary>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/runs`,

@@ -44,6 +44,8 @@ class CreateRunRequest(BaseModel):
     idempotency_key: str | None = Field(default=None, min_length=1, max_length=128)
     use_docling: bool = False
     simulate_quota_hold: bool = False
+    pipeline_mode: Literal["vertical_slice", "full"] = "vertical_slice"
+    discover_online: bool = False
 
 
 class ApprovalDecisionRequest(BaseModel):
@@ -161,6 +163,8 @@ def create_run(
         idempotency_key=idem,
         use_docling=cfg.use_docling,
         simulate_quota_hold=cfg.simulate_quota_hold,
+        pipeline_mode=cfg.pipeline_mode,
+        discover_online=cfg.discover_online,
     )
 
 

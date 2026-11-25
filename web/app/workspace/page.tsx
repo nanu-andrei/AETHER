@@ -49,6 +49,29 @@ const M1_STAGE_TOPOLOGY = [
   { id: "STG-15", title: "Section Authoring", subtitle: "AST citations & results" },
 ] as const;
 
+const FULL_20_STAGE_TOPOLOGY = [
+  { id: "STG-01", title: "Workspace Init", subtitle: "Config & policy manifest" },
+  { id: "STG-02", title: "Original Ingestion", subtitle: "Register CSV & dataset" },
+  { id: "STG-03", title: "Research Intake", subtitle: "Plan & Gemini synthesis" },
+  { id: "STG-04", title: "Gap & Query Plan", subtitle: "Literature query design" },
+  { id: "STG-05", title: "Paper Discovery", subtitle: "Academic search & screen" },
+  { id: "STG-06", title: "Rights & Ranking", subtitle: "Venue & OA checks" },
+  { id: "STG-07", title: "Source Acquisition", subtitle: "Content-addressed PDFs" },
+  { id: "STG-08", title: "Document Parsing", subtitle: "PyMuPDF / Docling spans" },
+  { id: "STG-09", title: "Hybrid Indexing", subtitle: "FTS5 + local Qdrant" },
+  { id: "STG-10", title: "Evidence Extraction", subtitle: "RRF + exact span check" },
+  { id: "STG-11", title: "Experiment Design", subtitle: "Deterministic recipe plan" },
+  { id: "STG-12", title: "Experiment Analysis", subtitle: "Python compute + figures" },
+  { id: "STG-13", title: "Citation & BibTeX", subtitle: "Verified bibliography" },
+  { id: "STG-14", title: "Outline & Claims", subtitle: "6-section claim links" },
+  { id: "STG-15", title: "Section Authoring", subtitle: "Multi-section AST prose" },
+  { id: "STG-16", title: "Peer & Style Review", subtitle: "6-perspective + Scriptorium" },
+  { id: "STG-17", title: "Revision & Integrity", subtitle: "Originality & checks" },
+  { id: "STG-18", title: "Mnemosyne Memory", subtitle: "Graph snapshot & reconcile" },
+  { id: "STG-19", title: "Approval Gate", subtitle: "FINAL_MANUSCRIPT hash" },
+  { id: "STG-20", title: "Final Export", subtitle: "TeX/Zip & Obsidian vault" },
+] as const;
+
 function MissionControlInner() {
   const router = useRouter();
   const params = useSearchParams();
@@ -61,6 +84,7 @@ function MissionControlInner() {
   const [selectedStageId, setSelectedStageId] = useState<string>("STG-01");
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState<boolean>(false);
+  const [discoverOnline, setDiscoverOnline] = useState<boolean>(false);
   const [approvalNote, setApprovalNote] = useState<string>("Verified evidence spans and deterministic experiment metrics.");
 
   const projectQuery = useQuery({
@@ -126,7 +150,7 @@ function MissionControlInner() {
     return Array.from(bySeq.values()).sort((a, b) => a.seq - b.seq).slice(-40);
   }, [runDetail, liveEvents]);
 
-  const { nodes, edges, latestAttemptByStage } = useMemo(() => {
+  const { nodes, edges, latestAttemptByStage, activeTopology } = useMemo(() => {
     const attempts = runDetail?.stage_attempts ?? [];
     const byStage = new Map<string, typeof attempts>();
     for (const att of attempts) {
@@ -135,7 +159,12 @@ function MissionControlInner() {
       byStage.set(att.stage_id, list);
     }
 
-    const builtNodes: WorkflowStageNode[] = M1_STAGE_TOPOLOGY.map((stg, idx) => {
+    const isFullPipeline =
+      runDetail?.run.workflow_version === "aether-full-20stage-1.0" ||
+      attempts.some((att) => !M1_STAGE_TOPOLOGY.some((m) => m.id === att.stage_id));
+    const topology = isFullPipeline ? FULL_20_STAGE_TOPOLOGY : M1_STAGE_TOPOLOGY;
+
+    const builtNodes: WorkflowStageNode[] = topology.map((stg, idx) => {
       const stageAtts = byStage.get(stg.id) ?? [];
       const latest = stageAtts[stageAtts.length - 1];
       return {
@@ -153,8 +182,8 @@ function MissionControlInner() {
       };
     });
 
-    const builtEdges: Edge[] = M1_STAGE_TOPOLOGY.slice(0, -1).map((stg, idx) => {
-      const nextStg = M1_STAGE_TOPOLOGY[idx + 1];
+    const builtEdges: Edge[] = topology.slice(0, -1).map((stg, idx) => {
+      const nextStg = topology[idx + 1];
       const active = runDetail?.run.active_stage === nextStg.id && runDetail?.run.status === "running";
       return {
         id: `${stg.id}->${nextStg.id}`,
@@ -164,7 +193,7 @@ function MissionControlInner() {
       };
     });
 
-    return { nodes: builtNodes, edges: builtEdges, latestAttemptByStage: byStage };
+    return { nodes: builtNodes, edges: builtEdges, latestAttemptByStage: byStage, activeTopology: topology };
   }, [runDetail, selectedStageId]);
 
   async function runAction(fn: () => Promise<void>) {
@@ -207,7 +236,10 @@ function MissionControlInner() {
   }
 
   const run = runDetailQuery.data?.run ?? null;
-  const pendingApproval = runDetailQuery.data?.approvals.find((a) => a.status === "pending") ?? null;
+  const pendingApproval =
+    runDetailQuery.data?.approvals.find((a) => a.status === "pending" && a.kind === "final_manuscript") ??
+    runDetailQuery.data?.approvals.find((a) => a.status === "pending") ??
+    null;
   const selectedAttempts = latestAttemptByStage.get(selectedStageId) ?? [];
   const latestSelectedAttempt = selectedAttempts[selectedAttempts.length - 1] ?? null;
   const evidenceItems = evidenceQuery.data?.items ?? [];
@@ -244,18 +276,50 @@ function MissionControlInner() {
             <span>Prepare Sample Fixture</span>
           </button>
 
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-1.5 text-xs text-[var(--text)]">
+            <input
+              type="checkbox"
+              checked={discoverOnline}
+              onChange={(e) => setDiscoverOnline(e.target.checked)}
+              className="h-3.5 w-3.5 accent-[var(--accent)]"
+            />
+            <span>Online discovery (STG-05)</span>
+          </label>
+
           <button
             type="button"
             disabled={!unlocked || actionBusy}
             onClick={() =>
               runAction(async () => {
-                const created = await startProjectRun(projectId);
+                const created = await startProjectRun(projectId, {
+                  pipeline_mode: "full",
+                  discover_online: discoverOnline,
+                });
                 router.replace(
                   `/workspace/?project=${encodeURIComponent(projectId)}&run=${encodeURIComponent(created.run_id)}`,
                 );
               })
             }
             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-fg)] disabled:opacity-50"
+          >
+            <Play className="h-3.5 w-3.5" />
+            <span>Start full 20-stage paper</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!unlocked || actionBusy}
+            onClick={() =>
+              runAction(async () => {
+                const created = await startProjectRun(projectId, {
+                  pipeline_mode: "vertical_slice",
+                });
+                router.replace(
+                  `/workspace/?project=${encodeURIComponent(projectId)}&run=${encodeURIComponent(created.run_id)}`,
+                );
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
             <span>Start vertical slice</span>
@@ -381,7 +445,7 @@ function MissionControlInner() {
           <WorkflowCanvas nodes={nodes} edges={edges} onSelectStage={setSelectedStageId} />
 
           <div className="flex flex-wrap gap-2" aria-label="Accessible stage selector">
-            {M1_STAGE_TOPOLOGY.map((stg) => {
+            {activeTopology.map((stg) => {
               const atts = latestAttemptByStage.get(stg.id) ?? [];
               const latest = atts[atts.length - 1];
               return (

@@ -284,11 +284,24 @@ def run_project(
         bool,
         typer.Option("--simulate-quota-hold", help="Trigger durable quota hold before STG-10."),
     ] = False,
+    mode: Annotated[
+        str,
+        typer.Option("--mode", help="Workflow mode: full (20 stages) or vertical_slice."),
+    ] = "full",
+    discover_online: Annotated[
+        bool,
+        typer.Option("--discover-online", help="Allow live online provider discovery inside STG-05."),
+    ] = False,
 ) -> None:
-    """Enqueue (and optionally execute once) a vertical-slice research run."""
+    """Enqueue (and optionally execute once) a 20-stage or vertical-slice research run."""
     settings = Settings()
     run_svc = RunService(settings, repo_root=_repo_root())
-    summary = run_svc.enqueue_run(project, simulate_quota_hold=simulate_quota_hold)
+    summary = run_svc.enqueue_run(
+        project,
+        simulate_quota_hold=simulate_quota_hold,
+        pipeline_mode=mode,
+        discover_online=discover_online,
+    )
     console.print(f"Enqueued run {summary.run_id} (status={summary.status.value}).")
     if execute_now:
         res = WorkerRunner(settings, repo_root=_repo_root()).run_once()

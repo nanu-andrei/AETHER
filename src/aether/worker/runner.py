@@ -14,6 +14,7 @@ from aether.domain.ids import new_uuid, utc_now_iso
 from aether.domain.statuses import RunStatus
 from aether.storage.locks import acquire_process_lock
 from aether.storage.repositories import CatalogRepository, ProjectRepository
+from aether.workflow.full_pipeline import FULL_WORKFLOW_VERSION, execute_full_paper_pipeline
 from aether.workflow.vertical_slice import execute_vertical_slice
 
 
@@ -85,18 +86,38 @@ class WorkerRunner:
         try:
             resume_payload = payload.get("resume_payload")
             retry_cp = bool(payload.get("retry_checkpoint", False)) or int(job.get("attempts", 1)) > 1
-            result = execute_vertical_slice(
-                project_root=project_root,
-                project_id=project_id,
-                run_id=run_id,
-                settings=self.settings,
-                skills_root=self.repo_root / "skills",
-                use_docling=bool(payload.get("use_docling", False)),
-                simulate_quota_hold=bool(payload.get("simulate_quota_hold", False)),
-                resume_payload=resume_payload,
-                retry_checkpoint=(resume_payload is None and retry_cp),
-                is_cancelled=lambda: self.catalog.is_job_cancel_requested(job_id),
+            run_meta = proj_repo.get_run(run_id)
+            use_full = (
+                str(run_meta.get("workflow_version") or "") == FULL_WORKFLOW_VERSION
+                or payload.get("pipeline_mode") == "full"
             )
+            if use_full:
+                result = execute_full_paper_pipeline(
+                    project_root=project_root,
+                    project_id=project_id,
+                    run_id=run_id,
+                    settings=self.settings,
+                    skills_root=self.repo_root / "skills",
+                    use_docling=bool(payload.get("use_docling", False)),
+                    simulate_quota_hold=bool(payload.get("simulate_quota_hold", False)),
+                    discover_online=bool(payload.get("discover_online", False)),
+                    resume_payload=resume_payload,
+                    retry_checkpoint=(resume_payload is None and retry_cp),
+                    is_cancelled=lambda: self.catalog.is_job_cancel_requested(job_id),
+                )
+            else:
+                result = execute_vertical_slice(
+                    project_root=project_root,
+                    project_id=project_id,
+                    run_id=run_id,
+                    settings=self.settings,
+                    skills_root=self.repo_root / "skills",
+                    use_docling=bool(payload.get("use_docling", False)),
+                    simulate_quota_hold=bool(payload.get("simulate_quota_hold", False)),
+                    resume_payload=resume_payload,
+                    retry_checkpoint=(resume_payload is None and retry_cp),
+                    is_cancelled=lambda: self.catalog.is_job_cancel_requested(job_id),
+                )
             run_after = proj_repo.get_run(run_id)
             run_status = str(run_after["status"])
             if run_status == RunStatus.CANCELLED.value:
