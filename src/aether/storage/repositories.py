@@ -1920,3 +1920,87 @@ class ProjectRepository:
                     now,
                 ),
             )
+
+    def list_staged_claims(self, *, verification_state: str | None = None, limit: int = 200) -> list[dict[str, Any]]:
+        with db_session(self.db_path) as conn:
+            if verification_state:
+                rows = conn.execute(
+                    "SELECT * FROM staged_claims WHERE verification_state = ? ORDER BY created_at DESC LIMIT ?",
+                    (verification_state, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM staged_claims ORDER BY created_at DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+        return [
+            {
+                "claim_id": str(r["claim_id"]),
+                "text": str(r["text"]),
+                "claim_type": str(r["claim_type"]),
+                "verification_state": str(r["verification_state"]),
+                "evidence_ids": json.loads(str(r["evidence_ids_json"])),
+                "result_ids": json.loads(str(r["result_ids_json"])),
+                "contradicting_evidence_ids": json.loads(str(r["contradicting_evidence_ids_json"])),
+                "uncertainty": r["uncertainty"],
+                "rationale": r["rationale"],
+                "created_at": str(r["created_at"]),
+            }
+            for r in rows
+        ]
+
+    def list_contributions(self, limit: int = 100) -> list[dict[str, Any]]:
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT * FROM contributions ORDER BY created_at DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [
+            {
+                "contribution_id": str(r["contribution_id"]),
+                "statement": str(r["statement"]),
+                "kind": str(r["kind"]),
+                "evidence_ids": json.loads(str(r["evidence_ids_json"])),
+                "result_ids": json.loads(str(r["result_ids_json"])),
+                "limitations": json.loads(str(r["limitations_json"])),
+                "confidence": str(r["confidence"]),
+                "target_hash": str(r["target_hash"]),
+                "approval_id": str(r["approval_id"]) if r["approval_id"] is not None else None,
+                "status": str(r["status"]),
+                "created_at": str(r["created_at"]),
+            }
+            for r in rows
+        ]
+
+    def decide_contribution(
+        self,
+        *,
+        contribution_id: str,
+        decision: str,
+        expected_target_hash: str,
+        note: str | None = None,
+    ) -> dict[str, Any]:
+        with db_session(self.db_path, immediate=True) as conn:
+            row = conn.execute(
+                "SELECT * FROM contributions WHERE contribution_id = ?",
+                (contribution_id,),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"Contribution '{contribution_id}' not found", code="contribution_not_found")
+            if str(row["target_hash"]) != expected_target_hash:
+                raise StaleApprovalError(
+                    "Contribution target_hash does not match latest content.",
+                    current_target_hash=str(row["target_hash"]),
+                )
+            new_status = "approved" if decision == "approved" else "rejected"
+            conn.execute(
+                "UPDATE contributions SET status = ? WHERE contribution_id = ?",
+                (new_status, contribution_id),
+            )
+            if row["approval_id"] is not None:
+                conn.execute(
+                    "UPDATE approvals SET status = ?, decision_json = ?, decided_at = ? WHERE approval_id = ? AND target_hash = ?",
+                    (new_status, json.dumps({"decision": new_status, "note": note}), utc_now_iso(), str(row["approval_id"]), expected_target_hash),
+                )
+        items = [c for c in self.list_contributions(limit=200) if c["contribution_id"] == contribution_id]
+        return items[0]

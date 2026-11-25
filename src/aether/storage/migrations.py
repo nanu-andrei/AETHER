@@ -648,6 +648,40 @@ CREATE INDEX IF NOT EXISTS idx_paper_locations_paper ON paper_locations(paper_id
 CREATE INDEX IF NOT EXISTS idx_sources_paper ON sources(paper_id, source_type);
 """
 
+RESEARCH_V3_SQL = """
+CREATE TABLE IF NOT EXISTS staged_claims (
+    claim_id TEXT PRIMARY KEY,
+    text TEXT NOT NULL,
+    claim_type TEXT NOT NULL CHECK (claim_type IN ('literature','original','inference')),
+    verification_state TEXT NOT NULL CHECK (verification_state IN (
+        'pending','verified','qualified','unsupported','contradicted','rejected'
+    )),
+    evidence_ids_json TEXT NOT NULL,
+    result_ids_json TEXT NOT NULL,
+    contradicting_evidence_ids_json TEXT NOT NULL,
+    uncertainty TEXT,
+    rationale TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS contributions (
+    contribution_id TEXT PRIMARY KEY,
+    statement TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('implementation','empirical_observation','method','replication','evaluation')),
+    evidence_ids_json TEXT NOT NULL,
+    result_ids_json TEXT NOT NULL,
+    limitations_json TEXT NOT NULL,
+    confidence TEXT NOT NULL CHECK (confidence IN ('high','moderate','low')),
+    target_hash TEXT NOT NULL,
+    approval_id TEXT REFERENCES approvals(approval_id),
+    status TEXT NOT NULL CHECK (status IN ('proposed','approved','rejected','stale')),
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_staged_claims_state ON staged_claims(verification_state, claim_type);
+CREATE INDEX IF NOT EXISTS idx_contributions_status ON contributions(status);
+"""
+
 CATALOG_MIGRATIONS: tuple[Migration, ...] = (
     Migration(version=1, name="initial_catalog", sql=CATALOG_V1_SQL),
 )
@@ -655,4 +689,5 @@ CATALOG_MIGRATIONS: tuple[Migration, ...] = (
 RESEARCH_MIGRATIONS: tuple[Migration, ...] = (
     Migration(version=1, name="initial_research", sql=RESEARCH_V1_SQL),
     Migration(version=2, name="paper_locations_and_discovery", sql=RESEARCH_V2_SQL),
+    Migration(version=3, name="staged_claims_and_contributions", sql=RESEARCH_V3_SQL),
 )

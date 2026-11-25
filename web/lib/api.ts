@@ -29,6 +29,11 @@ export type CollectionStatusSummary = components["schemas"]["CollectionStatusSum
 export type RetrievalStatusResponse = components["schemas"]["RetrievalStatusResponse"];
 export type IndexRebuildResponse = components["schemas"]["IndexRebuildResponse"];
 export type ChunkContextResponse = components["schemas"]["ChunkContextResponse"];
+export type ResearchInventoryResponse = components["schemas"]["ResearchInventoryResponse"];
+export type ExperimentRunResponse = components["schemas"]["ExperimentRunResponse"];
+export type StagedClaimSummary = components["schemas"]["StagedClaimSummary"];
+export type LiteratureMatrixEntry = components["schemas"]["LiteratureMatrixEntry"];
+export type ContributionSummary = components["schemas"]["ContributionSummary"];
 
 export class ApiProblemError extends Error {
   status: number;
@@ -503,5 +508,109 @@ export function fetchChunkContext(
 ): Promise<ChunkContextResponse> {
   return apiRequest<ChunkContextResponse>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/retrieval/chunks/${encodeURIComponent(chunkId)}/context?window=${window}`,
+  );
+}
+
+export function fetchResearchInventory(projectId: string): Promise<ResearchInventoryResponse> {
+  return apiRequest<ResearchInventoryResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/inventory`,
+  );
+}
+
+export function runExperimentRecipe(
+  projectId: string,
+  input: {
+    recipe_id:
+      | "binary_detection_v1"
+      | "descriptive_stats_v1"
+      | "outlier_iqr_v1"
+      | "compare_groups_v1";
+    relative_csv_path: string;
+    params?: Record<string, unknown>;
+  },
+): Promise<ExperimentRunResponse> {
+  return apiRequest<ExperimentRunResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/experiments/run`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function fetchStagedClaims(projectId: string): Promise<{ items: StagedClaimSummary[] }> {
+  return apiRequest<{ items: StagedClaimSummary[] }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/claims`,
+  );
+}
+
+export function stageProjectClaim(
+  projectId: string,
+  input: {
+    text: string;
+    kind: "literature" | "original" | "inference";
+    evidence_ids?: string[];
+    result_ids?: string[];
+    uncertainty?: string;
+  },
+): Promise<StagedClaimSummary> {
+  return apiRequest<StagedClaimSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/claims/stage`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function fetchContributions(projectId: string): Promise<{ items: ContributionSummary[] }> {
+  return apiRequest<{ items: ContributionSummary[] }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/contributions`,
+  );
+}
+
+export function proposeContribution(
+  projectId: string,
+  input: {
+    statement: string;
+    kind: "implementation" | "empirical_observation" | "method" | "replication" | "evaluation";
+    evidence_ids?: string[];
+    result_ids?: string[];
+    limitations: string[];
+    confidence?: "high" | "moderate" | "low";
+  },
+): Promise<ContributionSummary> {
+  return apiRequest<ContributionSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/contributions`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function decideContribution(
+  projectId: string,
+  contributionId: string,
+  input: {
+    decision: "approved" | "rejected";
+    expected_target_hash: string;
+    note?: string;
+  },
+): Promise<ContributionSummary> {
+  return apiRequest<ContributionSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/contributions/${encodeURIComponent(contributionId)}/decide`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
   );
 }

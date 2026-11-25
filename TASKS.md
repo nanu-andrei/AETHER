@@ -22,10 +22,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 7, 18, 22
   - Exit: Structured parsing (`structure.py`: tables/figures/equations/bib references, scanned-page OCR guard & `requires_quality_approval`), intra-block overlap chunker + `original_work` code chunker (`chunker.py`), `BgeM3Embedder` + `LocalCrossEncoderReranker` / offline deterministic fallbacks, diversity-capped RRF+rerank, staged index rebuild (`building->validated->active->retired`), project & factual/original isolation, 36-question `gold.jsonl` benchmark (`Recall@10 >= 0.85`, `100%` locators), `aether benchmark rag` CLI, `/retrieval/*` API, and **UI-04 Evidence Atlas** (`/evidence/`) (`60` offline tests + `4/4` Playwright E2E PASS).
 
-- [ ] **M4 — Original research and scientific validation**
+- [x] **M4 — Original research and scientific validation** *(verified 2026-11-25)*
   - Skills: scientific-integrity, agent-engineering
   - Chapters: 16, 19
-  - Exit: All original metrics reproducible; contribution and claim gates, counterevidence.
+  - Exit: Read-only AST code & CSV/PII data dictionary inventory (`experiments/ingestion.py`), 4 whitelisted deterministic recipes (`binary_detection_v1`, `descriptive_stats_v1`, `outlier_iqr_v1`, `compare_groups_v1` with Welch t-test & session-leakage check), `RESEARCH_V3_SQL` (`staged_claims`, `contributions`), contradiction/qualifier/retraction claim verifier & literature matrix & exact-hash contribution gate (`evidence/verification.py`), `/inventory`, `/experiments/run`, `/claims/*`, `/literature-matrix`, `/contributions/*` API, and **UI-05 Experiment Lab** (`/experiments/` with ECharts) (`63` offline tests + `5/5` Playwright E2E PASS).
 
 - [ ] **M5 — Authoring and export**
   - Skills: scientific-integrity

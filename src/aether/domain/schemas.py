@@ -490,3 +490,90 @@ class ChunkContextResponse(StrictRecord):
     chunk_id: str
     items: tuple[RetrievalHitSummary, ...] = ()
 
+
+class CodeInventoryItem(StrictRecord):
+    relative_path: str
+    sha256: str
+    bytes: int
+    line_count: int
+    functions: tuple[str, ...] = ()
+    classes: tuple[str, ...] = ()
+    imports: tuple[str, ...] = ()
+    syntax_valid: bool = True
+
+
+class DatasetColumnItem(StrictRecord):
+    name: str
+    dtype: str
+    missing_count: int
+    numeric_min: float | None = None
+    numeric_max: float | None = None
+
+
+class DatasetInventoryItem(StrictRecord):
+    relative_path: str
+    sha256: str
+    bytes: int
+    row_count: int
+    columns: tuple[DatasetColumnItem, ...] = ()
+    pii_flagged_columns: tuple[str, ...] = ()
+    source_id: str | None = None
+
+
+class ResearchInventoryResponse(StrictRecord):
+    project_id: str
+    code_files: tuple[CodeInventoryItem, ...] = ()
+    datasets: tuple[DatasetInventoryItem, ...] = ()
+    experiment_logs: tuple[str, ...] = ()
+    sensitivity_flags: tuple[str, ...] = ()
+    missing_metadata: tuple[str, ...] = ()
+
+
+class ExperimentRunResponse(StrictRecord):
+    project_id: str
+    experiment_id: str
+    recipe_id: str
+    recipe_hash: str
+    dataset_manifest_hash: str
+    result_ids: tuple[str, ...]
+    metrics: tuple[ExperimentResultSummary, ...] = ()
+    raw_output: dict[str, Any] = Field(default_factory=dict)
+
+
+class StagedClaimSummary(StrictRecord):
+    claim_id: str
+    text: str
+    claim_type: str
+    verification_state: str
+    evidence_ids: tuple[str, ...] = ()
+    result_ids: tuple[str, ...] = ()
+    contradicting_evidence_ids: tuple[str, ...] = ()
+    uncertainty: str | None = None
+    rationale: str | None = None
+
+
+class LiteratureMatrixEntry(StrictRecord):
+    paper_id: str
+    title: str
+    doi: str | None = None
+    year: int | None = None
+    venue: str | None = None
+    retraction_status: str
+    supporting_evidence_ids: tuple[str, ...] = ()
+    contradicting_evidence_ids: tuple[str, ...] = ()
+    reported_findings: tuple[str, ...] = ()
+    limitations_or_gaps: str
+
+
+class ContributionSummary(StrictRecord):
+    contribution_id: str
+    statement: str
+    kind: str
+    evidence_ids: tuple[str, ...] = ()
+    result_ids: tuple[str, ...] = ()
+    limitations: tuple[str, ...] = ()
+    confidence: str
+    target_hash: str
+    approval_id: str | None = None
+    status: str
+

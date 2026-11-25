@@ -526,6 +526,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Research Inventory */
+        get: operations["get_research_inventory_api_v1_projects__project_id__inventory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/experiments/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Experiment Recipe */
+        post: operations["run_experiment_recipe_api_v1_projects__project_id__experiments_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Staged Claims */
+        get: operations["list_staged_claims_api_v1_projects__project_id__claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/claims/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stage And Verify Claim */
+        post: operations["stage_and_verify_claim_api_v1_projects__project_id__claims_stage_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/literature-matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Literature Matrix */
+        get: operations["get_literature_matrix_api_v1_projects__project_id__literature_matrix_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Contributions */
+        get: operations["list_contributions_api_v1_projects__project_id__contributions_get"];
+        put?: never;
+        /** Propose Contribution */
+        post: operations["propose_contribution_api_v1_projects__project_id__contributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/contributions/{contribution_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Contribution */
+        post: operations["decide_contribution_api_v1_projects__project_id__contributions__contribution_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -702,6 +822,60 @@ export interface components {
              */
             items: components["schemas"]["RetrievalHitSummary"][];
         };
+        /** ClaimProposal */
+        ClaimProposal: {
+            /** Text */
+            text: string;
+            kind: components["schemas"]["ClaimType"];
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /**
+             * Result Ids
+             * @default []
+             */
+            result_ids: string[];
+            /** Uncertainty */
+            uncertainty?: string | null;
+        };
+        /**
+         * ClaimType
+         * @enum {string}
+         */
+        ClaimType: "literature" | "original" | "inference";
+        /** CodeInventoryItem */
+        CodeInventoryItem: {
+            /** Relative Path */
+            relative_path: string;
+            /** Sha256 */
+            sha256: string;
+            /** Bytes */
+            bytes: number;
+            /** Line Count */
+            line_count: number;
+            /**
+             * Functions
+             * @default []
+             */
+            functions: string[];
+            /**
+             * Classes
+             * @default []
+             */
+            classes: string[];
+            /**
+             * Imports
+             * @default []
+             */
+            imports: string[];
+            /**
+             * Syntax Valid
+             * @default true
+             */
+            syntax_valid: boolean;
+        };
         /** CollectionStatusSummary */
         CollectionStatusSummary: {
             /** Collection Name */
@@ -720,6 +894,55 @@ export interface components {
             eligible_chunk_count: number;
             /** State */
             state: string;
+        };
+        /** ContributionDecisionRequest */
+        ContributionDecisionRequest: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "rejected";
+            /** Expected Target Hash */
+            expected_target_hash: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** ContributionListResponse */
+        ContributionListResponse: {
+            /** Items */
+            items: components["schemas"]["ContributionSummary"][];
+        };
+        /** ContributionSummary */
+        ContributionSummary: {
+            /** Contribution Id */
+            contribution_id: string;
+            /** Statement */
+            statement: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /**
+             * Result Ids
+             * @default []
+             */
+            result_ids: string[];
+            /**
+             * Limitations
+             * @default []
+             */
+            limitations: string[];
+            /** Confidence */
+            confidence: string;
+            /** Target Hash */
+            target_hash: string;
+            /** Approval Id */
+            approval_id?: string | null;
+            /** Status */
+            status: string;
         };
         /** CreateProjectRequest */
         CreateProjectRequest: {
@@ -751,6 +974,42 @@ export interface components {
              * @default false
              */
             simulate_quota_hold: boolean;
+        };
+        /** DatasetColumnItem */
+        DatasetColumnItem: {
+            /** Name */
+            name: string;
+            /** Dtype */
+            dtype: string;
+            /** Missing Count */
+            missing_count: number;
+            /** Numeric Min */
+            numeric_min?: number | null;
+            /** Numeric Max */
+            numeric_max?: number | null;
+        };
+        /** DatasetInventoryItem */
+        DatasetInventoryItem: {
+            /** Relative Path */
+            relative_path: string;
+            /** Sha256 */
+            sha256: string;
+            /** Bytes */
+            bytes: number;
+            /** Row Count */
+            row_count: number;
+            /**
+             * Columns
+             * @default []
+             */
+            columns: components["schemas"]["DatasetColumnItem"][];
+            /**
+             * Pii Flagged Columns
+             * @default []
+             */
+            pii_flagged_columns: string[];
+            /** Source Id */
+            source_id?: string | null;
         };
         /** DiscoverPapersRequest */
         DiscoverPapersRequest: {
@@ -888,6 +1147,30 @@ export interface components {
              */
             created_at: string;
         };
+        /** ExperimentRunResponse */
+        ExperimentRunResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Experiment Id */
+            experiment_id: string;
+            /** Recipe Id */
+            recipe_id: string;
+            /** Recipe Hash */
+            recipe_hash: string;
+            /** Dataset Manifest Hash */
+            dataset_manifest_hash: string;
+            /** Result Ids */
+            result_ids: string[];
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: components["schemas"]["ExperimentResultSummary"][];
+            /** Raw Output */
+            raw_output?: {
+                [key: string]: unknown;
+            };
+        };
         /**
          * FreshnessStatus
          * @enum {string}
@@ -977,6 +1260,43 @@ export interface components {
             sha256: string;
             /** Bytes */
             bytes: number;
+        };
+        /** LiteratureMatrixEntry */
+        LiteratureMatrixEntry: {
+            /** Paper Id */
+            paper_id: string;
+            /** Title */
+            title: string;
+            /** Doi */
+            doi?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Venue */
+            venue?: string | null;
+            /** Retraction Status */
+            retraction_status: string;
+            /**
+             * Supporting Evidence Ids
+             * @default []
+             */
+            supporting_evidence_ids: string[];
+            /**
+             * Contradicting Evidence Ids
+             * @default []
+             */
+            contradicting_evidence_ids: string[];
+            /**
+             * Reported Findings
+             * @default []
+             */
+            reported_findings: string[];
+            /** Limitations Or Gaps */
+            limitations_or_gaps: string;
+        };
+        /** LiteratureMatrixResponse */
+        LiteratureMatrixResponse: {
+            /** Items */
+            items: components["schemas"]["LiteratureMatrixEntry"][];
         };
         /** PaperListResponse */
         PaperListResponse: {
@@ -1141,6 +1461,31 @@ export interface components {
             /** Archived At */
             archived_at?: string | null;
         };
+        /** ProposeContributionRequest */
+        ProposeContributionRequest: {
+            /** Statement */
+            statement: string;
+            /**
+             * Kind
+             * @default evaluation
+             * @enum {string}
+             */
+            kind: "implementation" | "empirical_observation" | "method" | "replication" | "evaluation";
+            /** Evidence Ids */
+            evidence_ids?: string[];
+            /** Result Ids */
+            result_ids?: string[];
+            /** Limitations */
+            limitations: string[];
+            /**
+             * Confidence
+             * @default moderate
+             * @enum {string}
+             */
+            confidence: "high" | "moderate" | "low";
+            /** Run Id */
+            run_id?: string | null;
+        };
         /**
          * ProviderConfigState
          * @enum {string}
@@ -1163,6 +1508,36 @@ export interface components {
              * @default true
              */
             user_selected: boolean;
+        };
+        /** ResearchInventoryResponse */
+        ResearchInventoryResponse: {
+            /** Project Id */
+            project_id: string;
+            /**
+             * Code Files
+             * @default []
+             */
+            code_files: components["schemas"]["CodeInventoryItem"][];
+            /**
+             * Datasets
+             * @default []
+             */
+            datasets: components["schemas"]["DatasetInventoryItem"][];
+            /**
+             * Experiment Logs
+             * @default []
+             */
+            experiment_logs: string[];
+            /**
+             * Sensitivity Flags
+             * @default []
+             */
+            sensitivity_flags: string[];
+            /**
+             * Missing Metadata
+             * @default []
+             */
+            missing_metadata: string[];
         };
         /** RetrievalHitSummary */
         RetrievalHitSummary: {
@@ -1321,6 +1696,20 @@ export interface components {
         RunListResponse: {
             /** Items */
             items: components["schemas"]["RunSummary"][];
+        };
+        /** RunRecipeRequest */
+        RunRecipeRequest: {
+            /**
+             * Recipe Id
+             * @enum {string}
+             */
+            recipe_id: "binary_detection_v1" | "descriptive_stats_v1" | "outlier_iqr_v1" | "compare_groups_v1";
+            /** Relative Csv Path */
+            relative_csv_path: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
         };
         /**
          * RunStatus
@@ -1497,6 +1886,41 @@ export interface components {
          * @enum {string}
          */
         StageStatus: "pending" | "running" | "succeeded" | "skipped_by_policy" | "blocked" | "retryable" | "failed" | "stale" | "cancelled";
+        /** StagedClaimListResponse */
+        StagedClaimListResponse: {
+            /** Items */
+            items: components["schemas"]["StagedClaimSummary"][];
+        };
+        /** StagedClaimSummary */
+        StagedClaimSummary: {
+            /** Claim Id */
+            claim_id: string;
+            /** Text */
+            text: string;
+            /** Claim Type */
+            claim_type: string;
+            /** Verification State */
+            verification_state: string;
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /**
+             * Result Ids
+             * @default []
+             */
+            result_ids: string[];
+            /**
+             * Contradicting Evidence Ids
+             * @default []
+             */
+            contradicting_evidence_ids: string[];
+            /** Uncertainty */
+            uncertainty?: string | null;
+            /** Rationale */
+            rationale?: string | null;
+        };
         /** UpdatePaperRequest */
         UpdatePaperRequest: {
             /** User Selected */
@@ -2651,6 +3075,281 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChunkContextResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_research_inventory_api_v1_projects__project_id__inventory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchInventoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_experiment_recipe_api_v1_projects__project_id__experiments_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunRecipeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentRunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_staged_claims_api_v1_projects__project_id__claims_get: {
+        parameters: {
+            query?: {
+                verification_state?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StagedClaimListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stage_and_verify_claim_api_v1_projects__project_id__claims_stage_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimProposal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StagedClaimSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_literature_matrix_api_v1_projects__project_id__literature_matrix_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiteratureMatrixResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_contributions_api_v1_projects__project_id__contributions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_contribution_api_v1_projects__project_id__contributions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeContributionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_contribution_api_v1_projects__project_id__contributions__contribution_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+                contribution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContributionDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionSummary"];
                 };
             };
             /** @description Validation Error */

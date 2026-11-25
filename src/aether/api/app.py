@@ -19,11 +19,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from aether import __version__
 from aether.api.auth import LoopbackSecurityMiddleware
-from aether.api.routes import health, papers, projects, retrieval, runs
+from aether.api.routes import experiments, health, papers, projects, retrieval, runs
 from aether.config.settings import Settings
 from aether.domain.errors import AetherError, StaleApprovalError
 from aether.domain.ids import new_uuid
 from aether.domain.schemas import ProblemDetails
+from aether.services.experiments import ExperimentAppService
 from aether.services.papers import PaperService
 from aether.services.projects import ProjectService
 from aether.services.retrieval import RetrievalAppService
@@ -146,6 +147,7 @@ def create_app(
     app.state.run_service = RunService(cfg, repo_root=root)
     app.state.paper_service = PaperService(cfg, repo_root=root)
     app.state.retrieval_service = RetrievalAppService(cfg, repo_root=root)
+    app.state.experiment_service = ExperimentAppService(cfg, repo_root=root)
     app.state.catalog = project_service.catalog
     app.state.bootstrap_token = bootstrap_token or secrets.token_urlsafe(32)
 
@@ -226,6 +228,7 @@ def create_app(
     app.include_router(runs.router)
     app.include_router(papers.router)
     app.include_router(retrieval.router)
+    app.include_router(experiments.router)
 
     @app.api_route(
         "/api/{path:path}",

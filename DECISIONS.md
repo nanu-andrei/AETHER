@@ -23,5 +23,6 @@
 - D021 (2026-11-25): Add forward migration `RESEARCH_V2_SQL` (`paper_locations`, `discovery_queries`, and `papers` retraction/override columns) and atomically fold duplicate-DOI discovery rows during `update_paper` ambiguity resolution instead of failing on `UNIQUE(normalized_doi)`.
 - D022 (2026-11-25): Render authenticated source PDFs in UI-03 Literature Vault using `pdfjs-dist` `<canvas>` (`isEvalSupported: false`) with local same-origin `/pdf.worker.min.mjs` under CSP `worker-src 'self'`, preserving strict `object-src 'none'` and `X-Frame-Options: DENY` on API responses.
 - D023 (2026-11-25): Scope `ChunkRecord.chunk_id` UUIDv5 generation with `:generation_id` cleanly so staged collection rebuilds preserve retired `chunks` rows and `evidence` foreign-key lineage without `UNIQUE(chunk_id)` collisions, while mapping `source_type="literature"` to `('literature', 'pdf')` in `lexical_ids` so both M1 and M2 PDFs index uniformly.
+- D024 (2026-11-25): Add forward migration `RESEARCH_V3_SQL` (`staged_claims`, `contributions`) for pre-manuscript claim verification (`STG-10`) and exact-hash contribution approvals (`STG-13`), keeping manuscript-bound `claims` linked cleanly to `section_revisions` when `STG-15` authors sections.
 
 Append new decisions with date, rationale, options, affected tests and approval where required.
