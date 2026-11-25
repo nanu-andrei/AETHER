@@ -20,6 +20,7 @@ from aether.domain.statuses import CapabilityState
 from aether.services.doctor import run_doctor
 from aether.services.papers import PaperService
 from aether.services.projects import ProjectService
+from aether.services.retrieval import RetrievalAppService
 from aether.services.runs import RunService
 from aether.worker import WorkerRunner
 
@@ -30,8 +31,10 @@ app = typer.Typer(
 )
 db_app = typer.Typer(help="Database migration utilities.")
 projects_app = typer.Typer(help="Manage isolated local research projects.")
+benchmark_app = typer.Typer(help="Evaluation benchmarks.")
 app.add_typer(db_app, name="db")
 app.add_typer(projects_app, name="projects")
+app.add_typer(benchmark_app, name="benchmark")
 
 console = Console()
 
@@ -317,6 +320,42 @@ def acquire(
         typer.echo(json.dumps(res.model_dump(mode="json"), indent=2))
     else:
         console.print(f"Acquire status={res.status} | waiver_required={res.requires_waiver} | {res.detail}")
+
+
+@benchmark_app.command("rag")
+def benchmark_rag(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    gold: Annotated[Path, typer.Option("--gold", help="Path to gold.jsonl question file.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Evaluate dense-only, lexical-only, hybrid RRF, and hybrid+rerank retrieval over a gold set."""
+    settings = Settings()
+    svc = RetrievalAppService(settings, repo_root=_repo_root())
+    report = svc.run_benchmark(project, gold_path=gold)
+    if json_output:
+        typer.echo(json.dumps(report.model_dump(mode="json"), indent=2))
+        return
+    table = Table(title=f"RAG Benchmark ({report.total_questions} questions)")
+    table.add_column("Mode", style="cyan")
+    table.add_column("Recall@5")
+    table.add_column("Recall@10")
+    table.add_column("MRR@10")
+    table.add_column("nDCG@10")
+    table.add_column("NegReject")
+    table.add_column("Locators")
+    table.add_column("p50 ms")
+    for row in report.comparisons:
+        table.add_row(
+            row.mode,
+            f"{row.recall_at_5:.3f}",
+            f"{row.recall_at_10:.3f}",
+            f"{row.mrr_at_10:.3f}",
+            f"{row.ndcg_at_10:.3f}",
+            f"{row.negative_rejection_rate:.3f}",
+            f"{row.locator_integrity_rate:.3f}",
+            f"{row.p50_ms:.2f}",
+        )
+    console.print(table)
 
 
 if __name__ == "__main__":

@@ -38,11 +38,19 @@ class ChunkRecord(BaseModel):
     flags: dict[str, Any] = Field(default_factory=dict)
 
 
-def _deterministic_chunk_id(source_hash: str, block_id: str, start: int, end: int) -> str:
+def _deterministic_chunk_id(
+    source_hash: str,
+    block_id: str,
+    start: int,
+    end: int,
+    *,
+    generation: str = "",
+) -> str:
+    suffix = f":{generation}" if generation else ""
     return str(
         uuid.uuid5(
             uuid.NAMESPACE_URL,
-            f"aether:chunk:{source_hash}:{CHUNKER_VERSION}:{block_id}:{start}:{end}",
+            f"aether:chunk:{source_hash}:{CHUNKER_VERSION}:{block_id}:{start}:{end}{suffix}",
         )
     )
 
@@ -54,10 +62,12 @@ def chunk_parsed_document(
     generation: str,
     paper_id: str | None = None,
     max_chars_per_chunk: int = 900,
+    overlap_chars: int = 120,
     abstract_only: bool = False,
 ) -> list[ChunkRecord]:
-    """Split ParsedBlocks along sentence boundaries preserving exact Unicode offsets into block.text."""
+    """Split ParsedBlocks along sentence boundaries with bounded intra-block overlap and exact span checks."""
     chunks: list[ChunkRecord] = []
+    safe_overlap = max(0, min(overlap_chars, max_chars_per_chunk // 3))
     for block in parsed.blocks:
         raw_text = block.text
         total_len = len(raw_text)
@@ -89,7 +99,13 @@ def chunk_parsed_document(
                 slice_text = raw_text[start:end]
                 chunks.append(
                     ChunkRecord(
-                        chunk_id=_deterministic_chunk_id(parsed.source_hash, block.block_id, start, end),
+                        chunk_id=_deterministic_chunk_id(
+                            parsed.source_hash,
+                            block.block_id,
+                            start,
+                            end,
+                            generation=generation,
+                        ),
                         source_id=parsed.source_id,
                         source_hash=parsed.source_hash,
                         source_type=source_type,
@@ -111,14 +127,97 @@ def chunk_parsed_document(
                         flags={
                             "page_quality": block.page_quality,
                             "parser_engine": block.parser_engine,
+                            "element_kind": block.element_kind,
                             "abstract_only": abstract_only,
                             "chunker_version": CHUNKER_VERSION,
                         },
                     )
                 )
-            cursor = target_end
+            if target_end >= total_len:
+                break
+            next_cursor = max(cursor + 1, target_end - safe_overlap)
+            # Snap next_cursor forward to a word boundary so spans stay aligned with tokens
+            if next_cursor < total_len and next_cursor > cursor + 1:
+                ws_next = raw_text.find(" ", next_cursor, target_end)
+                if ws_next != -1 and ws_next + 1 < total_len:
+                    next_cursor = ws_next + 1
+            cursor = next_cursor
 
     verify_chunk_spans(chunks, parsed.blocks)
+    return chunks
+
+
+def chunk_original_text_source(
+    *,
+    source_id: str,
+    source_hash: str,
+    relative_path: str,
+    text: str,
+    generation: str,
+    source_type: str = "original_work",
+    max_chars_per_chunk: int = 900,
+) -> list[ChunkRecord]:
+    """Chunk original code/summary text by file & line range for the isolated original_research collection."""
+    clean = text.strip()
+    if not clean:
+        return []
+    block_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"aether:origblock:{source_hash}:{relative_path}"))
+    chunks: list[ChunkRecord] = []
+    cursor = 0
+    total = len(clean)
+    while cursor < total:
+        end = min(total, cursor + max_chars_per_chunk)
+        if end < total:
+            nl = clean.rfind("\n", cursor, end)
+            if nl > cursor + 80:
+                end = nl + 1
+        start = cursor
+        while start < end and clean[start].isspace():
+            start += 1
+        trimmed_end = end
+        while trimmed_end > start and clean[trimmed_end - 1].isspace():
+            trimmed_end -= 1
+        if trimmed_end > start:
+            snippet = clean[start:trimmed_end]
+            start_line = clean[:start].count("\n") + 1
+            end_line = clean[:trimmed_end].count("\n") + 1
+            chunks.append(
+                ChunkRecord(
+                    chunk_id=_deterministic_chunk_id(
+                        source_hash,
+                        block_id,
+                        start,
+                        trimmed_end,
+                        generation=generation,
+                    ),
+                    source_id=source_id,
+                    source_hash=source_hash,
+                    source_type=source_type,
+                    paper_id=None,
+                    parent_id=block_id,
+                    block_id=block_id,
+                    block_start=start,
+                    block_end=trimmed_end,
+                    text=snippet,
+                    embedding_text=f"{relative_path} (L{start_line}-L{end_line}): {snippet}",
+                    section_path=(relative_path, f"L{start_line}-L{end_line}"),
+                    page_index=0,
+                    printed_page=f"L{start_line}",
+                    bbox=None,
+                    coordinate_system="pdf-top-left",
+                    eligible_for_evidence=True,
+                    abstract_only=False,
+                    generation=generation,
+                    flags={
+                        "page_quality": "good",
+                        "parser_engine": "text",
+                        "element_kind": "original_code_or_summary",
+                        "abstract_only": False,
+                        "chunker_version": CHUNKER_VERSION,
+                    },
+                )
+            )
+        cursor = end
     return chunks
 
 

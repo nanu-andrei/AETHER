@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import math
 import re
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 from qdrant_client import QdrantClient, models
@@ -14,6 +15,7 @@ from qdrant_client import QdrantClient, models
 from aether.domain.errors import StorageError
 from aether.retrieval.chunker import ChunkRecord
 
+logger = logging.getLogger(__name__)
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
 
@@ -22,6 +24,63 @@ class TextEmbedder(Protocol):
     dimension: int
 
     def encode(self, texts: list[str]) -> list[list[float]]: ...
+
+
+class BgeM3Embedder:
+    """Local SentenceTransformer wrapper for pinned BAAI/bge-m3 weights (local_files_only=True)."""
+
+    def __init__(
+        self,
+        model_id: str = "BAAI/bge-m3",
+        *,
+        revision: str | None = None,
+        device: str = "cpu",
+        batch_size: int = 8,
+    ) -> None:
+        from sentence_transformers import SentenceTransformer
+
+        kwargs: dict[str, Any] = {
+            "device": device,
+            "trust_remote_code": False,
+            "local_files_only": True,
+        }
+        if revision is not None:
+            kwargs["revision"] = revision
+        self.model = SentenceTransformer(model_id, **kwargs)
+        dim = self.model.get_sentence_embedding_dimension()
+        if dim is None or int(dim) <= 0:
+            raise StorageError("Invalid SentenceTransformer embedding dimension", code="invalid_embedding")
+        self.dimension = int(dim)
+        self.model_revision = f"{model_id}@{revision or 'local'}"
+        self.batch_size = batch_size
+
+    def encode(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        arr = self.model.encode(texts, batch_size=self.batch_size, normalize_embeddings=True)
+        return [[float(x) for x in row] for row in arr.tolist()]
+
+
+def resolve_embedder(
+    *,
+    device: str = "cpu",
+    batch_size: int = 8,
+    prefer_bge_m3: bool = False,
+    model_id: str = "BAAI/bge-m3",
+    revision: str | None = None,
+) -> TextEmbedder:
+    """Select local BGE-M3 weights when explicitly enabled and cached; else deterministic LocalHashEmbedder."""
+    if prefer_bge_m3:
+        try:
+            return BgeM3Embedder(
+                model_id=model_id,
+                revision=revision,
+                device=device,
+                batch_size=batch_size,
+            )
+        except Exception as exc:
+            logger.warning("Local BGE-M3 weights unavailable (%s); falling back to LocalHashEmbedder.", exc)
+    return LocalHashEmbedder()
 
 
 class LocalHashEmbedder:
@@ -115,6 +174,7 @@ class DenseIndex:
         source_type: str,
         limit: int = 30,
         paper_id: str | None = None,
+        include_suspect: bool = False,
     ) -> list[str]:
         if not self.client.collection_exists(collection):
             return []
@@ -122,8 +182,11 @@ class DenseIndex:
         conditions: list[models.Condition] = [
             models.FieldCondition(key="generation", match=models.MatchValue(value=generation)),
             models.FieldCondition(key="source_type", match=models.MatchValue(value=source_type)),
-            models.FieldCondition(key="eligible", match=models.MatchValue(value=True)),
         ]
+        if not include_suspect:
+            conditions.append(
+                models.FieldCondition(key="eligible", match=models.MatchValue(value=True))
+            )
         if paper_id is not None:
             conditions.append(
                 models.FieldCondition(key="paper_id", match=models.MatchValue(value=paper_id))

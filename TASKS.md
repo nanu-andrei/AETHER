@@ -17,10 +17,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 16–17
   - Exit: Exact selected-paper matching & ambiguity surfacing (`identity.py`), `OpenAlex`/`SemanticScholar`/`Crossref`/`ArXiv`/`Unpaywall` paginated/redacted adapters (`clients.py`), `RESEARCH_V2_SQL` (`paper_locations`, `discovery_queries`), SSRF-hardened `DownloadBroker` (`https`-only/443/DNS/redirect/peer-socket/`%PDF-`/size-cap/paywall non-bypass), retraction override gate, `/papers` & `/sources/{id}/pdf` API + CLI `discover`/`acquire`, real **UI-03 Literature Vault** (`/library/`) with offline registration, local PDF attach & PDF.js canvas viewer (`57` offline tests + `3/3` Playwright E2E + `security-reviewer` PASS).
 
-- [ ] **M3 — Hybrid retrieval**
+- [x] **M3 — Hybrid retrieval** *(verified 2026-11-25)*
   - Skills: rag-engineering
   - Chapters: 7, 18, 22
-  - Exit: Gold benchmark, page lineage, dense/sparse RRF and reranker, index rebuild and isolation.
+  - Exit: Structured parsing (`structure.py`: tables/figures/equations/bib references, scanned-page OCR guard & `requires_quality_approval`), intra-block overlap chunker + `original_work` code chunker (`chunker.py`), `BgeM3Embedder` + `LocalCrossEncoderReranker` / offline deterministic fallbacks, diversity-capped RRF+rerank, staged index rebuild (`building->validated->active->retired`), project & factual/original isolation, 36-question `gold.jsonl` benchmark (`Recall@10 >= 0.85`, `100%` locators), `aether benchmark rag` CLI, `/retrieval/*` API, and **UI-04 Evidence Atlas** (`/evidence/`) (`60` offline tests + `4/4` Playwright E2E PASS).
 
 - [ ] **M4 — Original research and scientific validation**
   - Skills: scientific-integrity, agent-engineering

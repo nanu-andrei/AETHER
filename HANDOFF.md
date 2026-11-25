@@ -1,41 +1,38 @@
 # Handoff
 
 ## 1. Current Milestone & Active Task
-- **Milestone**: **M2 — Discovery and acquisition** COMPLETED & VERIFIED (`57` offline tests, `3/3` Playwright E2E, `security-reviewer` PASS); transitioning immediately into **M3 — Hybrid retrieval**.
-- **Active task**: Commit M2 cleanly on `main` and implement **M3 — Hybrid retrieval** (`docs/references/07, 18, 22`: deep layout/table/equation/bibliography parsing quality + bounded OCR, `BAAI/bge-m3` / embedder interface + sparse FTS5 + RRF + cross-encoder reranker, staged index rebuild & project isolation, gold retrieval benchmark, and **UI-04 Evidence Atlas** `/evidence/`).
+- **Milestone**: **M3 — Hybrid retrieval** COMPLETED & VERIFIED (`60` offline tests, `4/4` Playwright E2E PASS); transitioning immediately into **M4 — Original research and scientific validation**.
+- **Active task**: Commit M3 cleanly on `main` and implement **M4** (`docs/references/16, 19`, `scientific-integrity` skill: read-only AST code & dataset ingestion, deterministic statistical/metric/outlier/comparison recipes, contradiction-preserving evidence verification & claim grounding gates, novelty & limitation matrix, and **UI-05 Experiment Lab** `/experiments/`).
 
 ## 2. Completed & Verified Functionality
-- **M0 (`2233095`)**: `.venv` (Python 3.12.10), core contracts, SQLite WAL migrations, registry parity (20 stages / 5 aux / 25 skills / 113 tools), loopback security + SHA-256 CSP, static 9-route UI.
-- **M1 (`f28927f`)**: Sample fixture, `binary_detection_v1`, `pymupdf`+`docling` vertical parsing/chunking/FTS5+Qdrant, `ModelGateway`, guarded DeepAgents, `SqliteSaver` LangGraph holds & reuse, `WorkerRunner`, Launchpad & Mission Control.
-- **M2 (Verified cleanly)**:
-  - `RESEARCH_V2_SQL` (`paper_locations`, `discovery_queries`, retraction/override columns) & repository CRUD (`upsert_paper_candidate`, `update_paper`, `list_papers`, `get_source`).
-  - DOI/title/author/year disambiguation (`src/aether/academic/identity.py`), `OpenAlex`, `SemanticScholar`, `Crossref`, `ArXiv`, `Unpaywall` adapters (`clients.py`) with key redaction & quiet `httpx` loggers.
-  - SSRF-safe `DownloadBroker` (`download.py`), `AcademicPipeline` (`pipeline.py`), `PaperService` (`services/papers.py`), `/papers*` & `/sources/{id}/pdf` routes (`api/routes/papers.py`), CLI `discover`/`acquire`, and **UI-03 Literature Vault** (`web/app/library/page.tsx`, `web/components/pdf-preview-canvas.tsx`).
+- **M0 (`2233095`)**, **M1 (`f28927f`)**, **M2 (`0facc2f`)** committed and verified.
+- **M3 (Verified cleanly)**:
+  - `src/aether/parsing/{structure,pymupdf_adapter,pipeline}.py`: tables/figures/equations/bib references, bounded OCR check, `requires_quality_approval` (`>20%` suspect pages).
+  - `src/aether/retrieval/{chunker,dense,lexical,reranker,service,benchmark}.py`: generation-scoped UUIDv5 chunks with `verify_chunk_spans`, intra-block overlap, `original_work` code chunker, `BgeM3Embedder`/`LocalHashEmbedder`, `LocalCrossEncoderReranker`/`LexicalCrossTermReranker`, diversity cap (`max_per_paper=3`), parent/sibling context expansion, staged rebuild (`building->validated->active->retired`), strict project & collection isolation, 36-question `gold.jsonl` benchmark, CLI `aether benchmark rag`.
+  - `/api/v1/projects/{id}/retrieval/{status,search,rebuild,chunks/{id}/context}` + **UI-04 Evidence Atlas** (`web/app/evidence/page.tsx`).
 
 ## 3. Exact Next Implementation Action
-1. Re-run `pytest tests/live/test_m2_providers_live.py -m live` after final security hardening edits, record result in `VERIFICATION.md`, and commit M2 to `main`.
-2. Begin **M3 — Hybrid retrieval**:
-   - Read `docs/references/18-parsing-chunking-hybrid-rag-reranking-and-provenance.md` (lines 1-140) and `docs/references/07` / `22` relevant sections.
-   - Upgrade `src/aether/parsing/` (sections/tables/figures/equations/references extraction, extraction quality gate, bounded scanned-page OCR fallback) and `src/aether/retrieval/` (BGE-M3 dense adapter with safe offline fallback, cross-encoder reranker, parent section expansion, staged atomic index swap, project-isolation assertions, and deterministic gold retrieval benchmark).
-   - Wire `/api/v1/projects/{id}/retrieval/*` + **UI-04 Evidence Atlas** (`/evidence/`) + E2E tests.
+1. Commit M3 cleanly to `main`.
+2. Begin **M4 — Original research and scientific validation**:
+   - Inspect `docs/references/16` (lines 88-160) & `docs/references/19` (lines 1-140) and `.agents/skills/scientific-integrity/SKILL.md`.
+   - Extend `src/aether/experiments/` with AST-only read-only code & CSV/JSON/log research inventory (`STG-02`), additional deterministic statistical/metric/outlier/comparison recipes (`calculate_statistics`, `calculate_metrics`, `detect_outliers`, `compare_experiments` in `STG-12`), and contradiction/entailment/claim verification & novelty/limitation matrix (`src/aether/evidence/` for `STG-10`, `STG-11`, `STG-13`, `STG-14`).
+   - Expose experiment/evidence/analysis REST routes (`POST /experiments/run`, `GET /experiments`, `POST /evidence/verify`, `GET /claims`) and wire **UI-05 Experiment Lab** (`web/app/experiments/page.tsx`) + unit/integration/Playwright E2E tests.
 
 ## 4. Relevant Source File Paths & Responsibilities
-- `src/aether/academic/{models,identity,clients,download,pipeline}.py` — discovery adapters, conservative matcher, SSRF `DownloadBroker`, lawful OA/local acquisition.
-- `src/aether/services/papers.py` & `src/aether/api/routes/papers.py` — Literature Vault service & REST + PDF streaming endpoints.
-- `src/aether/parsing/` & `src/aether/retrieval/` & `src/aether/evidence/` — M1/M3 parsing, chunking, hybrid retrieval, reranking, and exact-span evidence modules.
-- `src/aether/storage/{migrations,repositories,blobs,paths}.py` — SQLite schemas (v2) & content-addressed blob persistence.
-- `web/app/library/page.tsx` & `web/components/pdf-preview-canvas.tsx` — UI-03 Literature Vault & strict-CSP PDF.js viewer.
+- `src/aether/parsing/{structure,pymupdf_adapter,docling_adapter,pipeline}.py` — PDF layout/table/eq/bib parsing & OCR quality gates.
+- `src/aether/retrieval/{chunker,dense,lexical,fusion,reranker,service,benchmark}.py` — hybrid RAG engine, rebuilds, and evaluation benchmark.
+- `src/aether/experiments/` & `src/aether/evidence/` — deterministic experimental recipes & span-verified claim/evidence validation.
+- `src/aether/services/retrieval.py` & `src/aether/api/routes/retrieval.py` — Evidence Atlas service & REST API.
+- `web/app/{library,evidence,experiments}/page.tsx` — UI-03 Vault, UI-04 Evidence Atlas, UI-05 Experiment Lab.
 
 ## 5. Commands Required to Execute & Test
 - Full offline + build suite: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1`
 - Dual-process Windows launch & E2E: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -NoBrowser` -> `Push-Location web; npx playwright test; Pop-Location` -> `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1`
-- Live external checks (opt-in): `$env:AETHER_RUN_LIVE_TESTS="1"; .\.venv\Scripts\python.exe -m pytest tests/live -m live -v`
+- RAG benchmark CLI: `.\.venv\Scripts\aether.exe benchmark rag --project <slug> --gold tests/fixtures/retrieval/gold.jsonl`
 
 ## 6. Latest Verification Results & Artifact Paths
-- `scripts/test.ps1`: exit 0 (`pip check`, `ruff`, `mypy` 71 files, `57 passed, 3 deselected` -> [backend.xml](artifacts/backend.xml), `eslint`, `tsc`, `vitest`, `next build` 12 static routes).
-- Dual-process `start.ps1` + Playwright E2E + `stop.ps1`: exit 0 (`3/3 passed` in `26.7s`, 0 console/page/CSP errors).
-- Live M2 external metadata (`test_m2_providers_live.py -m live`): exit 0 (`1 passed in 3.21s` -> [live-m2.xml](artifacts/live-m2.xml)).
-- Independent `security-reviewer` M2 audit (`8b1dbf85-1ad8-4514-8192-443724d8d0d2`): `PASS`.
+- `scripts/test.ps1`: exit 0 (`pip check`, `ruff`, `mypy` 76 files, `60 passed, 3 deselected` -> [backend.xml](artifacts/backend.xml), `eslint`, `tsc`, `vitest`, `next build` 12 static routes).
+- Dual-process `start.ps1` + Playwright E2E + `stop.ps1`: exit 0 (`4/4 passed` in `41.9s`: `m0-shell`, `m1-vertical-slice`, `m2-library`, `m3-evidence`).
 
 ## 7. Outstanding Bugs, Blockers & Dependencies
 - `BUG-008` (Medium, deferred to M6): `ladybug 0.22.3` lacks OpenSSL 3 DLLs on Windows PATH.
@@ -43,12 +40,12 @@
 - `shadcn-react-bits` MCP configured; session reload needed before M8 visual polish.
 
 ## 8. Relevant Architectural Decisions
-- `D001..D022` in `DECISIONS.md` (`D021`: `RESEARCH_V2_SQL` & atomic duplicate-DOI folding on ambiguity selection; `D022`: PDF.js canvas preview under `worker-src 'self'`).
+- `D001..D023` in `DECISIONS.md` (`D023`: generation-scoped chunk UUIDs & `'literature'|'pdf'` FTS mapping).
 
-## 9. Required Skills & Reference Documents for Next Task (M3)
-- Skills: `.agents/skills/{rag-engineering,frontend-engineering}/SKILL.md`, runtime `skills/{document-parsing,rag-indexing,evidence-extraction}/SKILL.md`
-- References: `docs/references/{07,18,20,21,22}*.md`
+## 9. Required Skills & Reference Documents for Next Task (M4)
+- Skills: `.agents/skills/{scientific-integrity,agent-engineering}/SKILL.md`, runtime `skills/{research-ingestion,experimental-analysis,evidence-extraction,literature-synthesis,novelty-analysis}/SKILL.md`
+- References: `docs/references/{16,19,20,21,22}*.md`
 
 ## 10. Current Git Commit & Uncommitted Changes
-- **Latest commit**: `f28927f` (M1 verified baseline; M2 commit immediately pending live smoke + git commit).
-- **Uncommitted changes**: Verified M2 implementation + tests + updated continuity ledgers.
+- **Latest commit**: `0facc2f` (M2 verified baseline; M3 commit immediately following ledger checkpoint).
+- **Uncommitted changes**: Verified M3 implementation + tests + updated continuity ledgers.

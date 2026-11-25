@@ -1,9 +1,10 @@
-"""Deterministic PyMuPDF page-level block extractor and encryption detector."""
+"""Deterministic PyMuPDF page-level block extractor, table detection, and encryption guard."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import pymupdf
 
@@ -16,10 +17,12 @@ class PyMuPdfPageExtract:
     blocks: list[dict[str, object]]
     char_count: int
     replacement_char_count: int
+    image_count: int = 0
+    tables: list[dict[str, Any]] = field(default_factory=list)
 
 
 def extract_pages_pymupdf(pdf_path: Path, *, max_pages: int = 300) -> tuple[int, list[PyMuPdfPageExtract]]:
-    """Inspect physical pages and top-left bounding boxes deterministically using PyMuPDF."""
+    """Inspect physical pages, top-left bounding boxes, images, and tables deterministically using PyMuPDF."""
     with pymupdf.open(pdf_path) as doc:  # type: ignore[no-untyped-call]
         if doc.needs_pass:
             raise ValidationError(
@@ -55,12 +58,44 @@ def extract_pages_pymupdf(pdf_path: Path, *, max_pages: int = 300) -> tuple[int,
                             "coordinate_system": "pdf-top-left",
                         }
                     )
+            images = page.get_images(full=False)
+            detected_tables: list[dict[str, Any]] = []
+            try:
+                finder = page.find_tables()
+                for tbl in getattr(finder, "tables", ()) or ():
+                    extracted_rows = tbl.extract()
+                    if extracted_rows:
+                        detected_tables.append(
+                            {
+                                "bbox": [float(v) for v in tbl.bbox] if getattr(tbl, "bbox", None) else None,
+                                "rows": extracted_rows,
+                            }
+                        )
+            except Exception:
+                detected_tables = []
+
             pages.append(
                 PyMuPdfPageExtract(
                     page_index=page_idx,
                     blocks=blocks,
                     char_count=char_count,
                     replacement_char_count=replacement_count,
+                    image_count=len(images),
+                    tables=detected_tables,
                 )
             )
         return page_count, pages
+
+
+def ocr_page_if_available(pdf_path: Path, page_index: int) -> str | None:
+    """Attempt bounded OCR on a single scanned page only when local Tesseract runtime is installed."""
+    with pymupdf.open(pdf_path) as doc:  # type: ignore[no-untyped-call]
+        if page_index < 0 or page_index >= len(doc):
+            raise ValidationError(f"Page index {page_index} out of bounds", code="invalid_page_index")
+        page = doc[page_index]
+        try:
+            tp = page.get_textpage_ocr(flags=0, full=True)
+            text = page.get_text("text", textpage=tp).strip()
+            return text or None
+        except Exception:
+            return None

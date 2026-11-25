@@ -22,5 +22,6 @@
 - D020 (2026-11-25): Keep `GET /api/v1/auth/session` non-error (`200 OK {authenticated: false}`) on unauthenticated checks to avoid startup browser 403 console errors while keeping all workspace/project/capabilities routes strictly gated by `require_session` (403).
 - D021 (2026-11-25): Add forward migration `RESEARCH_V2_SQL` (`paper_locations`, `discovery_queries`, and `papers` retraction/override columns) and atomically fold duplicate-DOI discovery rows during `update_paper` ambiguity resolution instead of failing on `UNIQUE(normalized_doi)`.
 - D022 (2026-11-25): Render authenticated source PDFs in UI-03 Literature Vault using `pdfjs-dist` `<canvas>` (`isEvalSupported: false`) with local same-origin `/pdf.worker.min.mjs` under CSP `worker-src 'self'`, preserving strict `object-src 'none'` and `X-Frame-Options: DENY` on API responses.
+- D023 (2026-11-25): Scope `ChunkRecord.chunk_id` UUIDv5 generation with `:generation_id` cleanly so staged collection rebuilds preserve retired `chunks` rows and `evidence` foreign-key lineage without `UNIQUE(chunk_id)` collisions, while mapping `source_type="literature"` to `('literature', 'pdf')` in `lexical_ids` so both M1 and M2 PDFs index uniformly.
 
 Append new decisions with date, rationale, options, affected tests and approval where required.

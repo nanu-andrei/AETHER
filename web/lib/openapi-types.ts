@@ -458,6 +458,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/retrieval/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Retrieval Status */
+        get: operations["get_retrieval_status_api_v1_projects__project_id__retrieval_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/retrieval/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search Retrieval */
+        post: operations["search_retrieval_api_v1_projects__project_id__retrieval_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/retrieval/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rebuild Retrieval Index */
+        post: operations["rebuild_retrieval_index_api_v1_projects__project_id__retrieval_rebuild_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/retrieval/chunks/{chunk_id}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Chunk Context */
+        get: operations["get_chunk_context_api_v1_projects__project_id__retrieval_chunks__chunk_id__context_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -622,6 +690,37 @@ export interface components {
          * @enum {string}
          */
         CapabilityState: "not_installed" | "downloading" | "ready" | "failed" | "incompatible";
+        /** ChunkContextResponse */
+        ChunkContextResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Chunk Id */
+            chunk_id: string;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["RetrievalHitSummary"][];
+        };
+        /** CollectionStatusSummary */
+        CollectionStatusSummary: {
+            /** Collection Name */
+            collection_name: string;
+            /** Active Generation Id */
+            active_generation_id?: string | null;
+            /** Model Revision */
+            model_revision: string;
+            /** Reranker Revision */
+            reranker_revision: string;
+            /** Dimension */
+            dimension: number;
+            /** Chunk Count */
+            chunk_count: number;
+            /** Eligible Chunk Count */
+            eligible_chunk_count: number;
+            /** State */
+            state: string;
+        };
         /** CreateProjectRequest */
         CreateProjectRequest: {
             /** Slug */
@@ -829,6 +928,43 @@ export interface components {
             /** Frontend Build Id */
             frontend_build_id?: string | null;
         };
+        /** IndexRebuildRequest */
+        IndexRebuildRequest: {
+            /**
+             * Lane
+             * @default literature
+             * @enum {string}
+             */
+            lane: "literature" | "original_work";
+            /**
+             * Use Docling
+             * @default false
+             */
+            use_docling: boolean;
+        };
+        /** IndexRebuildResponse */
+        IndexRebuildResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Collection Name */
+            collection_name: string;
+            /** Generation Id */
+            generation_id: string;
+            /** Source Count */
+            source_count: number;
+            /** Chunk Count */
+            chunk_count: number;
+            /**
+             * Suspect Source Ids
+             * @default []
+             */
+            suspect_source_ids: string[];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+        };
         /** InputUploadResponse */
         InputUploadResponse: {
             /** Project Id */
@@ -1027,6 +1163,140 @@ export interface components {
              * @default true
              */
             user_selected: boolean;
+        };
+        /** RetrievalHitSummary */
+        RetrievalHitSummary: {
+            /** Chunk Id */
+            chunk_id: string;
+            /** Source Id */
+            source_id: string;
+            /** Source Hash */
+            source_hash: string;
+            /** Paper Id */
+            paper_id?: string | null;
+            /** Block Id */
+            block_id: string;
+            /** Block Start */
+            block_start: number;
+            /** Block End */
+            block_end: number;
+            /** Page Index */
+            page_index: number;
+            /** Printed Page */
+            printed_page?: string | null;
+            /**
+             * Section Path
+             * @default []
+             */
+            section_path: string[];
+            /** Bbox */
+            bbox?: [
+                number,
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Coordinate System
+             * @default pdf-top-left
+             */
+            coordinate_system: string;
+            /** Text */
+            text: string;
+            /** Dense Rank */
+            dense_rank?: number | null;
+            /** Lexical Rank */
+            lexical_rank?: number | null;
+            /** Rrf Rank */
+            rrf_rank: number;
+            /** Rerank Rank */
+            rerank_rank?: number | null;
+            /** Rerank Score */
+            rerank_score?: number | null;
+            /** Eligible For Evidence */
+            eligible_for_evidence: boolean;
+            /**
+             * Element Kind
+             * @default prose
+             */
+            element_kind: string;
+        };
+        /** RetrievalSearchRequest */
+        RetrievalSearchRequest: {
+            /** Query */
+            query: string;
+            /**
+             * Lane
+             * @default literature
+             * @enum {string}
+             */
+            lane: "literature" | "original_work";
+            /**
+             * Mode
+             * @default hybrid_rerank
+             * @enum {string}
+             */
+            mode: "dense_only" | "lexical_only" | "hybrid" | "hybrid_rerank";
+            /**
+             * Top K
+             * @default 10
+             */
+            top_k: number;
+            /** Paper Id */
+            paper_id?: string | null;
+            /**
+             * Max Per Paper
+             * @default 3
+             */
+            max_per_paper: number | null;
+            /**
+             * Include Suspect
+             * @default false
+             */
+            include_suspect: boolean;
+        };
+        /** RetrievalSearchResponse */
+        RetrievalSearchResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Query */
+            query: string;
+            /** Generation Id */
+            generation_id: string;
+            /** Collection Name */
+            collection_name: string;
+            /** Source Type */
+            source_type: string;
+            /** Mode */
+            mode: string;
+            /** Insufficient Evidence */
+            insufficient_evidence: boolean;
+            /** Latency Ms */
+            latency_ms: number;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+            /** Trace */
+            trace?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Hits
+             * @default []
+             */
+            hits: components["schemas"]["RetrievalHitSummary"][];
+        };
+        /** RetrievalStatusResponse */
+        RetrievalStatusResponse: {
+            /** Project Id */
+            project_id: string;
+            /**
+             * Collections
+             * @default []
+             */
+            collections: components["schemas"]["CollectionStatusSummary"][];
         };
         /** RunDetailResponse */
         RunDetailResponse: {
@@ -2242,6 +2512,145 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retrieval_status_api_v1_projects__project_id__retrieval_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_retrieval_api_v1_projects__project_id__retrieval_search_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetrievalSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rebuild_retrieval_index_api_v1_projects__project_id__retrieval_rebuild_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IndexRebuildRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndexRebuildResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chunk_context_api_v1_projects__project_id__retrieval_chunks__chunk_id__context_get: {
+        parameters: {
+            query?: {
+                window?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                chunk_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChunkContextResponse"];
                 };
             };
             /** @description Validation Error */

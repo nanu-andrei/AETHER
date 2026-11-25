@@ -11,9 +11,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from aether.domain.errors import ValidationError
 from aether.parsing.docling_adapter import extract_structure_docling
-from aether.parsing.pymupdf_adapter import extract_pages_pymupdf
+from aether.parsing.pymupdf_adapter import extract_pages_pymupdf, ocr_page_if_available
+from aether.parsing.structure import (
+    DocumentStructureBundle,
+    classify_block_element,
+    extract_document_structure,
+)
 
-PARSER_VERSION = "aether-parse-1.0"
+PARSER_VERSION = "aether-parse-1.1"
 
 
 class ParsedBlock(BaseModel):
@@ -30,6 +35,7 @@ class ParsedBlock(BaseModel):
     coordinate_system: Literal["pdf-top-left", "docling-bottom-left"] = "pdf-top-left"
     page_quality: Literal["good", "suspect", "failed", "not_text_expected"] = "good"
     parser_engine: Literal["docling", "pymupdf"] = "pymupdf"
+    element_kind: Literal["prose", "table", "equation", "figure_caption", "reference", "heading"] = "prose"
 
 
 @dataclass(frozen=True)
@@ -42,6 +48,10 @@ class ParsedDocument:
     blocks: list[ParsedBlock]
     page_summaries: list[dict[str, Any]]
     warnings: list[str]
+    structure: DocumentStructureBundle | None = None
+    suspect_page_indices: tuple[int, ...] = ()
+    requires_quality_approval: bool = False
+    ocr_pages_attempted: tuple[int, ...] = ()
 
     def to_artifact_dict(self) -> dict[str, Any]:
         return {
@@ -50,9 +60,13 @@ class ParsedDocument:
             "parser_version": self.parser_version,
             "page_count": self.page_count,
             "overall_quality": self.overall_quality,
+            "requires_quality_approval": self.requires_quality_approval,
+            "suspect_page_indices": list(self.suspect_page_indices),
+            "ocr_pages_attempted": list(self.ocr_pages_attempted),
             "warnings": self.warnings,
             "page_summaries": self.page_summaries,
             "blocks": [b.model_dump(mode="json") for b in self.blocks],
+            "structure": self.structure.model_dump(mode="json") if self.structure is not None else None,
         }
 
 
@@ -91,35 +105,65 @@ def parse_pdf_source(
 
     blocks: list[ParsedBlock] = []
     page_summaries: list[dict[str, Any]] = []
+    pymupdf_tables: dict[int, list[dict[str, Any]]] = {}
+    suspect_page_indices: list[int] = []
+    ocr_pages_attempted: list[int] = []
     good_pages = 0
     suspect_pages = 0
+    section_heading: tuple[str, ...] = ("Document",)
 
     for page in pymupdf_pages:
+        if page.tables:
+            pymupdf_tables[page.page_index] = page.tables
         garbled_ratio = (
             page.replacement_char_count / page.char_count if page.char_count > 0 else 0.0
         )
-        if page.char_count == 0:
-            quality: Literal["good", "suspect", "failed", "not_text_expected"] = "suspect"
-            suspect_pages += 1
-            warnings.append(f"Page {page.page_index + 1} extracted zero text characters.")
+        raw_page_blocks = list(page.blocks)
+        if page.char_count == 0 or (page.image_count > 0 and page.char_count < 20):
+            ocr_pages_attempted.append(page.page_index)
+            ocr_text = ocr_page_if_available(pdf_path, page.page_index)
+            if ocr_text:
+                raw_page_blocks = [
+                    {
+                        "block_index": 0,
+                        "page_index": page.page_index,
+                        "text": ocr_text,
+                        "bbox": None,
+                        "coordinate_system": "pdf-top-left",
+                    }
+                ]
+                quality: Literal["good", "suspect", "failed", "not_text_expected"] = "suspect"
+                suspect_pages += 1
+                suspect_page_indices.append(page.page_index)
+                warnings.append(
+                    f"Page {page.page_index + 1} recovered via bounded local OCR; human quality inspection recommended."
+                )
+            else:
+                quality = "suspect"
+                suspect_pages += 1
+                suspect_page_indices.append(page.page_index)
+                warnings.append(
+                    f"Page {page.page_index + 1} extracted insufficient text (scanned/image page and local OCR unavailable)."
+                )
         elif garbled_ratio > 0.05:
             quality = "suspect"
             suspect_pages += 1
+            suspect_page_indices.append(page.page_index)
             warnings.append(f"Page {page.page_index + 1} has high replacement-character ratio ({garbled_ratio:.2%}).")
         else:
             quality = "good"
             good_pages += 1
 
-        # Prefer PyMuPDF line/paragraph blocks mapped with top-left coordinates; incorporate section hints from headings.
-        section_heading: tuple[str, ...] = (f"Page {page.page_index + 1}",)
+        if section_heading == ("Document",) and page.page_index == 0:
+            section_heading = ("Page 1",)
         seq = 0
-        for raw_block in page.blocks:
+        for raw_block in raw_page_blocks:
             text = str(raw_block["text"])
-            # Split multi-line paragraphs when explicit Section header line leads the block
             lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
             first_line = lines[0] if lines else text
-            if first_line.startswith("Section "):
+            if first_line.startswith("Section ") or first_line.lower() in {"abstract", "introduction", "methods", "results", "discussion", "limitations", "conclusion", "references", "bibliography"}:
                 section_heading = (first_line,)
+            elem_kind = classify_block_element(text, section_heading)
             bbox_raw = raw_block["bbox"]
             bbox_tuple: tuple[float, float, float, float] | None = None
             if isinstance(bbox_raw, list) and len(bbox_raw) == 4:
@@ -142,6 +186,7 @@ def parse_pdf_source(
                     coordinate_system="pdf-top-left",
                     page_quality=quality,
                     parser_engine="docling" if page.page_index in docling_by_page else "pymupdf",
+                    element_kind=elem_kind,  # type: ignore[arg-type]
                 )
             )
             seq += 1
@@ -150,6 +195,8 @@ def parse_pdf_source(
             {
                 "page_index": page.page_index,
                 "char_count": page.char_count,
+                "image_count": page.image_count,
+                "table_count": len(page.tables),
                 "quality": quality,
                 "block_count": seq,
                 "docling_items": len(docling_by_page.get(page.page_index, [])),
@@ -163,6 +210,15 @@ def parse_pdf_source(
     else:
         overall_quality = "good"
 
+    requires_quality_approval = overall_quality == "failed" or (
+        page_count > 0 and (len(suspect_page_indices) / page_count) > 0.20
+    )
+    structure = extract_document_structure(
+        source_hash=source_hash,
+        blocks=blocks,
+        pymupdf_tables=pymupdf_tables,
+    )
+
     return ParsedDocument(
         source_id=source_id,
         source_hash=source_hash,
@@ -172,4 +228,8 @@ def parse_pdf_source(
         blocks=blocks,
         page_summaries=page_summaries,
         warnings=warnings,
+        structure=structure,
+        suspect_page_indices=tuple(suspect_page_indices),
+        requires_quality_approval=requires_quality_approval,
+        ocr_pages_attempted=tuple(ocr_pages_attempted),
     )

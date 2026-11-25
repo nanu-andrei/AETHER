@@ -421,3 +421,72 @@ class AcquireResponse(StrictRecord):
     approval_id: str | None = None
     detail: str = ""
 
+
+class RetrievalHitSummary(StrictRecord):
+    chunk_id: str
+    source_id: str
+    source_hash: str
+    paper_id: str | None = None
+    block_id: str
+    block_start: int
+    block_end: int
+    page_index: int
+    printed_page: str | None = None
+    section_path: tuple[str, ...] = ()
+    bbox: tuple[float, float, float, float] | None = None
+    coordinate_system: str = "pdf-top-left"
+    text: str
+    dense_rank: int | None = None
+    lexical_rank: int | None = None
+    rrf_rank: int
+    rerank_rank: int | None = None
+    rerank_score: float | None = None
+    eligible_for_evidence: bool
+    element_kind: str = "prose"
+
+
+class RetrievalSearchResponse(StrictRecord):
+    project_id: str
+    query: str
+    generation_id: str
+    collection_name: str
+    source_type: str
+    mode: str
+    insufficient_evidence: bool
+    latency_ms: float
+    warnings: tuple[str, ...] = ()
+    trace: dict[str, Any] = Field(default_factory=dict)
+    hits: tuple[RetrievalHitSummary, ...] = ()
+
+
+class CollectionStatusSummary(StrictRecord):
+    collection_name: str
+    active_generation_id: str | None = None
+    model_revision: str
+    reranker_revision: str
+    dimension: int
+    chunk_count: int
+    eligible_chunk_count: int
+    state: str
+
+
+class RetrievalStatusResponse(StrictRecord):
+    project_id: str
+    collections: tuple[CollectionStatusSummary, ...] = ()
+
+
+class IndexRebuildResponse(StrictRecord):
+    project_id: str
+    collection_name: str
+    generation_id: str
+    source_count: int
+    chunk_count: int
+    suspect_source_ids: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+
+
+class ChunkContextResponse(StrictRecord):
+    project_id: str
+    chunk_id: str
+    items: tuple[RetrievalHitSummary, ...] = ()
+

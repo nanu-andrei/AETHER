@@ -1,0 +1,36 @@
+{"question_id": "q01", "category": "exact_term", "query": "normalized subcarrier variance static RF drift 120 balanced sessions", "answerable": true, "expected_keywords": ["subcarrier variance"]}
+{"question_id": "q02", "category": "numeric_unit", "query": "calibration cohort 5.2 GHz precision above 0.90 line-of-sight", "answerable": true, "expected_keywords": ["5.2 GHz", "0.90"]}
+{"question_id": "q03", "category": "contradiction", "query": "metallic door motion AP roaming false-positive 14 percent corridor traces", "answerable": true, "expected_keywords": ["14 percent", "metallic door"]}
+{"question_id": "q04", "category": "paraphrase", "query": "why universal presence thresholds fail across different building layouts", "answerable": true, "expected_keywords": ["universal threshold", "session-level calibration"]}
+{"question_id": "q05", "category": "protocol", "query": "OFDM 802.11ax channel matrix conditioning CSI phase sanitization", "answerable": true, "expected_keywords": ["802.11ax", "phase sanitization"]}
+{"question_id": "q06", "category": "equation", "query": "Doppler energy score E_d equation amplitude variance over time window", "answerable": true, "expected_keywords": ["E_d =", "Doppler"]}
+{"question_id": "q07", "category": "table_metric", "query": "Table 1 residential validation F1 0.91 RMSE 0.042 latency 18 ms", "answerable": true, "expected_keywords": ["0.91", "0.042"]}
+{"question_id": "q08", "category": "limitation", "query": "co-located microwave oven 2.4 GHz spectral interference packet loss", "answerable": true, "expected_keywords": ["microwave", "packet loss"]}
+{"question_id": "q09", "category": "hardware", "query": "Intel 5300 NIC 3x3 MIMO 30 subcarriers sampling rate 200 Hz", "answerable": true, "expected_keywords": ["Intel 5300", "200 Hz"]}
+{"question_id": "q10", "category": "hardware", "query": "ESP32-S3 low-power microcontroller CSI extraction baud throughput", "answerable": true, "expected_keywords": ["ESP32-S3", "throughput"]}
+{"question_id": "q11", "category": "calibration", "query": "median filter sliding window 15 samples outlier spike rejection", "answerable": true, "expected_keywords": ["median filter", "15 samples"]}
+{"question_id": "q12", "category": "privacy", "query": "device-free passive sensing non-imaging privacy advantage over RGB cameras", "answerable": true, "expected_keywords": ["privacy", "RGB cameras"]}
+{"question_id": "q13", "category": "baseline", "query": "RSSI coarse received signal strength drops 22 percent sensitivity multipath", "answerable": true, "expected_keywords": ["RSSI", "22 percent"]}
+{"question_id": "q14", "category": "generalization", "query": "cross-environment domain shift hospital ward concrete reinforcement degradation", "answerable": true, "expected_keywords": ["hospital ward", "concrete"]}
+{"question_id": "q15", "category": "respiration", "query": "thoracic chest displacement breathing frequency 0.25 Hz stationary occupant", "answerable": true, "expected_keywords": ["0.25 Hz", "breathing"]}
+{"question_id": "q16", "category": "dataset", "query": "WiAR cross-room human activity benchmark 16 gesture classes 10 volunteers", "answerable": true, "expected_keywords": ["WiAR", "16 gesture"]}
+{"question_id": "q17", "category": "algorithm", "query": "PCA principal component denoising subcarrier correlation eigenvector 2", "answerable": true, "expected_keywords": ["PCA", "eigenvector"]}
+{"question_id": "q18", "category": "algorithm", "query": "DBSCAN clustering multipath delay profile stationary clutter suppression", "answerable": true, "expected_keywords": ["DBSCAN", "clutter"]}
+{"question_id": "q19", "category": "metric_unit", "query": "95 percent confidence interval AUC 0.94 detection latency 45 ms", "answerable": true, "expected_keywords": ["0.94", "45 ms"]}
+{"question_id": "q20", "category": "contradiction", "query": "pet dogs under 8 kg trigger residential false alarm empty room baseline", "answerable": true, "expected_keywords": ["pet", "8 kg"]}
+{"question_id": "q21", "category": "phase_offset", "query": "carrier frequency offset CFO sampling frequency offset SFO linear phase fit", "answerable": true, "expected_keywords": ["CFO", "SFO"]}
+{"question_id": "q22", "category": "energy", "query": "duty cycle wake-up radio power budget 38 milliwatts battery lifetime", "answerable": true, "expected_keywords": ["38 milliwatts", "battery"]}
+{"question_id": "q23", "category": "table_metric", "query": "Table 2 hallway corridor multipath error rate 19.5 dB SNR", "answerable": true, "expected_keywords": ["19.5 dB", "corridor"]}
+{"question_id": "q24", "category": "paraphrase", "query": "how antenna spacing half-wavelength impacts spatial diversity", "answerable": true, "expected_keywords": ["half-wavelength", "spatial diversity"]}
+{"question_id": "q25", "category": "limitation", "query": "humidity condensation HVAC fan oscillation drift false positives", "answerable": true, "expected_keywords": ["HVAC", "condensation"]}
+{"question_id": "q26", "category": "reproducibility", "query": "open-source Nexmon CSI firmware Broadcom BCM43455c0 Raspberry Pi 4", "answerable": true, "expected_keywords": ["Nexmon", "BCM43455c0"]}
+{"question_id": "q27", "category": "adversarial", "query": "adversarial ambient backscatter spoofing packet injection defense", "answerable": true, "expected_keywords": ["backscatter", "spoofing"]}
+{"question_id": "q28", "category": "ablation", "query": "amplitude-only vs complex conjugate phase correlation ablation gap 0.08 F1", "answerable": true, "expected_keywords": ["complex conjugate", "0.08"]}
+{"question_id": "q29", "category": "clinical", "query": "elderly fall detection post-acute care privacy-preserving millimeter wave comparison", "answerable": true, "expected_keywords": ["elderly", "millimeter wave"]}
+{"question_id": "q30", "category": "calibration_drift", "query": "seasonal furniture rearrangement baseline recalibration interval 7 days", "answerable": true, "expected_keywords": ["furniture", "7 days"]}
+{"question_id": "q31", "category": "negative_unanswerable", "query": "quantum chromodynamics lattice spacing quark gluon plasma confinement", "answerable": false}
+{"question_id": "q32", "category": "negative_unanswerable", "query": "CRISPR Cas9 off-target editing efficiency hematopoietic stem cells", "answerable": false}
+{"question_id": "q33", "category": "negative_unanswerable", "query": "plate tectonics subduction zone basalt magma viscosity kilometers", "answerable": false}
+{"question_id": "q34", "category": "negative_unanswerable", "query": "Byzantine Empire Justinian Code tax reform sixth century", "answerable": false}
+{"question_id": "q35", "category": "negative_unanswerable", "query": "hawking radiation event horizon Schwarzschild black hole entropy", "answerable": false}
+{"question_id": "q36", "category": "negative_unanswerable", "query": "photosystem II chlorophyll electron transport chain thylakoid", "answerable": false}

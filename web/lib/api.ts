@@ -23,6 +23,12 @@ export type PaperRecordSummary = components["schemas"]["PaperRecordSummary"];
 export type PaperListResponse = components["schemas"]["PaperListResponse"];
 export type DiscoverResponse = components["schemas"]["DiscoverResponse"];
 export type AcquireResponse = components["schemas"]["AcquireResponse"];
+export type RetrievalHitSummary = components["schemas"]["RetrievalHitSummary"];
+export type RetrievalSearchResponse = components["schemas"]["RetrievalSearchResponse"];
+export type CollectionStatusSummary = components["schemas"]["CollectionStatusSummary"];
+export type RetrievalStatusResponse = components["schemas"]["RetrievalStatusResponse"];
+export type IndexRebuildResponse = components["schemas"]["IndexRebuildResponse"];
+export type ChunkContextResponse = components["schemas"]["ChunkContextResponse"];
 
 export class ApiProblemError extends Error {
   status: number;
@@ -444,4 +450,58 @@ export async function fetchSourcePdfBytes(
     return parseErrorResponse(res);
   }
   return res.arrayBuffer();
+}
+
+export function fetchRetrievalStatus(projectId: string): Promise<RetrievalStatusResponse> {
+  return apiRequest<RetrievalStatusResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/retrieval/status`,
+  );
+}
+
+export function rebuildRetrievalIndex(
+  projectId: string,
+  input: { lane?: "literature" | "original_work"; use_docling?: boolean } = {},
+): Promise<IndexRebuildResponse> {
+  return apiRequest<IndexRebuildResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/retrieval/rebuild`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function searchProjectRetrieval(
+  projectId: string,
+  input: {
+    query: string;
+    lane?: "literature" | "original_work";
+    mode?: "dense_only" | "lexical_only" | "hybrid" | "hybrid_rerank";
+    top_k?: number;
+    paper_id?: string;
+    max_per_paper?: number;
+    include_suspect?: boolean;
+  },
+): Promise<RetrievalSearchResponse> {
+  return apiRequest<RetrievalSearchResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/retrieval/search`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function fetchChunkContext(
+  projectId: string,
+  chunkId: string,
+  window = 1,
+): Promise<ChunkContextResponse> {
+  return apiRequest<ChunkContextResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/retrieval/chunks/${encodeURIComponent(chunkId)}/context?window=${window}`,
+  );
 }
