@@ -1,34 +1,59 @@
-# AETHER / AGY development kit
+# AETHER — Observatory of Knowledge
 
-AETHER: Observatory of Knowledge. This is an Antigravity-ready engineering workspace, **not the finished application**. The entire prior specification v4.1 is preserved, with chapter references, development skills, specialist agents, runtime skill seeds and release contract. No paid services or Docker required by design.
+Local-first scientific research workbench combining a 20-stage LangGraph orchestration engine, scoped Deep Agents, SQLite canonical storage, isolated hybrid RAG (Qdrant + FTS5 + cross-encoder reranking), deterministic numerical analysis recipes, Mnemosyne graph memory with Obsidian Markdown export, Scriptorium ranked-venue writing intelligence, and a 9-screen static Next.js Observatory UI.
 
-## Quick start (Windows PowerShell)
+- **Operating System**: Windows 11 (local loopback only; no Docker, no OpenAI dependency, no paid fallback)
+- **Python Runtime**: Python 3.12 inside `.venv` (`requirements.lock`)
+- **LLM Inference**: Free-tier Gemini Developer API (`allow_external_llm=False` by default until explicitly enabled)
 
-1. Extract ZIP into a new writable directory, open PowerShell in `AETHER_AGY_DEVELOPMENT_KIT` (the folder containing AGENTS.md). Do not copy over a working project blindly.
-2. Have Python 3.12 and Antigravity CLI installed/authenticated. Node LTS and compiler are later prerequisites; no installation or network call is made by the verifier.
-3. Run:
+## Prerequisites
+
+1. **Python 3.12** installed locally (`py -3.12`).
+2. **Node.js LTS + npm** (used for frontend static build and Playwright checks).
+3. **Microsoft Edge** (for production Playwright browser audit).
+4. Optional for PDF compilation (`REL-011`): a local TeX installation (`xelatex` or `pdflatex` on `PATH`). When absent, AETHER generates and exports verified Markdown, escaped `.tex`, BibTeX, Matplotlib PNG/SVG figures, review reports, and reproducibility manifests cleanly while reporting `compiler_unavailable` honestly.
+
+## Setup & First Launch
 
 ```powershell
-python scripts/verify-kit.py
-agy --model gemini-4-hydrogen-xhigh
+# 1. Bootstrap .venv, install locked Python + Node dependencies, and verify local readiness
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
+
+# 2. Build the static Next.js Observatory frontend into web/out/
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1
+
+# 3. Launch AETHER API + durable worker and open http://127.0.0.1:8765/
+Launch-AETHER.cmd
 ```
 
-If model is unavailable, inspect `/model` and select an available free model; do not upgrade or spend money. In agy use `/skills`, `/agents`, `/mcp` to verify discovery, then paste the contents of `START_PROMPT.md`. Or invoke `/aether-master` and give the start prompt. Keep the project root as the workspace. Do not start by asking for a giant one-shot implementation.
+If Windows PowerShell script execution policy blocks `scripts\start.ps1`, approve local scripts once for your user:
 
-To resume after quota/session limits: reopen same root, read `HANDOFF.md`, ask agent to continue first unfinished task in `TASKS.md` after checking evidence. Do not reset ledgers.
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
-## Layout
-- `AGENTS.md`: always-on constraints and release rules.
-- `.agents/skills/`: ten implementation skills; `.agents/agents/`: seven specialist roles.
-- `skills/`: 25 runtime research skill seeds (not automatically loaded by agy; AETHER must wire them into its own registry and validate them).
-- `docs/ENGINEERING_SPECIFICATION.md`: original full spec; `docs/REFERENCE_INDEX.md`: 39 focused reference chapters.
-- `docs/AGY_ADAPTER.md`: current client setup, model, MCP and free usage.
-- `docs/requirements.json`: initial gate ledger including 32 mandatory gates, 20 stage IDs and nine screen IDs; expand actual test maps and tool IDs during implementation.
-- `scripts/verify-kit.py`: structural integrity and baseline hash check. `scripts/check-release-ledger.py`: conservative starter gate checker, NOT a full verifier. `scripts/configure-mcp.py`: opt-in setup. Product-specific `verify-release.ps1` must be implemented by coding agent.
-- Persistent root ledgers track real progress across coding sessions.
+Or run the verified `.venv` entrypoints directly:
 
-## MCP setup
-Both definitions initially disabled, deliberately. Configure after frontend scaffold and with your consent, see `docs/AGY_ADAPTER.md`. No hardcoded secret. 21st requires its own free key, React Bits uses the shadcn MCP and free registry. No runtime dependence. No paid AI generation.
+```powershell
+.\.venv\Scripts\python.exe -m aether.cli worker
+.\.venv\Scripts\python.exe -m aether.cli serve --bootstrap-file projects\.runtime\bootstrap.token
+```
 
-## Release status
-Kit can be checked locally, but application is NOT_STARTED and all product gates NOT_RUN. Actual Gemini key, paper rights, available models, Windows startup, UI and scientific quality are not validated by this archive. The agent must implement and test them. No fabricated PASS.
+## Offline Sample vs. Live Gemini Mode
+
+- **First-run local / sample mode (`allow_external_llm=False`)**: Works completely offline without a Gemini key. Use **Sample workspace · synthetic research** from the Launchpad (`/`) to exercise document parsing, hybrid indexing, deterministic statistics, claim verification, manuscript authoring, Mnemosyne graph memory, and export bundles. Synthetic fixtures are explicitly watermarked and never treated as original scientific findings.
+- **Live Gemini free-tier mode**: Configure `GEMINI_API_KEY` (and optionally `AETHER_GEMINI_MODEL`) in `.env` or **System Control** (`/settings/`), test the connection explicitly, and set `AETHER_ALLOW_EXTERNAL_LLM=true` only after reviewing the Gemini Developer API free-tier notice.
+
+## Common Operations
+
+| Action | Command |
+|---|---|
+| Stop owned API + worker processes | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1` |
+| System readiness diagnostics | `.\.venv\Scripts\python.exe -m aether.cli doctor` |
+| Live Gemini + provider probe | `.\.venv\Scripts\python.exe -m aether.cli doctor --live` |
+| Run full offline + frontend suite | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1` |
+| Backup projects & SQLite DBs | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup.ps1 -Action backup` |
+| Restore verified backup | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup.ps1 -Action restore -Archive <zip> -TargetDir <empty-dir>` |
+| Full release verification bundle | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-release.ps1` |
+
+See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for detailed architecture, backup/restore drills, troubleshooting, and release gate interpretation.

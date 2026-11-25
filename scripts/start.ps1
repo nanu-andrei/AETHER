@@ -133,11 +133,14 @@ if (-not $NoWorker) {
         } catch { }
     }
     if (-not $workerRunning) {
+        $WorkerStdin = Join-Path $RunDir 'worker.stdin'
+        [System.IO.File]::WriteAllBytes($WorkerStdin, @())
         $wStdout = Join-Path $LogsDir 'worker.stdout.log'
         $wStderr = Join-Path $LogsDir 'worker.stderr.log'
         $wProc = Start-Process -FilePath $VenvPyResolved `
             -ArgumentList @('-m', 'aether.cli', 'worker') `
             -WorkingDirectory $Root `
+            -RedirectStandardInput $WorkerStdin `
             -RedirectStandardOutput $wStdout `
             -RedirectStandardError $wStderr `
             -PassThru `
@@ -160,6 +163,8 @@ if (-not $NoWorker) {
     }
 }
 
+$ApiStdin = Join-Path $RunDir 'api.stdin'
+[System.IO.File]::WriteAllBytes($ApiStdin, @())
 $BootstrapFile = Join-Path $RunDir 'bootstrap.token'
 $StdoutLog = Join-Path $LogsDir 'api.stdout.log'
 $StderrLog = Join-Path $LogsDir 'api.stderr.log'
@@ -168,6 +173,7 @@ $QuotedBootstrap = '"' + $BootstrapFile + '"'
 $proc = Start-Process -FilePath $VenvPyResolved `
     -ArgumentList @('-m', 'aether.cli', 'serve', '--port', "$Port", '--bootstrap-file', $QuotedBootstrap) `
     -WorkingDirectory $Root `
+    -RedirectStandardInput $ApiStdin `
     -RedirectStandardOutput $StdoutLog `
     -RedirectStandardError $StderrLog `
     -PassThru `

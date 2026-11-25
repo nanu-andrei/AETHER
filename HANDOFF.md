@@ -1,51 +1,43 @@
 # Handoff
 
 ## 1. Current Milestone & Active Task
-- **Milestone**: **M9 — Reliability, startup and security** COMPLETED & VERIFIED (`80` offline backend tests, `9/9` Playwright E2E, `Launch-AETHER.cmd` smoke, independent `security-reviewer` PASS); transitioning immediately into **M10 — Final release**.
-- **Active task**: Commit M9 cleanly on `main`, then execute **M10** (`aether-release-verification`, `docs/references/{11,22,23,24,25,26,27,34,39}*.md`): complete requirement-to-test traceability across `docs/acceptance/requirements.yaml` & `docs/requirements.json`, implement `scripts/verify-release.ps1` + coverage/benchmark/bundle emission under `artifacts/release/<build-id>/`, run live/offline/production-UI/clean-environment checks, and audit all 32 release gates honestly via `src/aether/release/evaluator.py` & `scripts/check-release-ledger.py`.
+- **Milestone**: **M10 — Final release** verification executed cleanly on `2026-11-25`; **`76 / 78` mandatory gates `PASS`**, **`0` FAIL**, **`0` NOT_RUN**, **`2` BLOCKED** (`REL-011`, `REL-020`) — honest verdict: **NOT FULLY RELEASE READY (`BLOCKED`)** until a host TeX compiler (`xelatex`/`pdflatex`) is installed for `REL-011` PDF compilation and human review gates sign off.
+- **Active task**: Commit M10 changes and deliver honest final summary to the user.
 
 ## 2. Completed & Verified Functionality
-- **M0 (`2233095`)** through **M8 (`ff0bb22`)** committed and verified.
-- **M9 (Verified cleanly)**:
-  - `Launch-AETHER.cmd` & `scripts/start.ps1`: execution-policy-clean launcher, static `web/out/index.html` guard, loopback port-in-use probe with `-StrictPort` opt-out, idempotent re-attach, BOM-free UTF-8 PID files (`Write-Utf8NoBomFile`), and worker cleanup on API startup failure.
-  - `src/aether/storage/repositories.py`, `src/aether/worker/runner.py`, `src/aether/cli.py`: `reclaim_orphaned_jobs` on OS lock re-acquisition, graceful `SIGINT`/`SIGTERM` worker shutdown, symlink/parent-symlink-safe `0o600` bootstrap token creation.
-  - Hardened security boundaries (`ids.py`, `api/routes/projects.py`, `services/runs.py`, `academic/download.py`, `manuscript/export.py`): Windows reserved device slug validation, fail-closed `network_stream` peer IP guard, `safe_resolve_under` provider cache lookup, and originality recheck carry-forward across post-flag manuscript edits.
-  - `tests/integration/test_m9_recovery_and_startup.py`: 4 integration/security/recovery tests covering spaces/Unicode data root, worker crash lease reclamation, occupied-port/`StrictPort`/relaunch, Host/Origin/CSRF/CSP/redaction, and all 4 defense-in-depth guards.
+- Complete M0–M10 local-first research workbench:
+  - FastAPI loopback server + single-owner durable worker + `Launch-AETHER.cmd` / `scripts/{setup,build,start,stop,backup,test,verify-release}.ps1`.
+  - 20 core stages (`STG-01..20`), 5 auxiliary runtime skills (`AUX-01..05`), `113` typed tools across 12 `TOOL-*` families, 9 static Observatory UI screens (`UI-01..09`), free-tier Gemini gateway (`allow_external_llm=False` default), hybrid Qdrant+FTS5 RAG (`Recall@10 = 0.9667`), 4 deterministic recipes, Mnemosyne graph memory (`0.66ms` 10k/50k p95) + Obsidian export + holdout policy learning, Scriptorium ICORE2026 rank/style/originality/rubric, and consistent SQLite backup/restore (`29` files / `4` DBs integrity-verified).
 
-## 3. Exact Next Implementation Action
-1. Commit M9 cleanly to `main`.
-2. Begin **M10 — Final release**:
-   - Read targeted sections of `.agents/skills/aether-release-verification/SKILL.md` and `docs/references/27*.md` (plus verify `docs/acceptance/requirements.yaml`, `docs/acceptance/TRACEABILITY.md`, `docs/requirements.json`, `src/aether/release/evaluator.py`).
-   - Add any missing stage/tool/auxiliary-skill traceability tests so every ID (`REL-001..032`, `STG-01..20`, `AUX-01..05`, `UI-01..09`, `TOOL-*`) maps to real implemented files and executed tests.
-   - Implement `scripts/verify-release.ps1` producing immutable hashed `artifacts/release/<build-id>/` bundle (`release-report.json`, `RELEASE_REPORT.md`, `backend.xml`, `coverage.xml`, `browser.xml`, `live.xml` / documented blockers, `commands.jsonl`, `performance.json`, `retrieval-evaluation.json`, screenshots).
-   - Run full verification across profiles (`offline-fixture`, `production-ui`, `live-free`, `windows-clean`), evaluate via `src/aether/release/evaluator.py` + `scripts/check-release-ledger.py`, record honest verdicts in `VERIFICATION.md`, and perform clean-checkout walkthrough before final handoff.
+## 3. Exact Next Implementation Action (Only to Unblock Full Release)
+1. Install MiKTeX or TeX Live (`xelatex` / `pdflatex` on host `PATH`) so `REL-011` can compile and inspect `paper.pdf`.
+2. Re-run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -IncludeLive -UpdateLedger`.
+3. Perform final human sign-off on `requires_human` artifacts (`REL-011`, `REL-015`, `REL-016`, `REL-019`, `REL-020`, `REL-025`, `REL-026`, `REL-031`, `REL-032`).
 
 ## 4. Relevant Source File Paths & Responsibilities
-- `scripts/{setup,start,stop,test,build}.ps1`, `Launch-AETHER.cmd` — Windows setup, dual-process launch/stop, offline test & static UI build orchestration.
-- `src/aether/release/evaluator.py`, `scripts/check-release-ledger.py`, `docs/acceptance/requirements.yaml`, `docs/requirements.json` — Release evaluator & requirement registries.
-- `tests/integration/test_m9_recovery_and_startup.py` — Crash/lease recovery, port collision, spaces/Unicode path, security & hardening verification.
+- [scripts/verify-release.ps1](scripts/verify-release.ps1), [src/aether/release/evaluator.py](src/aether/release/evaluator.py), [src/aether/release/verifier.py](src/aether/release/verifier.py), [src/aether/release/benchmarks.py](src/aether/release/benchmarks.py) — End-to-end release harness, benchmarks, and AND gate evaluator.
+- [src/aether/services/backup.py](src/aether/services/backup.py), [scripts/backup.ps1](scripts/backup.ps1) — Consistent SQLite backup + SHA-256 integrity restore.
+- [README.md](README.md), [docs/USER_GUIDE.md](docs/USER_GUIDE.md), [docs/acceptance/TRACEABILITY.md](docs/acceptance/TRACEABILITY.md), [docs/acceptance/VISUAL_REVIEW.md](docs/acceptance/VISUAL_REVIEW.md) — User launch/backup docs & traceability/visual ledgers.
 
 ## 5. Commands Required to Execute & Test
-- Full offline + build suite: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1`
-- Dual-process Windows launch & E2E: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -NoBrowser` -> `Push-Location web; npx playwright test --reporter=list; Pop-Location` -> `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1`
-- Convenience launcher check: `cmd.exe /c Launch-AETHER.cmd -NoBrowser` -> `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1`
+- Launch UI + API + worker: `.\Launch-AETHER.cmd` (stop via `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1`)
+- Offline + UI build test suite: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1`
+- Full release verification bundle: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -IncludeLive -UpdateLedger`
+- Backup & restore: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup.ps1 -Action backup`
 
 ## 6. Latest Verification Results & Artifact Paths
-- Offline full suite (`scripts/test.ps1`): PASS (`80 passed, 3 deselected` in [backend.xml](artifacts/backend.xml); `pip check`, `ruff`, `mypy` 110 files, `eslint`, `tsc`, `vitest`, `next build` 12 static pages).
-- Dual-process `start.ps1` + Playwright (`m0`–`m8`) + `stop.ps1`: PASS (`9/9 passed` in `1.6m`), clean owned PID stop.
-- Independent `security-reviewer` M9 audit (`79f72639-4609-4d68-86d9-593f1593c8e6`): PASS (0 Critical/High/Medium; 4 Low remediated & verified).
+- Release bundle: [RELEASE_REPORT.md](artifacts/release/20261125-192743Z/RELEASE_REPORT.md) (`source_fingerprint=56d6b8fbd76ca50a794331f8799703902a50ec5cb3a36a89281f9ccbf2b0cf16`, `76/78` PASS, `2` BLOCKED).
+- Evidence reports: [backend.xml](artifacts/release/20261125-192743Z/backend.xml) (`83/83`), [coverage.xml](artifacts/release/20261125-192743Z/coverage.xml) (`85.6%` line / `62.9%` branch), [browser.xml](artifacts/release/20261125-192743Z/browser.xml) (`9/9` Edge Playwright), [live.xml](artifacts/release/20261125-192743Z/live.xml) (`3/3`), [retrieval-evaluation.json](artifacts/release/20261125-192743Z/retrieval-evaluation.json), [performance.json](artifacts/release/20261125-192743Z/performance.json), [recovery-drill.json](artifacts/release/20261125-192743Z/recovery-drill.json).
 
 ## 7. Outstanding Bugs, Blockers & Dependencies
-- `BUG-008` (Mitigated in M6): `ladybug 0.22.3`/`0.23.0` OpenSSL 3 host DLL gap (`doctor` stays truthful while isolated `SqliteAdjacencyGraphStore` passes all M6 contracts).
-- `tex_compiler` absent on host `PATH` (honest `"compiler_unavailable"`, `REL-011` PDF compilation requires honest `BLOCKED` or installed MiKTeX/TeX Live — verify against M10 evaluator contract).
+- `REL-011` (`tex_compiler: not_installed` on host `PATH`) -> `REL-020` (`BLOCKED`).
+- `BUG-008` (`ladybug 0.22.3` host OpenSSL 3 DLL gap; Ch. 28.1 SQLite adjacency graph fallback verified at `0.66ms` p95).
 
 ## 8. Relevant Architectural Decisions
-- `D001..D028` in `DECISIONS.md`.
+- `D001..D029` in `DECISIONS.md`.
 
-## 9. Required Skills & Reference Documents for Next Task (M10)
-- Skills: `.agents/skills/aether-release-verification/SKILL.md`
-- References: `docs/references/{11,22,23,24,25,26,27,34,39}*.md`
+## 9. Required Skills & Reference Documents
+- `.agents/skills/aether-release-verification/SKILL.md`, `docs/references/{24,25,26,27}*.md`.
 
 ## 10. Current Git Commit & Uncommitted Changes
-- **Latest commit**: `ff0bb22` (M8 verified baseline; M9 commit immediately following this checkpoint).
-- **Uncommitted changes**: Verified M9 startup/recovery/security files, tests, and continuity ledgers.
+- **Latest commit prior to M10 commit**: `dc08a44`. M10 deliverables & updated ledgers being committed now.

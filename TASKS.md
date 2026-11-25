@@ -52,7 +52,7 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 24–25, 34, 39
   - Exit: `Launch-AETHER.cmd` (without `-ExecutionPolicy Bypass`) + hardened `scripts/start.ps1` (`Test-LoopbackPortInUse` free-port probing, `-StrictPort`, `Write-Utf8NoBomFile` PID metadata, `web/out/index.html` static check, worker cleanup on startup error); crash-safe `CatalogRepository.reclaim_orphaned_jobs` called on OS-lock acquisition in `WorkerRunner.run_forever` + `SIGINT`/`SIGTERM` clean worker shutdown; Windows reserved device slugs blocked across `validate_slug` & `CreateProjectRequest`; independent `security-reviewer` (`79f72639-4609-4d68-86d9-593f1593c8e6`) PASS + 4 Low defense-in-depth fixes remediated & regression-tested (`tests/integration/test_m9_recovery_and_startup.py`: `80` offline tests + `9/9` Playwright E2E PASS).
 
-- [ ] **M10 — Final release**
+- [ ] **M10 — Final release** *(76/78 gates PASS, 0 FAIL, 2 BLOCKED by host TeX absence; verified 2026-11-25)*
   - Skills: aether-release-verification
   - Chapters: 24–27, 34, 39
-  - Exit: All REL-001..032 and stage/screen/tool tests traced, real Windows/live/browser evidence; no full release if blocked.
+  - Exit: All `78` requirements (`REL-001..032`, `STG-01..20`, `AUX-01..05`, `UI-01..09`, `TOOL-*`) mapped in `docs/acceptance/requirements.yaml`, `docs/requirements.json`, and `docs/acceptance/TRACEABILITY.md`; `scripts/verify-release.ps1` & `scripts/backup.ps1` + `README.md` + `docs/USER_GUIDE.md` delivered and executed (`artifacts/release/20261125-192743Z/`): `offline-fixture` (`83/83`, 85.6% line cov), `production-ui` (`9/9` Playwright Edge, `227.77 KiB` gzip), `live-free` (`3/3`), `windows-clean` (`Launch-AETHER.cmd`). **Blocked for full release claim (`ready=false`)** due to absent host `xelatex`/`pdflatex` (`REL-011` -> `REL-020`) and pending final human acceptance review (`requires_human` gates).

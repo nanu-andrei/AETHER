@@ -21,6 +21,7 @@ from aether.api.app import create_app
 from aether.config.settings import Settings
 from aether.domain.errors import AetherError
 from aether.domain.statuses import CapabilityState
+from aether.services.backup import create_data_backup, restore_data_backup
 from aether.services.doctor import run_doctor
 from aether.services.manuscript import ManuscriptAppService
 from aether.services.memory import MemoryAppService
@@ -602,6 +603,36 @@ def style_originality(
         typer.echo(json.dumps(res, indent=2))
         return
     console.print(f"Originality status={res['status']} | matches={len(res['matches'])}")
+
+
+@app.command("backup")
+def backup_command(
+    output: Annotated[Path, typer.Option("--output", help="Destination zip path for verified data backup.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Create a consistent SQLite + artifact backup zip excluding transient locks and credentials."""
+    res = create_data_backup(Settings(), output_zip=output, repo_root=_repo_root())
+    if json_output:
+        typer.echo(res.model_dump_json(indent=2))
+        return
+    console.print(f"Backup written to {res.archive_path} ({res.file_count} files, sha256={res.archive_sha256[:12]})")
+
+
+@app.command("restore")
+def restore_command(
+    archive: Annotated[Path, typer.Option("--archive", help="Path to AETHER backup zip archive.")],
+    target_dir: Annotated[Path, typer.Option("--target-dir", help="Clean destination directory for restored data.")],
+    overwrite: Annotated[bool, typer.Option("--overwrite", help="Allow restoring into a non-empty target directory.")] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Verify SHA-256 backup manifest + SQLite integrity and restore into target directory."""
+    res = restore_data_backup(archive, target_data_root=target_dir, allow_overwrite=overwrite)
+    if json_output:
+        typer.echo(res.model_dump_json(indent=2))
+        return
+    console.print(
+        f"Restored {res.restored_files} files ({res.verified_databases} SQLite DBs verified) into {res.target_data_root}"
+    )
 
 
 @style_app.command("review")

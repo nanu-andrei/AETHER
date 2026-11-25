@@ -1,1241 +1,1523 @@
 schema_version: 1
-generated_for_milestone: M0
-notice: "Canonical machine-verifiable requirement registry extending docs/requirements.json (61 core + 5 AUX + 12 TOOL-* families = 78 entries). Status remains NOT_RUN until real tests execute."
+generated_for_milestone: M10
+notice: 'Canonical traceability registry (78 mandatory IDs: REL-001..032, STG-01..20,
+  AUX-01..05, UI-01..09, TOOL-*) mapped to implemented modules and test suites.'
 requirements:
-  # --- REL-001 .. REL-032 ---
-  - id: REL-001
-    category: release
-    mandatory: true
-    description: "Clean Windows install and first launch using documented command, no developer-specific paths or existing cache required."
-    planned_implementation:
-      - Launch-AETHER.cmd
-      - scripts/setup.ps1
-      - scripts/start.ps1
-      - src/aether/cli.py
-    planned_tests:
-      - tests/integration/test_startup_clean_install.py::test_clean_launch_sequence
-      - scripts/verify-release.ps1
-    evidence_types: [startup_clean_install_json, console_log, browser_trace]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-002
-    category: release
-    mandatory: true
-    description: "Pinned, compatible Python and Node dependencies; no dependency on global packages other than documented runtimes."
-    planned_implementation:
-      - pyproject.toml
-      - requirements.lock
-      - web/package.json
-      - web/package-lock.json
-    planned_tests:
-      - tests/unit/test_dependency_manifest.py::test_pinned_lockfiles_present
-      - scripts/verify-release.ps1
-    evidence_types: [pip_check_log, npm_ci_build_log, environment_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-003
-    category: release
-    mandatory: true
-    description: "All 20 stages and skills present, wired, tested; every registered tool has actual implementation and scoped permission."
-    planned_implementation:
-      - skills/
-      - src/aether/workflow/registry.py
-      - src/aether/agents/tool_registry.py
-    planned_tests:
-      - tests/integration/test_registry_parity.py::test_all_stages_skills_and_tools_wired
-      - tests/integration/test_workflow_transitions.py::test_stage_transition_matrix
-    evidence_types: [pytest_junit, registry_parity_report]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-004
-    category: release
-    mandatory: true
-    description: "Real Gemini adapter, correct model, no paid fallback, controlled external consent, valid tool calls and structured outputs."
-    planned_implementation:
-      - src/aether/llm/provider.py
-      - src/aether/llm/quota.py
-      - src/aether/agents/factory.py
-    planned_tests:
-      - tests/unit/test_llm_quota.py::test_no_paid_fallback_and_quota_hold
-      - tests/unit/test_llm_schema.py::test_invalid_structured_output_bounded_retry
-      - tests/live/test_gemini_smoke.py::test_authorized_live_free_smoke
-    evidence_types: [pytest_junit, live_smoke_report, quota_fixture_log]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-005
-    category: release
-    mandatory: true
-    description: "Exact selected-paper identity, authorized acquisition, missing-source handling, source immutability."
-    planned_implementation:
-      - src/aether/academic/matching.py
-      - src/aether/academic/downloader.py
-      - src/aether/storage/blobs.py
-    planned_tests:
-      - tests/integration/test_discovery_acquisition.py::test_selected_paper_exact_resolution
-      - tests/security/test_downloader_ssrf.py::test_private_ip_and_paywall_blocked
-      - tests/live/test_academic_live.py::test_authorized_provider_smoke
-    evidence_types: [pytest_junit, live_smoke_report]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-006
-    category: release
-    mandatory: true
-    description: "PDF extraction and page-level provenance, tables and uncertain extraction visibly marked."
-    planned_implementation:
-      - src/aether/parsing/docling_parser.py
-      - src/aether/parsing/pymupdf_fallback.py
-      - src/aether/parsing/quality.py
-    planned_tests:
-      - tests/integration/test_parsing_provenance.py::test_page_offsets_tables_and_quality_flags
-    evidence_types: [pytest_junit, parsed_fixture_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-007
-    category: release
-    mandatory: true
-    description: "Hybrid RAG, reranking, evidence scope, no-answer behavior, deterministic provenance (Recall@10 >= 0.85 initial target)."
-    planned_implementation:
-      - src/aether/retrieval/embeddings.py
-      - src/aether/retrieval/fts.py
-      - src/aether/retrieval/qdrant_store.py
-      - src/aether/retrieval/fusion.py
-      - src/aether/retrieval/rerank.py
-    planned_tests:
-      - tests/retrieval/test_gold_benchmark.py::test_hybrid_recall_at_10
-      - tests/retrieval/test_retrieval_isolation.py::test_no_answer_and_project_scope
-    evidence_types: [pytest_junit, retrieval_evaluation_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-008
-    category: release
-    mandatory: true
-    description: "Original numerical results reproducible; no fabricated metrics or unsupported novelty."
-    planned_implementation:
-      - src/aether/experiments/recipes.py
-      - src/aether/experiments/runner.py
-      - src/aether/evidence/novelty.py
-    planned_tests:
-      - tests/integration/test_experiments_repro.py::test_recipe_replay_hashes_and_units
-      - tests/integration/test_experiments_repro.py::test_insufficient_data_negative_fixture
-    evidence_types: [pytest_junit, scientific_guardrail_tests_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-009
-    category: release
-    mandatory: true
-    description: "All substantive scientific claims verified or excluded/qualified; contradictory evidence retained."
-    planned_implementation:
-      - src/aether/evidence/claims.py
-      - src/aether/evidence/verification.py
-      - src/aether/manuscript/review.py
-    planned_tests:
-      - tests/integration/test_claim_verification.py::test_unsupported_claim_blocked_and_contradiction_kept
-    evidence_types: [pytest_junit, scientific_guardrail_tests_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-010
-    category: release
-    mandatory: true
-    description: "Exact revision approvals and hard export gates enforced server-side."
-    planned_implementation:
-      - src/aether/manuscript/export.py
-      - src/aether/workflow/approvals.py
-      - src/aether/api/routes/exports.py
-    planned_tests:
-      - tests/integration/test_export_gates.py::test_stale_approval_rejected_409
-      - tests/security/test_export_bypass.py::test_direct_api_cannot_bypass_gate
-    evidence_types: [pytest_junit, negative_fixture_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-011
-    category: release
-    mandatory: true
-    description: "Valid manuscript, citations, bibliography, figures, safe TeX and PDF export for reference fixture."
-    planned_implementation:
-      - src/aether/manuscript/latex.py
-      - src/aether/manuscript/bibtex.py
-      - src/aether/manuscript/compiler.py
-      - templates/ieee/
-    planned_tests:
-      - tests/integration/test_pdf_export.py::test_reference_fixture_tex_and_pdf_compile
-    evidence_types: [pytest_junit, pdf_compile_log, sample_workspace_export]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-012
-    category: release
-    mandatory: true
-    description: "Crash recovery, cancel, pause, resume, replay, duplicate prevention, persisted event history."
-    planned_implementation:
-      - src/aether/worker/runner.py
-      - src/aether/worker/locks.py
-      - src/aether/workflow/executor.py
-      - src/aether/storage/events.py
-    planned_tests:
-      - tests/integration/test_fault_recovery.py::test_worker_crash_pause_resume_cancel_idempotency
-    evidence_types: [pytest_junit, recovery_drill_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-013
-    category: release
-    mandatory: true
-    description: "Security boundaries hold, no secrets exposed, no arbitrary execution, cross-project isolation."
-    planned_implementation:
-      - src/aether/api/auth.py
-      - src/aether/agents/guard.py
-      - src/aether/academic/downloader.py
-      - src/aether/storage/paths.py
-    planned_tests:
-      - tests/security/test_security_boundaries.py::test_path_escape_ssrf_auth_and_isolation
-      - tests/security/test_secret_redaction.py::test_no_secrets_in_logs_events_or_responses
-    evidence_types: [pytest_junit, dependency_security_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-014
-    category: release
-    mandatory: true
-    description: "All nine UI routes render and operate against production API with truthful state (UI-01..UI-09)."
-    planned_implementation:
-      - web/app/
-      - src/aether/api/app.py
-    planned_tests:
-      - web/tests/e2e/test_all_routes_production.spec.ts
-    evidence_types: [playwright_junit, action_coverage_matrix]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-015
-    category: release
-    mandatory: true
-    description: "Visual identity, typography, responsive layout, motion and quality gates in chapter 26 pass."
-    planned_implementation:
-      - web/styles/tokens.css
-      - web/components/
-      - web/app/
-    planned_tests:
-      - web/tests/e2e/test_visual_quality.spec.ts
-    evidence_types: [screenshots, visual_review_md, playwright_junit]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-016
-    category: release
-    mandatory: true
-    description: "Keyboard, reduced motion, contrast, no WebGL and error-state behavior."
-    planned_implementation:
-      - web/styles/tokens.css
-      - web/components/effects/
-    planned_tests:
-      - web/tests/e2e/test_accessibility_a11y.spec.ts
-    evidence_types: [axe_report, playwright_junit, visual_review_md]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-017
-    category: release
-    mandatory: true
-    description: "Startup, memory, responsiveness and performance budgets measured."
-    planned_implementation:
-      - scripts/verify-release.ps1
-      - src/aether/release/benchmarks.py
-    planned_tests:
-      - tests/e2e/test_performance_budgets.py::test_cold_warm_startup_and_memory
-    evidence_types: [performance_json, environment_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-018
-    category: release
-    mandatory: true
-    description: "MCP component discovery attempted and provenance/licenses documented; offline runtime verified."
-    planned_implementation:
-      - web/docs/component-sources.json
-      - web/components/effects/
-      - scripts/configure-mcp.py
-    planned_tests:
-      - web/tests/e2e/test_offline_shell.spec.ts
-      - tests/unit/test_component_manifest.py::test_provenance_and_licenses_present
-    evidence_types: [component_manifest, mcp_readiness_report, browser_trace]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-019
-    category: release
-    mandatory: true
-    description: "Real user setup, troubleshooting and backup/restore documented and exercised."
-    planned_implementation:
-      - README.md
-      - docs/USER_GUIDE.md
-      - scripts/backup.ps1
-      - src/aether/services/backup.py
-    planned_tests:
-      - tests/integration/test_backup_restore.py::test_backup_and_restore_drill
-    evidence_types: [recovery_drill_json, walkthrough_log]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-020
-    category: release
-    mandatory: true
-    description: "All required checks green on final source revision, no silent skips or fixture substitution."
-    planned_implementation:
-      - src/aether/release/evaluator.py
-      - scripts/verify-release.ps1
-    planned_tests:
-      - tests/unit/test_release_evaluator.py::test_rejects_stale_skipped_or_blocked_gates
-      - scripts/verify-release.ps1
-    evidence_types: [release_report_json, release_report_md, source_manifest_json]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-021
-    category: release
-    mandatory: true
-    description: "Clean Windows embedded graph install; persisted nodes and edges survive process restart; parameterized traversal and canonical reconciliation tests; no Docker/server."
-    planned_implementation:
-      - src/aether/memory/graph_store.py
-      - src/aether/memory/graph_schema.py
-      - src/aether/memory/queries.py
-    planned_tests:
-      - tests/integration/test_ladybug_persistence.py::test_embedded_graph_restart_and_parameterized_queries
-    evidence_types: [pytest_junit, environment_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-022
-    category: release
-    mandatory: true
-    description: "Every approved draft has exact ancestry and traceable evidence; revision branch/concurrency/cancel tests; unchanged scientific claims preserved; changed claims reverified."
-    planned_implementation:
-      - src/aether/memory/lineage.py
-      - src/aether/memory/revision_plan.py
-      - src/aether/workflow/revision_graph.py
-    planned_tests:
-      - tests/integration/test_revision_lineage.py::test_branch_cas_cancel_and_claim_preservation
-    evidence_types: [pytest_junit, revision_lineage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-023
-    category: release
-    mandatory: true
-    description: "Mandatory master-agent memory retrieval before revision; golden graph+hybrid recall questions including stale, conflicting, rejected and cross-project memories; trace includes canonical source IDs."
-    planned_implementation:
-      - src/aether/memory/recall.py
-      - skills/research-memory-recall/SKILL.md
-    planned_tests:
-      - tests/retrieval/test_memory_recall_golden.py::test_mandatory_recall_stale_conflict_and_isolation
-    evidence_types: [pytest_junit, retrieval_evaluation_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-024
-    category: release
-    mandatory: true
-    description: "Rebuild from SQLite/outbox yields equivalent graph after interrupted projection, duplicated event and corrupted graph; loss of projections cannot destroy accepted drafts."
-    planned_implementation:
-      - src/aether/memory/projection.py
-      - src/aether/memory/diagnostics.py
-    planned_tests:
-      - tests/integration/test_graph_rebuild.py::test_outbox_replay_and_corruption_quarantine_rebuild
-    evidence_types: [pytest_junit, recovery_drill_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-025
-    category: release
-    mandatory: true
-    description: "Policy learning cannot activate itself; holdout comparison, negative fixture, approval hash, scope, stale evaluation, rollback, revoked policy pause and no guardrail weakening tests."
-    planned_implementation:
-      - src/aether/memory/lessons.py
-      - src/aether/memory/evaluation.py
-      - src/aether/memory/policy_registry.py
-    planned_tests:
-      - tests/integration/test_policy_learning.py::test_holdout_approval_rollback_and_no_self_activation
-      - tests/security/test_policy_guardrails.py::test_cannot_weaken_guardrails
-    evidence_types: [pytest_junit, scientific_guardrail_tests_json]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-026
-    category: release
-    mandatory: true
-    description: "Mnemosyne and integrated timeline/diff/lesson views use actual persisted state; production UI screenshots, keyboard navigation, no fake progress; bounded graph performance."
-    planned_implementation:
-      - web/app/memory/page.tsx
-      - web/features/memory/
-      - src/aether/api/routes/memory.py
-    planned_tests:
-      - web/tests/e2e/test_mnemosyne_ui.spec.ts
-    evidence_types: [playwright_junit, screenshots, visual_review_md]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-027
-    category: release
-    mandatory: true
-    description: "Real revision of a local fixture end-to-end after full process shutdown; original version unchanged, exact diff and evidence lineage present; export blocked until new approval."
-    planned_implementation:
-      - src/aether/services/revisions.py
-      - src/aether/workflow/revision_graph.py
-    planned_tests:
-      - tests/e2e/test_restart_revision_e2e.py::test_shutdown_revision_diff_and_export_gate
-    evidence_types: [pytest_junit, recovery_drill_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-028
-    category: release
-    mandatory: true
-    description: "Official versioned rank provenance; valid A*/A/B fixtures accepted, C/unranked/unknown/workshop/poster/ambiguous identities rejected; actual live lookup for at least one eligible venue; published full-paper identity check."
-    planned_implementation:
-      - src/aether/writing_style/ranking.py
-      - src/aether/writing_style/selection.py
-      - config/style_sources.yaml
-    planned_tests:
-      - tests/integration/test_venue_ranking.py::test_icore_rank_and_track_verification
-      - tests/live/test_venue_rank_live.py::test_live_eligible_venue_lookup
-    evidence_types: [pytest_junit, venue_rank_snapshot_json, live_smoke_report]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-029
-    category: release
-    mandatory: true
-    description: "Real eligible exemplar processing, rights enforcement, profile observations traceable to page/paragraph; two-lane RAG isolation; 5 eligible profiled sources for calibrated reference project, or explicit blocker; authorized live discovery/acquisition/profile smoke."
-    planned_implementation:
-      - src/aether/writing_style/profiles.py
-      - src/aether/writing_style/retrieval.py
-      - src/aether/writing_style/validation.py
-    planned_tests:
-      - tests/integration/test_style_corpus_rag.py::test_two_lane_rag_isolation_and_rights_gate
-      - tests/live/test_style_exemplar_live.py::test_live_exemplar_discovery_and_profiling
-    evidence_types: [pytest_junit, ranked_exemplar_manifest_json, writing_profile_json, style_pattern_registry_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-030
-    category: release
-    mandatory: true
-    description: "Originality and scientific fidelity: exact-copy and near-copy fixtures flagged; normal domain vocabulary handled; style-only citation misuse rejected; numeric/claim strengthening invalidates approval; final manuscript hash binding."
-    planned_implementation:
-      - src/aether/writing_style/similarity.py
-      - src/aether/writing_style/validation.py
-      - src/aether/evidence/verification.py
-    planned_tests:
-      - tests/integration/test_originality_fidelity.py::test_overlap_false_positives_and_claim_drift_invalidation
-    evidence_types: [pytest_junit, originality_review_json, style_review_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: REL-031
-    category: release
-    mandatory: true
-    description: "Graph-aware manuscript revision preserves prior facts, recalls prior style findings, creates versioned profile/lesson, rejects regressions and requires approval; evaluated candidate never self-activates."
-    planned_implementation:
-      - src/aether/writing_style/profiles.py
-      - src/aether/memory/evaluation.py
-      - src/aether/workflow/revision_graph.py
-    planned_tests:
-      - tests/integration/test_style_revision_learning.py::test_style_revision_holdout_eval_and_approval
-    evidence_types: [pytest_junit, style_revision_evaluation_json]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: REL-032
-    category: release
-    mandatory: true
-    description: "Production UI style inspectors, source links, rank provenance, profile approval, scoped revisions, originality review and all degraded states; screenshot and browser interaction evidence; nine screens remain functional."
-    planned_implementation:
-      - web/features/papers/
-      - web/features/evidence/
-      - web/features/editor/
-      - web/features/review/
-      - web/features/memory/
-    planned_tests:
-      - web/tests/e2e/test_scriptorium_ui.spec.ts
-    evidence_types: [playwright_junit, screenshots, style_ui_review_md]
-    requires_human: true
-    status: NOT_RUN
-
-  # --- STG-01 .. STG-20 ---
-  - id: STG-01
-    category: stage
-    mandatory: true
-    description: "Stage 01 workspace-init: validate config, lock project, initialize directories and SQLite databases safely."
-    planned_implementation:
-      - skills/workspace-init/SKILL.md
-      - src/aether/workflow/stages/workspace_init.py
-    planned_tests:
-      - tests/integration/stages/test_stg01_workspace_init.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-02
-    category: stage
-    mandatory: true
-    description: "Stage 02 research-ingestion: inventory original code/data/logs/reports without mutating or executing originals."
-    planned_implementation:
-      - skills/research-ingestion/SKILL.md
-      - src/aether/workflow/stages/research_ingestion.py
-    planned_tests:
-      - tests/integration/stages/test_stg02_research_ingestion.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-03
-    category: stage
-    mandatory: true
-    description: "Stage 03 research-planning: derive research questions, scope, venue and inclusion criteria."
-    planned_implementation:
-      - skills/research-planning/SKILL.md
-      - src/aether/workflow/stages/research_planning.py
-    planned_tests:
-      - tests/integration/stages/test_stg03_research_planning.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-04
-    category: stage
-    mandatory: true
-    description: "Stage 04 search-strategy: generate targeted search queries, selected paper lookup tasks and exemplar search plan."
-    planned_implementation:
-      - skills/search-strategy/SKILL.md
-      - src/aether/workflow/stages/search_strategy.py
-    planned_tests:
-      - tests/integration/stages/test_stg04_search_strategy.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-05
-    category: stage
-    mandatory: true
-    description: "Stage 05 paper-discovery: resolve selected papers first, query academic APIs and expand citations deterministically."
-    planned_implementation:
-      - skills/paper-discovery/SKILL.md
-      - src/aether/workflow/stages/paper_discovery.py
-    planned_tests:
-      - tests/integration/stages/test_stg05_paper_discovery.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-06
-    category: stage
-    mandatory: true
-    description: "Stage 06 paper-screening: deduplicate candidates, check retractions, verify venue/track eligibility and preserve pinned selections."
-    planned_implementation:
-      - skills/paper-screening/SKILL.md
-      - src/aether/workflow/stages/paper_screening.py
-    planned_tests:
-      - tests/integration/stages/test_stg06_paper_screening.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-07
-    category: stage
-    mandatory: true
-    description: "Stage 07 paper-acquisition: acquire supplied or authorized OA full texts, validate bytes/identity/rights and pause on missing required items."
-    planned_implementation:
-      - skills/paper-acquisition/SKILL.md
-      - src/aether/workflow/stages/paper_acquisition.py
-    planned_tests:
-      - tests/integration/stages/test_stg07_paper_acquisition.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-08
-    category: stage
-    mandatory: true
-    description: "Stage 08 document-parsing: extract sections, page mappings, tables, figures, equations, references and quality flags."
-    planned_implementation:
-      - skills/document-parsing/SKILL.md
-      - src/aether/workflow/stages/document_parsing.py
-    planned_tests:
-      - tests/integration/stages/test_stg08_document_parsing.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-09
-    category: stage
-    mandatory: true
-    description: "Stage 09 rag-indexing: create section-aware chunks, dense/sparse vectors, isolated collections and atomic index generations."
-    planned_implementation:
-      - skills/rag-indexing/SKILL.md
-      - src/aether/workflow/stages/rag_indexing.py
-    planned_tests:
-      - tests/integration/stages/test_stg09_rag_indexing.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-10
-    category: stage
-    mandatory: true
-    description: "Stage 10 evidence-extraction: hybrid retrieval, atomic claims with exact verified locators and contradictory evidence."
-    planned_implementation:
-      - skills/evidence-extraction/SKILL.md
-      - src/aether/workflow/stages/evidence_extraction.py
-    planned_tests:
-      - tests/integration/stages/test_stg10_evidence_extraction.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-11
-    category: stage
-    mandatory: true
-    description: "Stage 11 literature-synthesis: build evidence-linked comparison matrix and invoke independent style analysis subgraph."
-    planned_implementation:
-      - skills/literature-synthesis/SKILL.md
-      - src/aether/workflow/stages/literature_synthesis.py
-    planned_tests:
-      - tests/integration/stages/test_stg11_literature_synthesis.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-12
-    category: stage
-    mandatory: true
-    description: "Stage 12 experimental-analysis: run approved deterministic recipes on supplied datasets, compute statistics/metrics and limitations."
-    planned_implementation:
-      - skills/experimental-analysis/SKILL.md
-      - src/aether/workflow/stages/experimental_analysis.py
-    planned_tests:
-      - tests/integration/stages/test_stg12_experimental_analysis.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-13
-    category: stage
-    mandatory: true
-    description: "Stage 13 novelty-analysis: compare original results against literature, record scoped contributions and require human approval gate."
-    planned_implementation:
-      - skills/novelty-analysis/SKILL.md
-      - src/aether/workflow/stages/novelty_analysis.py
-    planned_tests:
-      - tests/integration/stages/test_stg13_novelty_analysis.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: STG-14
-    category: stage
-    mandatory: true
-    description: "Stage 14 paper-outlining: plan section structure, rhetorical moves, claim coverage and terminology consistency record."
-    planned_implementation:
-      - skills/paper-outlining/SKILL.md
-      - src/aether/workflow/stages/paper_outlining.py
-    planned_tests:
-      - tests/integration/stages/test_stg14_paper_outlining.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-15
-    category: stage
-    mandatory: true
-    description: "Stage 15 scientific-writing: draft versioned sections from verified claims/results and separate abstracted style cards."
-    planned_implementation:
-      - skills/scientific-writing/SKILL.md
-      - src/aether/workflow/stages/scientific_writing.py
-    planned_tests:
-      - tests/integration/stages/test_stg15_scientific_writing.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-16
-    category: stage
-    mandatory: true
-    description: "Stage 16 figure-generation: deterministically plot registered experiment results, build tables and verified BibTeX."
-    planned_implementation:
-      - skills/figure-generation/SKILL.md
-      - src/aether/workflow/stages/figure_generation.py
-    planned_tests:
-      - tests/integration/stages/test_stg16_figure_generation.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-17
-    category: stage
-    mandatory: true
-    description: "Stage 17 peer-review: execute independent multi-perspective scientific and academic-style review contexts."
-    planned_implementation:
-      - skills/peer-review/SKILL.md
-      - src/aether/workflow/stages/peer_review.py
-    planned_tests:
-      - tests/integration/stages/test_stg17_peer_review.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-18
-    category: stage
-    mandatory: true
-    description: "Stage 18 citation-verification: verify every claim, span, citation, numerical metric and originality check."
-    planned_implementation:
-      - skills/citation-verification/SKILL.md
-      - src/aether/workflow/stages/citation_verification.py
-    planned_tests:
-      - tests/integration/stages/test_stg18_citation_verification.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: STG-19
-    category: stage
-    mandatory: true
-    description: "Stage 19 scientific-revision: bounded issue resolution, backward invalidation routing, diffing and exact-hash final human approval."
-    planned_implementation:
-      - skills/scientific-revision/SKILL.md
-      - src/aether/workflow/stages/scientific_revision.py
-    planned_tests:
-      - tests/integration/stages/test_stg19_scientific_revision.py
-    evidence_types: [pytest_junit, stage_artifact]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: STG-20
-    category: stage
-    mandatory: true
-    description: "Stage 20 paper-export: re-verify hard gates and approval hash, render Markdown/LaTeX, safely compile PDF and bundle provenance."
-    planned_implementation:
-      - skills/paper-export/SKILL.md
-      - src/aether/workflow/stages/paper_export.py
-    planned_tests:
-      - tests/integration/stages/test_stg20_paper_export.py
-    evidence_types: [pytest_junit, sample_workspace_export]
-    requires_human: false
-    status: NOT_RUN
-
-  # --- AUX-01 .. AUX-05 (Chapters 28, 32, 36, 38) ---
-  - id: AUX-01
-    category: auxiliary_skill
-    mandatory: true
-    description: "Auxiliary skill research-memory-recall: mandatory graph + hybrid memory retrieval and canonical hydration before planning/writing/revision."
-    planned_implementation:
-      - skills/research-memory-recall/SKILL.md
-      - src/aether/memory/recall.py
-      - src/aether/memory/queries.py
-    planned_tests:
-      - tests/integration/skills/test_aux01_memory_recall.py
-    evidence_types: [pytest_junit, retrieval_evaluation_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: AUX-02
-    category: auxiliary_skill
-    mandatory: true
-    description: "Auxiliary skill revision-planning: compute exact base snapshot diff, server-side dependency closure and bounded RevisionPlan."
-    planned_implementation:
-      - skills/revision-planning/SKILL.md
-      - src/aether/memory/revision_plan.py
-      - src/aether/memory/lineage.py
-    planned_tests:
-      - tests/integration/skills/test_aux02_revision_planning.py
-    evidence_types: [pytest_junit, revision_plan_artifact]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: AUX-03
-    category: auxiliary_skill
-    mandatory: true
-    description: "Auxiliary skill improvement-learning: propose scoped lessons/policies, evaluate on frozen holdouts without self-activation."
-    planned_implementation:
-      - skills/improvement-learning/SKILL.md
-      - src/aether/memory/lessons.py
-      - src/aether/memory/evaluation.py
-      - src/aether/memory/policy_registry.py
-    planned_tests:
-      - tests/integration/skills/test_aux03_improvement_learning.py
-    evidence_types: [pytest_junit, scientific_guardrail_tests_json]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: AUX-04
-    category: auxiliary_skill
-    mandatory: true
-    description: "Auxiliary skill publication-style-analysis: verify ranked full-paper exemplars (B/A/A*) and abstract traceable rhetorical patterns."
-    planned_implementation:
-      - skills/publication-style-analysis/SKILL.md
-      - src/aether/writing_style/ranking.py
-      - src/aether/writing_style/selection.py
-      - src/aether/writing_style/profiles.py
-    planned_tests:
-      - tests/integration/skills/test_aux04_publication_style_analysis.py
-    evidence_types: [pytest_junit, writing_profile_json, ranked_exemplar_manifest_json]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: AUX-05
-    category: auxiliary_skill
-    mandatory: true
-    description: "Auxiliary skill academic-style-review: assess prose craft, venue conformance, originality overlap and claim fidelity without copying."
-    planned_implementation:
-      - skills/academic-style-review/SKILL.md
-      - src/aether/writing_style/validation.py
-      - src/aether/writing_style/similarity.py
-    planned_tests:
-      - tests/integration/skills/test_aux05_academic_style_review.py
-    evidence_types: [pytest_junit, style_review_json, originality_review_json]
-    requires_human: false
-    status: NOT_RUN
-
-  # --- UI-01 .. UI-09 ---
-  - id: UI-01
-    category: ui
-    mandatory: true
-    description: "Project Launchpad (/): atmospheric hero, new-project wizard, selected papers/original inputs, persisted project list and provider health."
-    planned_implementation:
-      - web/app/page.tsx
-      - web/features/project/
-      - web/components/effects/
-    planned_tests:
-      - web/tests/unit/launchpad.test.tsx
-      - web/tests/e2e/test_ui01_launchpad.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-02
-    category: ui
-    mandatory: true
-    description: "Mission Control (/workspace/): React Flow 5-phase DAG, stage inspector, attempt history, run controls and live SSE activity drawer."
-    planned_implementation:
-      - web/app/workspace/page.tsx
-      - web/features/workflow/
-    planned_tests:
-      - web/tests/unit/workspace.test.tsx
-      - web/tests/e2e/test_ui02_mission_control.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-03
-    category: ui
-    mandatory: true
-    description: "Literature Vault (/library/): paper table, rank/rights/retraction badges, PDF preview, pinning/selection and local PDF upload."
-    planned_implementation:
-      - web/app/library/page.tsx
-      - web/features/papers/
-    planned_tests:
-      - web/tests/unit/library.test.tsx
-      - web/tests/e2e/test_ui03_library.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-04
-    category: ui
-    mandatory: true
-    description: "Evidence Atlas (/evidence/): hybrid search, sparse/dense/RRF/rerank diagnostics, factual vs style lane isolation and exact PDF page viewer."
-    planned_implementation:
-      - web/app/evidence/page.tsx
-      - web/features/evidence/
-    planned_tests:
-      - web/tests/unit/evidence.test.tsx
-      - web/tests/e2e/test_ui04_evidence.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-05
-    category: ui
-    mandatory: true
-    description: "Experiment Laboratory (/experiments/): dataset inventory, approved recipes, ECharts visualizations linked to result IDs and CSV/SVG export."
-    planned_implementation:
-      - web/app/experiments/page.tsx
-      - web/features/experiments/
-    planned_tests:
-      - web/tests/unit/experiments.test.tsx
-      - web/tests/e2e/test_ui05_experiments.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-06
-    category: ui
-    mandatory: true
-    description: "Manuscript Studio (/manuscript/): TipTap structured editor, section tree, publication-craft inspector, revision diffs, conflict merge and focus mode."
-    planned_implementation:
-      - web/app/manuscript/page.tsx
-      - web/features/editor/
-    planned_tests:
-      - web/tests/unit/manuscript.test.tsx
-      - web/tests/e2e/test_ui06_manuscript.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-07
-    category: ui
-    mandatory: true
-    description: "Review Tribunal (/review/): severity-ranked issues, claim checks, style rubric, originality locators, exact-hash approvals and gated export."
-    planned_implementation:
-      - web/app/review/page.tsx
-      - web/features/review/
-    planned_tests:
-      - web/tests/unit/review.test.tsx
-      - web/tests/e2e/test_ui07_review.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-08
-    category: ui
-    mandatory: true
-    description: "System Control (/settings/): masked Gemini key setup, connection test, capability readiness, local model device/batch settings and diagnostics."
-    planned_implementation:
-      - web/app/settings/page.tsx
-      - web/features/settings/
-    planned_tests:
-      - web/tests/unit/settings.test.tsx
-      - web/tests/e2e/test_ui08_settings.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  - id: UI-09
-    category: ui
-    mandatory: true
-    description: "Mnemosyne (/memory/?project=...): bounded graph explorer, revision timeline/diff, claim/evidence trace, lessons ledger, policy lab and graph health."
-    planned_implementation:
-      - web/app/memory/page.tsx
-      - web/features/memory/
-    planned_tests:
-      - web/tests/unit/memory.test.tsx
-      - web/tests/e2e/test_mnemosyne_ui.spec.ts
-    evidence_types: [vitest_junit, playwright_junit, screenshots]
-    requires_human: true
-    status: NOT_RUN
-
-  # --- TOOL-* Families (Exact tool names from Ch. 05, 06, 16, 29, 32, 38) ---
-  - id: TOOL-DISCOVERY
-    category: tool_family
-    mandatory: true
-    description: "Discovery and screening tools."
-    tools:
-      - generate_search_queries
-      - read_search_log
-      - search_openalex
-      - search_semantic_scholar
-      - search_arxiv
-      - search_crossref
-      - resolve_doi
-      - find_paper_by_title
-      - get_paper_references
-      - get_citing_papers
-      - get_paper_metadata
-      - deduplicate_papers
-      - check_retraction_status
-      - save_screening_decision
-      - search_papers
-      - resolve_paper
-    planned_implementation:
-      - src/aether/academic/adapters.py
-      - src/aether/academic/matching.py
-      - src/aether/academic/screening.py
-    planned_tests:
-      - tests/integration/tools/test_tool_discovery.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-ACQUISITION
-    category: tool_family
-    mandatory: true
-    description: "Authorized acquisition tools."
-    tools:
-      - find_open_access_pdf
-      - download_pdf
-      - download_html
-      - extract_pdf_links
-      - browser_search
-      - validate_pdf
-      - calculate_file_hash
-      - register_document
-      - acquire_paper
-    planned_implementation:
-      - src/aether/academic/downloader.py
-      - src/aether/academic/oa.py
-      - src/aether/storage/blobs.py
-    planned_tests:
-      - tests/integration/tools/test_tool_acquisition.py
-      - tests/security/test_downloader_ssrf.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-PARSING
-    category: tool_family
-    mandatory: true
-    description: "Document parsing tools."
-    tools:
-      - parse_pdf
-      - extract_sections
-      - extract_tables
-      - extract_figures
-      - extract_equations
-      - extract_references
-      - ocr_page
-      - validate_extraction
-      - parse_document
-    planned_implementation:
-      - src/aether/parsing/docling_parser.py
-      - src/aether/parsing/pymupdf_fallback.py
-      - src/aether/parsing/quality.py
-    planned_tests:
-      - tests/integration/tools/test_tool_parsing.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-RAG
-    category: tool_family
-    mandatory: true
-    description: "Chunking, indexing and hybrid retrieval tools."
-    tools:
-      - chunk_document
-      - generate_embeddings
-      - generate_sparse_vectors
-      - index_document
-      - validate_index
-      - hybrid_search
-      - rerank_results
-      - retrieve_context
-      - semantic_search
-      - keyword_search
-      - search_paper
-    planned_implementation:
-      - src/aether/parsing/chunking.py
-      - src/aether/retrieval/embeddings.py
-      - src/aether/retrieval/fts.py
-      - src/aether/retrieval/qdrant_store.py
-      - src/aether/retrieval/fusion.py
-      - src/aether/retrieval/rerank.py
-    planned_tests:
-      - tests/integration/tools/test_tool_rag.py
-      - tests/retrieval/test_gold_benchmark.py
-    evidence_types: [pytest_junit, retrieval_evaluation_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-EVIDENCE
-    category: tool_family
-    mandatory: true
-    description: "Evidence provenance and literature synthesis tools."
-    tools:
-      - get_source_page
-      - find_supporting_evidence
-      - find_conflicting_evidence
-      - register_claim
-      - read_evidence
-      - save_literature_report
-      - search_original_work
-    planned_implementation:
-      - src/aether/evidence/spans.py
-      - src/aether/evidence/claims.py
-      - src/aether/evidence/synthesis.py
-    planned_tests:
-      - tests/integration/tools/test_tool_evidence.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-EXPERIMENTS
-    category: tool_family
-    mandatory: true
-    description: "Original research ingestion and deterministic analysis tools."
-    tools:
-      - scan_research_directory
-      - read_source_code
-      - read_dataset
-      - read_experiment_logs
-      - read_research_inventory
-      - calculate_statistics
-      - calculate_metrics
-      - detect_outliers
-      - compare_experiments
-      - run_approved_analysis
-      - read_experiment_results
-    planned_implementation:
-      - src/aether/experiments/ingestion.py
-      - src/aether/experiments/recipes.py
-      - src/aether/experiments/runner.py
-    planned_tests:
-      - tests/integration/tools/test_tool_experiments.py
-      - tests/security/test_no_arbitrary_exec.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-WRITING
-    category: tool_family
-    mandatory: true
-    description: "Outlining, authoring and visual asset tools."
-    tools:
-      - read_guidelines
-      - save_outline
-      - write_section
-      - read_section
-      - update_section
-      - register_citation
-      - generate_plot
-      - generate_table
-    planned_implementation:
-      - src/aether/manuscript/outline.py
-      - src/aether/manuscript/drafts.py
-      - src/aether/manuscript/figures.py
-    planned_tests:
-      - tests/integration/tools/test_tool_writing.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-VERIFICATION
-    category: tool_family
-    mandatory: true
-    description: "Independent review and verification tools."
-    tools:
-      - check_section_consistency
-      - record_review_issue
-      - verify_claim
-      - verify_reference
-      - verify_numerical_result
-      - check_unsupported_claims
-    planned_implementation:
-      - src/aether/manuscript/review.py
-      - src/aether/evidence/verification.py
-    planned_tests:
-      - tests/integration/tools/test_tool_verification.py
-    evidence_types: [pytest_junit, scientific_guardrail_tests_json]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-EXPORT
-    category: tool_family
-    mandatory: true
-    description: "Bibliography and manuscript assembly/compilation tools."
-    tools:
-      - generate_bibtex
-      - generate_latex
-      - compile_pdf
-    planned_implementation:
-      - src/aether/manuscript/bibtex.py
-      - src/aether/manuscript/latex.py
-      - src/aether/manuscript/compiler.py
-      - src/aether/manuscript/export.py
-    planned_tests:
-      - tests/integration/tools/test_tool_export.py
-    evidence_types: [pytest_junit, pdf_compile_log]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-MEMORY
-    category: tool_family
-    mandatory: true
-    description: "Mnemosyne graph memory, revision planning and policy evaluation tools."
-    tools:
-      - get_memory_context
-      - search_research_memory
-      - find_prior_revisions
-      - traverse_claim_lineage
-      - get_applicable_lessons
-      - find_recurring_issues
-      - get_revision_diff
-      - trace_revision_impact
-      - propose_revision_plan
-      - propose_lesson
-      - propose_policy_candidate
-      - compare_policy_evaluation
-      - request_memory_review
-    planned_implementation:
-      - src/aether/memory/recall.py
-      - src/aether/memory/queries.py
-      - src/aether/memory/revision_plan.py
-      - src/aether/memory/lessons.py
-      - src/aether/memory/evaluation.py
-    planned_tests:
-      - tests/integration/tools/test_tool_memory.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-STYLE
-    category: tool_family
-    mandatory: true
-    description: "Scriptorium venue ranking, rhetorical profiling and originality tools."
-    tools:
-      - search_ranked_exemplars
-      - verify_venue_rank
-      - verify_publication_track
-      - get_exemplar_metrics
-      - record_move_observation
-      - propose_style_profile
-      - get_writing_profile
-      - get_section_style_patterns
-      - check_originality
-      - record_style_review
-    planned_implementation:
-      - src/aether/writing_style/ranking.py
-      - src/aether/writing_style/selection.py
-      - src/aether/writing_style/profiles.py
-      - src/aether/writing_style/retrieval.py
-      - src/aether/writing_style/validation.py
-      - src/aether/writing_style/similarity.py
-    planned_tests:
-      - tests/integration/tools/test_tool_style.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
-
-  - id: TOOL-INFRA
-    category: tool_family
-    mandatory: true
-    description: "Workspace, planning, checkpoint, artifact and approval infrastructure tools."
-    tools:
-      - init_workspace
-      - validate_config
-      - save_research_plan
-      - register_artifact
-      - save_checkpoint
-      - load_checkpoint
-      - get_pipeline_status
-      - validate_output
-      - record_error
-      - request_human_review
-    planned_implementation:
-      - src/aether/config/settings.py
-      - src/aether/storage/repositories.py
-      - src/aether/workflow/executor.py
-      - src/aether/workflow/approvals.py
-      - src/aether/agents/tool_registry.py
-    planned_tests:
-      - tests/integration/tools/test_tool_infra.py
-      - tests/security/test_tool_scope.py
-    evidence_types: [pytest_junit]
-    requires_human: false
-    status: NOT_RUN
+- id: REL-001
+  category: release
+  mandatory: true
+  description: Clean Windows install and first launch using documented command, no
+    developer-specific paths or existing cache required.
+  planned_implementation:
+  - Launch-AETHER.cmd
+  - scripts/setup.ps1
+  - scripts/start.ps1
+  - scripts/stop.ps1
+  - src/aether/cli.py
+  planned_tests:
+  - tests/integration/test_m9_recovery_and_startup.py
+  - tests/integration/test_api_and_doctor.py
+  evidence_types:
+  - startup_clean_install_json
+  - console_log
+  - browser_trace
+  requires_human: false
+  status: NOT_RUN
+- id: REL-002
+  category: release
+  mandatory: true
+  description: Pinned, compatible Python and Node dependencies; no dependency on global
+    packages other than documented runtimes.
+  planned_implementation:
+  - pyproject.toml
+  - requirements.lock
+  - web/package.json
+  - web/package-lock.json
+  - scripts/setup.ps1
+  planned_tests:
+  - tests/unit/test_config.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pip_check_log
+  - npm_ci_build_log
+  - environment_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-003
+  category: release
+  mandatory: true
+  description: All 20 stages and skills present, wired, tested; every registered tool
+    has actual implementation and scoped permission.
+  planned_implementation:
+  - src/aether/workflow/registry.py
+  - src/aether/workflow/vertical_slice.py
+  - src/aether/agents/tool_registry.py
+  planned_tests:
+  - tests/unit/test_registry_parity.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - registry_parity_report
+  requires_human: false
+  status: NOT_RUN
+- id: REL-004
+  category: release
+  mandatory: true
+  description: Real Gemini adapter, correct model, no paid fallback, controlled external
+    consent, valid tool calls and structured outputs.
+  planned_implementation:
+  - src/aether/llm/provider.py
+  - src/aether/llm/catalog.py
+  - src/aether/llm/gateway.py
+  - src/aether/agents/factory.py
+  planned_tests:
+  - tests/unit/test_llm_guardrails.py
+  - tests/live/test_gemini_smoke.py
+  - tests/live/test_m1_gateway_live.py
+  evidence_types:
+  - pytest_junit
+  - live_smoke_report
+  - quota_fixture_log
+  requires_human: false
+  status: NOT_RUN
+- id: REL-005
+  category: release
+  mandatory: true
+  description: Exact selected-paper identity, authorized acquisition, missing-source
+    handling, source immutability.
+  planned_implementation:
+  - src/aether/academic/identity.py
+  - src/aether/academic/download.py
+  - src/aether/academic/pipeline.py
+  - src/aether/storage/blobs.py
+  planned_tests:
+  - tests/unit/test_m2_academic_and_ssrf.py
+  - tests/integration/test_m2_discovery_acquisition.py
+  - tests/live/test_m2_providers_live.py
+  evidence_types:
+  - pytest_junit
+  - live_smoke_report
+  requires_human: false
+  status: NOT_RUN
+- id: REL-006
+  category: release
+  mandatory: true
+  description: PDF extraction and page-level provenance, tables and uncertain extraction
+    visibly marked.
+  planned_implementation:
+  - src/aether/parsing/docling_adapter.py
+  - src/aether/parsing/pymupdf_adapter.py
+  - src/aether/parsing/structure.py
+  - src/aether/parsing/pipeline.py
+  planned_tests:
+  - tests/unit/test_m1_vertical_components.py
+  - tests/unit/test_m3_parsing_and_retrieval.py
+  evidence_types:
+  - pytest_junit
+  - parsed_fixture_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: REL-007
+  category: release
+  mandatory: true
+  description: Hybrid RAG, reranking, evidence scope, no-answer behavior, deterministic
+    provenance (Recall@10 >= 0.85 initial target).
+  planned_implementation:
+  - src/aether/retrieval/dense.py
+  - src/aether/retrieval/lexical.py
+  - src/aether/retrieval/fusion.py
+  - src/aether/retrieval/reranker.py
+  - src/aether/retrieval/service.py
+  planned_tests:
+  - tests/unit/test_m3_parsing_and_retrieval.py
+  - tests/integration/test_m3_rag_benchmark_and_api.py
+  evidence_types:
+  - pytest_junit
+  - retrieval_evaluation_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-008
+  category: release
+  mandatory: true
+  description: Original numerical results reproducible; no fabricated metrics or unsupported
+    novelty.
+  planned_implementation:
+  - src/aether/experiments/ingestion.py
+  - src/aether/experiments/runner.py
+  - src/aether/experiments/recipes/binary_detection.py
+  - src/aether/evidence/verification.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m4_experiments_and_gates.py
+  evidence_types:
+  - pytest_junit
+  - scientific_guardrail_tests_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-009
+  category: release
+  mandatory: true
+  description: All substantive scientific claims verified or excluded/qualified; contradictory
+    evidence retained.
+  planned_implementation:
+  - src/aether/evidence/spans.py
+  - src/aether/evidence/verification.py
+  - src/aether/manuscript/review.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m4_experiments_and_gates.py
+  - tests/unit/test_m5_manuscript_and_export.py
+  evidence_types:
+  - pytest_junit
+  - scientific_guardrail_tests_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-010
+  category: release
+  mandatory: true
+  description: Exact revision approvals and hard export gates enforced server-side.
+  planned_implementation:
+  - src/aether/manuscript/export.py
+  - src/aether/manuscript/authoring.py
+  - src/aether/api/routes/manuscript.py
+  - src/aether/api/routes/runs.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m5_review_and_export_api.py
+  - tests/integration/test_m9_recovery_and_startup.py
+  evidence_types:
+  - pytest_junit
+  - negative_fixture_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: REL-011
+  category: release
+  mandatory: true
+  description: Valid manuscript, citations, bibliography, figures, safe TeX and PDF
+    export for reference fixture.
+  planned_implementation:
+  - src/aether/manuscript/latex.py
+  - src/aether/manuscript/bibtex.py
+  - src/aether/manuscript/figures.py
+  - src/aether/manuscript/export.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m5_review_and_export_api.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - pdf_compile_log
+  - sample_workspace_export
+  requires_human: true
+  status: NOT_RUN
+- id: REL-012
+  category: release
+  mandatory: true
+  description: Crash recovery, cancel, pause, resume, replay, duplicate prevention,
+    persisted event history.
+  planned_implementation:
+  - src/aether/worker/runner.py
+  - src/aether/storage/locks.py
+  - src/aether/workflow/vertical_slice.py
+  - src/aether/storage/repositories.py
+  planned_tests:
+  - tests/integration/test_m1_vertical_slice.py
+  - tests/integration/test_m9_recovery_and_startup.py
+  evidence_types:
+  - pytest_junit
+  - recovery_drill_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-013
+  category: release
+  mandatory: true
+  description: Security boundaries hold, no secrets exposed, no arbitrary execution,
+    cross-project isolation.
+  planned_implementation:
+  - src/aether/api/auth.py
+  - src/aether/agents/guard.py
+  - src/aether/academic/download.py
+  - src/aether/storage/paths.py
+  planned_tests:
+  - tests/unit/test_blobs_and_paths.py
+  - tests/unit/test_m2_academic_and_ssrf.py
+  - tests/integration/test_m9_recovery_and_startup.py
+  evidence_types:
+  - pytest_junit
+  - dependency_security_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-014
+  category: release
+  mandatory: true
+  description: All nine UI routes render and operate against production API with truthful
+    state (UI-01..UI-09).
+  planned_implementation:
+  - src/aether/api/app.py
+  - web/app/page.tsx
+  - web/app/workspace/page.tsx
+  - web/app/settings/page.tsx
+  planned_tests:
+  - web/tests/e2e/m0-shell.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - playwright_junit
+  - action_coverage_matrix
+  requires_human: false
+  status: NOT_RUN
+- id: REL-015
+  category: release
+  mandatory: true
+  description: Visual identity, typography, responsive layout, motion and quality
+    gates in chapter 26 pass.
+  planned_implementation:
+  - web/styles/tokens.css
+  - web/components/aether-shell.tsx
+  - web/components/observatory-hero-field.tsx
+  - web/app/page.tsx
+  planned_tests:
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  - web/tests/unit/shell.test.tsx
+  evidence_types:
+  - screenshots
+  - visual_review_md
+  - playwright_junit
+  requires_human: true
+  status: NOT_RUN
+- id: REL-016
+  category: release
+  mandatory: true
+  description: Keyboard, reduced motion, contrast, no WebGL and error-state behavior.
+  planned_implementation:
+  - web/styles/tokens.css
+  - web/components/aether-shell.tsx
+  - web/components/observatory-hero-field.tsx
+  planned_tests:
+  - web/tests/e2e/m0-shell.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - axe_report
+  - playwright_junit
+  - visual_review_md
+  requires_human: true
+  status: NOT_RUN
+- id: REL-017
+  category: release
+  mandatory: true
+  description: Startup, memory, responsiveness and performance budgets measured.
+  planned_implementation:
+  - scripts/verify-release.ps1
+  - src/aether/release/benchmarks.py
+  - src/aether/release/verifier.py
+  planned_tests:
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - performance_json
+  - environment_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-018
+  category: release
+  mandatory: true
+  description: MCP component discovery attempted and provenance/licenses documented;
+    offline runtime verified.
+  planned_implementation:
+  - web/docs/component-sources.json
+  - web/components/observatory-hero-field.tsx
+  - scripts/configure-mcp.py
+  planned_tests:
+  - web/tests/e2e/m0-shell.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - component_manifest
+  - mcp_readiness_report
+  - browser_trace
+  requires_human: false
+  status: NOT_RUN
+- id: REL-019
+  category: release
+  mandatory: true
+  description: Real user setup, troubleshooting and backup/restore documented and
+    exercised.
+  planned_implementation:
+  - README.md
+  - docs/USER_GUIDE.md
+  - scripts/backup.ps1
+  - src/aether/services/backup.py
+  planned_tests:
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - recovery_drill_json
+  - walkthrough_log
+  requires_human: true
+  status: NOT_RUN
+- id: REL-020
+  category: release
+  mandatory: true
+  description: All required checks green on final source revision, no silent skips
+    or fixture substitution.
+  planned_implementation:
+  - src/aether/release/evaluator.py
+  - src/aether/release/verifier.py
+  - scripts/verify-release.ps1
+  - scripts/check-release-ledger.py
+  planned_tests:
+  - tests/unit/test_release_evaluator.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - release_report_json
+  - release_report_md
+  - source_manifest_json
+  requires_human: true
+  status: NOT_RUN
+- id: REL-021
+  category: release
+  mandatory: true
+  description: Clean Windows embedded graph install; persisted nodes and edges survive
+    process restart; parameterized traversal and canonical reconciliation tests; no
+    Docker/server.
+  planned_implementation:
+  - src/aether/memory/graph_store.py
+  - src/aether/memory/models.py
+  - src/aether/memory/projection.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - environment_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-022
+  category: release
+  mandatory: true
+  description: Every approved draft has exact ancestry and traceable evidence; revision
+    branch/concurrency/cancel tests; unchanged scientific claims preserved; changed
+    claims reverified.
+  planned_implementation:
+  - src/aether/memory/revisions.py
+  - src/aether/memory/models.py
+  - src/aether/services/memory.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - revision_lineage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: REL-023
+  category: release
+  mandatory: true
+  description: Mandatory master-agent memory retrieval before revision; golden graph+hybrid
+    recall questions including stale, conflicting, rejected and cross-project memories;
+    trace includes canonical source IDs.
+  planned_implementation:
+  - src/aether/memory/recall.py
+  - skills/research-memory-recall/SKILL.md
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - retrieval_evaluation_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-024
+  category: release
+  mandatory: true
+  description: Rebuild from SQLite/outbox yields equivalent graph after interrupted
+    projection, duplicated event and corrupted graph; loss of projections cannot destroy
+    accepted drafts.
+  planned_implementation:
+  - src/aether/memory/projection.py
+  - src/aether/memory/vault.py
+  - src/aether/services/memory.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - recovery_drill_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-025
+  category: release
+  mandatory: true
+  description: Policy learning cannot activate itself; holdout comparison, negative
+    fixture, approval hash, scope, stale evaluation, rollback, revoked policy pause
+    and no guardrail weakening tests.
+  planned_implementation:
+  - src/aether/memory/evolution.py
+  - skills/improvement-learning/SKILL.md
+  - src/aether/services/memory.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - scientific_guardrail_tests_json
+  requires_human: true
+  status: NOT_RUN
+- id: REL-026
+  category: release
+  mandatory: true
+  description: Mnemosyne and integrated timeline/diff/lesson views use actual persisted
+    state; production UI screenshots, keyboard navigation, no fake progress; bounded
+    graph performance.
+  planned_implementation:
+  - web/app/memory/page.tsx
+  - src/aether/api/routes/memory.py
+  - src/aether/services/memory.py
+  planned_tests:
+  - web/tests/e2e/m6-memory.spec.ts
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - playwright_junit
+  - screenshots
+  - visual_review_md
+  requires_human: true
+  status: NOT_RUN
+- id: REL-027
+  category: release
+  mandatory: true
+  description: Real revision of a local fixture end-to-end after full process shutdown;
+    original version unchanged, exact diff and evidence lineage present; export blocked
+    until new approval.
+  planned_implementation:
+  - src/aether/memory/revisions.py
+  - src/aether/services/memory.py
+  - src/aether/api/routes/memory.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - recovery_drill_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-028
+  category: release
+  mandatory: true
+  description: Official versioned rank provenance; valid A*/A/B fixtures accepted,
+    C/unranked/unknown/workshop/poster/ambiguous identities rejected; actual live
+    lookup for at least one eligible venue; published full-paper identity check.
+  planned_implementation:
+  - src/aether/writing_style/ranking.py
+  - src/aether/writing_style/selection.py
+  - config/style_sources.yaml
+  - config/icore2026_snapshot.json
+  planned_tests:
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  - tests/integration/test_m7_style_and_gates_api.py
+  evidence_types:
+  - pytest_junit
+  - venue_rank_snapshot_json
+  - live_smoke_report
+  requires_human: false
+  status: NOT_RUN
+- id: REL-029
+  category: release
+  mandatory: true
+  description: Real eligible exemplar processing, rights enforcement, profile observations
+    traceable to page/paragraph; two-lane RAG isolation; 5 eligible profiled sources
+    for calibrated reference project, or explicit blocker; authorized live discovery/acquisition/profile
+    smoke.
+  planned_implementation:
+  - src/aether/writing_style/profiles.py
+  - src/aether/writing_style/retrieval.py
+  - src/aether/writing_style/selection.py
+  planned_tests:
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  - tests/integration/test_m7_style_and_gates_api.py
+  evidence_types:
+  - pytest_junit
+  - ranked_exemplar_manifest_json
+  - writing_profile_json
+  - style_pattern_registry_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-030
+  category: release
+  mandatory: true
+  description: 'Originality and scientific fidelity: exact-copy and near-copy fixtures
+    flagged; normal domain vocabulary handled; style-only citation misuse rejected;
+    numeric/claim strengthening invalidates approval; final manuscript hash binding.'
+  planned_implementation:
+  - src/aether/writing_style/originality.py
+  - src/aether/writing_style/review.py
+  - src/aether/evidence/verification.py
+  planned_tests:
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  - tests/integration/test_m7_style_and_gates_api.py
+  evidence_types:
+  - pytest_junit
+  - originality_review_json
+  - style_review_json
+  requires_human: false
+  status: NOT_RUN
+- id: REL-031
+  category: release
+  mandatory: true
+  description: Graph-aware manuscript revision preserves prior facts, recalls prior
+    style findings, creates versioned profile/lesson, rejects regressions and requires
+    approval; evaluated candidate never self-activates.
+  planned_implementation:
+  - src/aether/writing_style/profiles.py
+  - src/aether/memory/evolution.py
+  - src/aether/memory/revisions.py
+  planned_tests:
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  - tests/integration/test_m7_style_and_gates_api.py
+  evidence_types:
+  - pytest_junit
+  - style_revision_evaluation_json
+  requires_human: true
+  status: NOT_RUN
+- id: REL-032
+  category: release
+  mandatory: true
+  description: Production UI style inspectors, source links, rank provenance, profile
+    approval, scoped revisions, originality review and all degraded states; screenshot
+    and browser interaction evidence; nine screens remain functional.
+  planned_implementation:
+  - web/app/library/page.tsx
+  - web/app/manuscript/page.tsx
+  - web/app/review/page.tsx
+  - src/aether/api/routes/style.py
+  planned_tests:
+  - web/tests/e2e/m7-scriptorium.spec.ts
+  - tests/integration/test_m7_style_and_gates_api.py
+  evidence_types:
+  - playwright_junit
+  - screenshots
+  - style_ui_review_md
+  requires_human: true
+  status: NOT_RUN
+- id: STG-01
+  category: stage
+  mandatory: true
+  description: 'Stage 01 workspace-init: validate config, lock project, initialize
+    directories and SQLite databases safely.'
+  planned_implementation:
+  - skills/workspace-init/SKILL.md
+  - src/aether/workflow/registry.py
+  - src/aether/services/projects.py
+  planned_tests:
+  - tests/unit/test_registry_parity.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-02
+  category: stage
+  mandatory: true
+  description: 'Stage 02 research-ingestion: inventory original code/data/logs/reports
+    without mutating or executing originals.'
+  planned_implementation:
+  - skills/research-ingestion/SKILL.md
+  - src/aether/experiments/ingestion.py
+  - src/aether/workflow/vertical_slice.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m4_experiments_and_gates.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-03
+  category: stage
+  mandatory: true
+  description: 'Stage 03 research-planning: derive research questions, scope, venue
+    and inclusion criteria.'
+  planned_implementation:
+  - skills/research-planning/SKILL.md
+  - src/aether/workflow/registry.py
+  - src/aether/workflow/vertical_slice.py
+  planned_tests:
+  - tests/unit/test_registry_parity.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-04
+  category: stage
+  mandatory: true
+  description: 'Stage 04 search-strategy: generate targeted search queries, selected
+    paper lookup tasks and exemplar search plan.'
+  planned_implementation:
+  - skills/search-strategy/SKILL.md
+  - src/aether/academic/pipeline.py
+  - src/aether/workflow/registry.py
+  planned_tests:
+  - tests/unit/test_m2_academic_and_ssrf.py
+  - tests/integration/test_m2_discovery_acquisition.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-05
+  category: stage
+  mandatory: true
+  description: 'Stage 05 paper-discovery: resolve selected papers first, query academic
+    APIs and expand citations deterministically.'
+  planned_implementation:
+  - skills/paper-discovery/SKILL.md
+  - src/aether/academic/clients.py
+  - src/aether/academic/identity.py
+  - src/aether/academic/pipeline.py
+  planned_tests:
+  - tests/unit/test_m2_academic_and_ssrf.py
+  - tests/integration/test_m2_discovery_acquisition.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-06
+  category: stage
+  mandatory: true
+  description: 'Stage 06 paper-screening: deduplicate candidates, check retractions,
+    verify venue/track eligibility and preserve pinned selections.'
+  planned_implementation:
+  - skills/paper-screening/SKILL.md
+  - src/aether/academic/pipeline.py
+  - src/aether/writing_style/selection.py
+  planned_tests:
+  - tests/integration/test_m2_discovery_acquisition.py
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-07
+  category: stage
+  mandatory: true
+  description: 'Stage 07 paper-acquisition: acquire supplied or authorized OA full
+    texts, validate bytes/identity/rights and pause on missing required items.'
+  planned_implementation:
+  - skills/paper-acquisition/SKILL.md
+  - src/aether/academic/download.py
+  - src/aether/services/papers.py
+  planned_tests:
+  - tests/unit/test_m2_academic_and_ssrf.py
+  - tests/integration/test_m2_discovery_acquisition.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-08
+  category: stage
+  mandatory: true
+  description: 'Stage 08 document-parsing: extract sections, page mappings, tables,
+    figures, equations, references and quality flags.'
+  planned_implementation:
+  - skills/document-parsing/SKILL.md
+  - src/aether/parsing/pipeline.py
+  - src/aether/parsing/structure.py
+  - src/aether/parsing/docling_adapter.py
+  planned_tests:
+  - tests/unit/test_m1_vertical_components.py
+  - tests/unit/test_m3_parsing_and_retrieval.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-09
+  category: stage
+  mandatory: true
+  description: 'Stage 09 rag-indexing: create section-aware chunks, dense/sparse vectors,
+    isolated collections and atomic index generations.'
+  planned_implementation:
+  - skills/rag-indexing/SKILL.md
+  - src/aether/retrieval/chunker.py
+  - src/aether/retrieval/service.py
+  planned_tests:
+  - tests/unit/test_m3_parsing_and_retrieval.py
+  - tests/integration/test_m3_rag_benchmark_and_api.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-10
+  category: stage
+  mandatory: true
+  description: 'Stage 10 evidence-extraction: hybrid retrieval, atomic claims with
+    exact verified locators and contradictory evidence.'
+  planned_implementation:
+  - skills/evidence-extraction/SKILL.md
+  - src/aether/evidence/spans.py
+  - src/aether/evidence/verification.py
+  - src/aether/workflow/vertical_slice.py
+  planned_tests:
+  - tests/unit/test_m1_vertical_components.py
+  - tests/integration/test_m1_vertical_slice.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-11
+  category: stage
+  mandatory: true
+  description: 'Stage 11 literature-synthesis: build evidence-linked comparison matrix
+    and invoke independent style analysis subgraph.'
+  planned_implementation:
+  - skills/literature-synthesis/SKILL.md
+  - src/aether/evidence/verification.py
+  - src/aether/writing_style/profiles.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m4_experiments_and_gates.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-12
+  category: stage
+  mandatory: true
+  description: 'Stage 12 experimental-analysis: run approved deterministic recipes
+    on supplied datasets, compute statistics/metrics and limitations.'
+  planned_implementation:
+  - skills/experimental-analysis/SKILL.md
+  - src/aether/experiments/runner.py
+  - src/aether/experiments/recipes/binary_detection.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m4_experiments_and_gates.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-13
+  category: stage
+  mandatory: true
+  description: 'Stage 13 novelty-analysis: compare original results against literature,
+    record scoped contributions and require human approval gate.'
+  planned_implementation:
+  - skills/novelty-analysis/SKILL.md
+  - src/aether/evidence/verification.py
+  - src/aether/services/experiments.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m4_experiments_and_gates.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: true
+  status: NOT_RUN
+- id: STG-14
+  category: stage
+  mandatory: true
+  description: 'Stage 14 paper-outlining: plan section structure, rhetorical moves,
+    claim coverage and terminology consistency record.'
+  planned_implementation:
+  - skills/paper-outlining/SKILL.md
+  - src/aether/manuscript/schema.py
+  - src/aether/writing_style/profiles.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-15
+  category: stage
+  mandatory: true
+  description: 'Stage 15 scientific-writing: draft versioned sections from verified
+    claims/results and separate abstracted style cards.'
+  planned_implementation:
+  - skills/scientific-writing/SKILL.md
+  - src/aether/manuscript/authoring.py
+  - src/aether/manuscript/renderer.py
+  - src/aether/writing_style/retrieval.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m5_review_and_export_api.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-16
+  category: stage
+  mandatory: true
+  description: 'Stage 16 figure-generation: deterministically plot registered experiment
+    results, build tables and verified BibTeX.'
+  planned_implementation:
+  - skills/figure-generation/SKILL.md
+  - src/aether/manuscript/figures.py
+  - src/aether/manuscript/bibtex.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m5_review_and_export_api.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-17
+  category: stage
+  mandatory: true
+  description: 'Stage 17 peer-review: execute independent multi-perspective scientific
+    and academic-style review contexts.'
+  planned_implementation:
+  - skills/peer-review/SKILL.md
+  - src/aether/manuscript/review.py
+  - src/aether/writing_style/review.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-18
+  category: stage
+  mandatory: true
+  description: 'Stage 18 citation-verification: verify every claim, span, citation,
+    numerical metric and originality check.'
+  planned_implementation:
+  - skills/citation-verification/SKILL.md
+  - src/aether/evidence/verification.py
+  - src/aether/writing_style/originality.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: STG-19
+  category: stage
+  mandatory: true
+  description: 'Stage 19 scientific-revision: bounded issue resolution, backward invalidation
+    routing, diffing and exact-hash final human approval.'
+  planned_implementation:
+  - skills/scientific-revision/SKILL.md
+  - src/aether/memory/recall.py
+  - src/aether/memory/revisions.py
+  - src/aether/services/memory.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - stage_artifact
+  requires_human: true
+  status: NOT_RUN
+- id: STG-20
+  category: stage
+  mandatory: true
+  description: 'Stage 20 paper-export: re-verify hard gates and approval hash, render
+    Markdown/LaTeX, safely compile PDF and bundle provenance.'
+  planned_implementation:
+  - skills/paper-export/SKILL.md
+  - src/aether/manuscript/export.py
+  - src/aether/manuscript/latex.py
+  - src/aether/services/manuscript.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m5_review_and_export_api.py
+  evidence_types:
+  - pytest_junit
+  - sample_workspace_export
+  requires_human: false
+  status: NOT_RUN
+- id: AUX-01
+  category: auxiliary_skill
+  mandatory: true
+  description: 'Auxiliary skill research-memory-recall: mandatory graph + hybrid memory
+    retrieval and canonical hydration before planning/writing/revision.'
+  planned_implementation:
+  - skills/research-memory-recall/SKILL.md
+  - src/aether/memory/recall.py
+  - src/aether/memory/graph_store.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - retrieval_evaluation_json
+  requires_human: false
+  status: NOT_RUN
+- id: AUX-02
+  category: auxiliary_skill
+  mandatory: true
+  description: 'Auxiliary skill revision-planning: compute exact base snapshot diff,
+    server-side dependency closure and bounded RevisionPlan.'
+  planned_implementation:
+  - skills/revision-planning/SKILL.md
+  - src/aether/memory/revisions.py
+  - src/aether/services/memory.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - revision_plan_artifact
+  requires_human: false
+  status: NOT_RUN
+- id: AUX-03
+  category: auxiliary_skill
+  mandatory: true
+  description: 'Auxiliary skill improvement-learning: propose scoped lessons/policies,
+    evaluate on frozen holdouts without self-activation.'
+  planned_implementation:
+  - skills/improvement-learning/SKILL.md
+  - src/aether/memory/evolution.py
+  - src/aether/services/memory.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  evidence_types:
+  - pytest_junit
+  - scientific_guardrail_tests_json
+  requires_human: true
+  status: NOT_RUN
+- id: AUX-04
+  category: auxiliary_skill
+  mandatory: true
+  description: 'Auxiliary skill publication-style-analysis: verify ranked full-paper
+    exemplars (B/A/A*) and abstract traceable rhetorical patterns.'
+  planned_implementation:
+  - skills/publication-style-analysis/SKILL.md
+  - src/aether/writing_style/ranking.py
+  - src/aether/writing_style/selection.py
+  - src/aether/writing_style/profiles.py
+  planned_tests:
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  - tests/integration/test_m7_style_and_gates_api.py
+  evidence_types:
+  - pytest_junit
+  - writing_profile_json
+  - ranked_exemplar_manifest_json
+  requires_human: true
+  status: NOT_RUN
+- id: AUX-05
+  category: auxiliary_skill
+  mandatory: true
+  description: 'Auxiliary skill academic-style-review: assess prose craft, venue conformance,
+    originality overlap and claim fidelity without copying.'
+  planned_implementation:
+  - skills/academic-style-review/SKILL.md
+  - src/aether/writing_style/originality.py
+  - src/aether/writing_style/review.py
+  - src/aether/writing_style/retrieval.py
+  planned_tests:
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  - tests/integration/test_m7_style_and_gates_api.py
+  evidence_types:
+  - pytest_junit
+  - style_review_json
+  - originality_review_json
+  requires_human: false
+  status: NOT_RUN
+- id: UI-01
+  category: ui
+  mandatory: true
+  description: 'Project Launchpad (/): atmospheric hero, new-project wizard, selected
+    papers/original inputs, persisted project list and provider health.'
+  planned_implementation:
+  - web/app/page.tsx
+  - web/components/aether-shell.tsx
+  - web/components/observatory-hero-field.tsx
+  planned_tests:
+  - web/tests/e2e/m0-shell.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-02
+  category: ui
+  mandatory: true
+  description: 'Mission Control (/workspace/): React Flow 5-phase DAG, stage inspector,
+    attempt history, run controls and live SSE activity drawer.'
+  planned_implementation:
+  - web/app/workspace/page.tsx
+  - web/components/workflow-canvas.tsx
+  - web/components/aether-shell.tsx
+  - src/aether/api/routes/runs.py
+  planned_tests:
+  - web/tests/e2e/m1-vertical-slice.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-03
+  category: ui
+  mandatory: true
+  description: 'Literature Vault (/library/): paper table, rank/rights/retraction
+    badges, PDF preview, pinning/selection and local PDF upload.'
+  planned_implementation:
+  - web/app/library/page.tsx
+  - web/components/pdf-preview-canvas.tsx
+  - src/aether/api/routes/papers.py
+  planned_tests:
+  - web/tests/e2e/m2-library.spec.ts
+  - web/tests/e2e/m7-scriptorium.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-04
+  category: ui
+  mandatory: true
+  description: 'Evidence Atlas (/evidence/): hybrid search, sparse/dense/RRF/rerank
+    diagnostics, factual vs style lane isolation and exact PDF page viewer.'
+  planned_implementation:
+  - web/app/evidence/page.tsx
+  - src/aether/api/routes/retrieval.py
+  planned_tests:
+  - web/tests/e2e/m3-evidence.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-05
+  category: ui
+  mandatory: true
+  description: 'Experiment Laboratory (/experiments/): dataset inventory, approved
+    recipes, ECharts visualizations linked to result IDs and CSV/SVG export.'
+  planned_implementation:
+  - web/app/experiments/page.tsx
+  - src/aether/api/routes/experiments.py
+  planned_tests:
+  - web/tests/e2e/m4-experiments.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-06
+  category: ui
+  mandatory: true
+  description: 'Manuscript Studio (/manuscript/): TipTap structured editor, section
+    tree, publication-craft inspector, revision diffs, conflict merge and focus mode.'
+  planned_implementation:
+  - web/app/manuscript/page.tsx
+  - src/aether/api/routes/manuscript.py
+  - src/aether/api/routes/style.py
+  planned_tests:
+  - web/tests/e2e/m5-manuscript-review.spec.ts
+  - web/tests/e2e/m7-scriptorium.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-07
+  category: ui
+  mandatory: true
+  description: 'Review Tribunal (/review/): severity-ranked issues, claim checks,
+    style rubric, originality locators, exact-hash approvals and gated export.'
+  planned_implementation:
+  - web/app/review/page.tsx
+  - src/aether/api/routes/manuscript.py
+  - src/aether/api/routes/style.py
+  planned_tests:
+  - web/tests/e2e/m5-manuscript-review.spec.ts
+  - web/tests/e2e/m7-scriptorium.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-08
+  category: ui
+  mandatory: true
+  description: 'System Control (/settings/): masked Gemini key setup, connection test,
+    capability readiness, local model device/batch settings and diagnostics.'
+  planned_implementation:
+  - web/app/settings/page.tsx
+  - src/aether/api/routes/health.py
+  planned_tests:
+  - web/tests/e2e/m0-shell.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: UI-09
+  category: ui
+  mandatory: true
+  description: 'Mnemosyne (/memory/?project=...): bounded graph explorer, revision
+    timeline/diff, claim/evidence trace, lessons ledger, policy lab and graph health.'
+  planned_implementation:
+  - web/app/memory/page.tsx
+  - src/aether/api/routes/memory.py
+  planned_tests:
+  - web/tests/e2e/m6-memory.spec.ts
+  - web/tests/e2e/m8-visual-audit.spec.ts
+  evidence_types:
+  - vitest_junit
+  - playwright_junit
+  - screenshots
+  requires_human: true
+  status: NOT_RUN
+- id: TOOL-DISCOVERY
+  category: tool_family
+  mandatory: true
+  description: Discovery and screening tools.
+  tools:
+  - generate_search_queries
+  - read_search_log
+  - search_openalex
+  - search_semantic_scholar
+  - search_arxiv
+  - search_crossref
+  - resolve_doi
+  - find_paper_by_title
+  - get_paper_references
+  - get_citing_papers
+  - get_paper_metadata
+  - deduplicate_papers
+  - check_retraction_status
+  - save_screening_decision
+  - search_papers
+  - resolve_paper
+  planned_implementation:
+  - src/aether/academic/clients.py
+  - src/aether/academic/identity.py
+  - src/aether/academic/pipeline.py
+  planned_tests:
+  - tests/unit/test_m2_academic_and_ssrf.py
+  - tests/integration/test_m2_discovery_acquisition.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-ACQUISITION
+  category: tool_family
+  mandatory: true
+  description: Authorized acquisition tools.
+  tools:
+  - find_open_access_pdf
+  - download_pdf
+  - download_html
+  - extract_pdf_links
+  - browser_search
+  - validate_pdf
+  - calculate_file_hash
+  - register_document
+  - acquire_paper
+  planned_implementation:
+  - src/aether/academic/download.py
+  - src/aether/storage/blobs.py
+  - src/aether/services/papers.py
+  planned_tests:
+  - tests/unit/test_m2_academic_and_ssrf.py
+  - tests/integration/test_m2_discovery_acquisition.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-PARSING
+  category: tool_family
+  mandatory: true
+  description: Document parsing tools.
+  tools:
+  - parse_pdf
+  - extract_sections
+  - extract_tables
+  - extract_figures
+  - extract_equations
+  - extract_references
+  - ocr_page
+  - validate_extraction
+  - parse_document
+  planned_implementation:
+  - src/aether/parsing/docling_adapter.py
+  - src/aether/parsing/pymupdf_adapter.py
+  - src/aether/parsing/structure.py
+  - src/aether/parsing/pipeline.py
+  planned_tests:
+  - tests/unit/test_m1_vertical_components.py
+  - tests/unit/test_m3_parsing_and_retrieval.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-RAG
+  category: tool_family
+  mandatory: true
+  description: Chunking, indexing and hybrid retrieval tools.
+  tools:
+  - chunk_document
+  - generate_embeddings
+  - generate_sparse_vectors
+  - index_document
+  - validate_index
+  - hybrid_search
+  - rerank_results
+  - retrieve_context
+  - semantic_search
+  - keyword_search
+  - search_paper
+  planned_implementation:
+  - src/aether/retrieval/chunker.py
+  - src/aether/retrieval/dense.py
+  - src/aether/retrieval/lexical.py
+  - src/aether/retrieval/fusion.py
+  - src/aether/retrieval/reranker.py
+  - src/aether/retrieval/service.py
+  planned_tests:
+  - tests/unit/test_m3_parsing_and_retrieval.py
+  - tests/integration/test_m3_rag_benchmark_and_api.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - retrieval_evaluation_json
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-EVIDENCE
+  category: tool_family
+  mandatory: true
+  description: Evidence provenance and literature synthesis tools.
+  tools:
+  - get_source_page
+  - find_supporting_evidence
+  - find_conflicting_evidence
+  - register_claim
+  - read_evidence
+  - save_literature_report
+  - search_original_work
+  planned_implementation:
+  - src/aether/evidence/spans.py
+  - src/aether/evidence/verification.py
+  planned_tests:
+  - tests/unit/test_m1_vertical_components.py
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-EXPERIMENTS
+  category: tool_family
+  mandatory: true
+  description: Original research ingestion and deterministic analysis tools.
+  tools:
+  - scan_research_directory
+  - read_source_code
+  - read_dataset
+  - read_experiment_logs
+  - read_research_inventory
+  - calculate_statistics
+  - calculate_metrics
+  - detect_outliers
+  - compare_experiments
+  - run_approved_analysis
+  - read_experiment_results
+  planned_implementation:
+  - src/aether/experiments/ingestion.py
+  - src/aether/experiments/runner.py
+  - src/aether/experiments/recipes/binary_detection.py
+  - src/aether/experiments/recipes/compare_groups.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/integration/test_m4_experiments_and_gates.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-WRITING
+  category: tool_family
+  mandatory: true
+  description: Outlining, authoring and visual asset tools.
+  tools:
+  - read_guidelines
+  - save_outline
+  - write_section
+  - read_section
+  - update_section
+  - register_citation
+  - generate_plot
+  - generate_table
+  planned_implementation:
+  - src/aether/manuscript/authoring.py
+  - src/aether/manuscript/renderer.py
+  - src/aether/manuscript/figures.py
+  - src/aether/manuscript/schema.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m5_review_and_export_api.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-VERIFICATION
+  category: tool_family
+  mandatory: true
+  description: Independent review and verification tools.
+  tools:
+  - check_section_consistency
+  - record_review_issue
+  - verify_claim
+  - verify_reference
+  - verify_numerical_result
+  - check_unsupported_claims
+  planned_implementation:
+  - src/aether/manuscript/review.py
+  - src/aether/evidence/verification.py
+  planned_tests:
+  - tests/unit/test_m4_recipes_and_claims.py
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - scientific_guardrail_tests_json
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-EXPORT
+  category: tool_family
+  mandatory: true
+  description: Bibliography and manuscript assembly/compilation tools.
+  tools:
+  - generate_bibtex
+  - generate_latex
+  - compile_pdf
+  planned_implementation:
+  - src/aether/manuscript/bibtex.py
+  - src/aether/manuscript/latex.py
+  - src/aether/manuscript/export.py
+  planned_tests:
+  - tests/unit/test_m5_manuscript_and_export.py
+  - tests/integration/test_m5_review_and_export_api.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  - pdf_compile_log
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-MEMORY
+  category: tool_family
+  mandatory: true
+  description: Mnemosyne graph memory, revision planning and policy evaluation tools.
+  tools:
+  - get_memory_context
+  - search_research_memory
+  - find_prior_revisions
+  - traverse_claim_lineage
+  - get_applicable_lessons
+  - find_recurring_issues
+  - get_revision_diff
+  - trace_revision_impact
+  - propose_revision_plan
+  - propose_lesson
+  - propose_policy_candidate
+  - compare_policy_evaluation
+  - request_memory_review
+  planned_implementation:
+  - src/aether/memory/recall.py
+  - src/aether/memory/revisions.py
+  - src/aether/memory/evolution.py
+  - src/aether/memory/projection.py
+  - src/aether/memory/graph_store.py
+  planned_tests:
+  - tests/unit/test_m6_memory_and_evolution.py
+  - tests/integration/test_m6_memory_and_revisions_api.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-STYLE
+  category: tool_family
+  mandatory: true
+  description: Scriptorium venue ranking, rhetorical profiling and originality tools.
+  tools:
+  - search_ranked_exemplars
+  - verify_venue_rank
+  - verify_publication_track
+  - get_exemplar_metrics
+  - record_move_observation
+  - propose_style_profile
+  - get_writing_profile
+  - get_section_style_patterns
+  - check_originality
+  - record_style_review
+  planned_implementation:
+  - src/aether/writing_style/ranking.py
+  - src/aether/writing_style/selection.py
+  - src/aether/writing_style/profiles.py
+  - src/aether/writing_style/retrieval.py
+  - src/aether/writing_style/originality.py
+  - src/aether/writing_style/review.py
+  planned_tests:
+  - tests/unit/test_m7_scriptorium_and_originality.py
+  - tests/integration/test_m7_style_and_gates_api.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN
+- id: TOOL-INFRA
+  category: tool_family
+  mandatory: true
+  description: Workspace, planning, checkpoint, artifact and approval infrastructure
+    tools.
+  tools:
+  - init_workspace
+  - validate_config
+  - save_research_plan
+  - register_artifact
+  - save_checkpoint
+  - load_checkpoint
+  - get_pipeline_status
+  - validate_output
+  - record_error
+  - request_human_review
+  planned_implementation:
+  - src/aether/config/settings.py
+  - src/aether/storage/repositories.py
+  - src/aether/workflow/vertical_slice.py
+  - src/aether/agents/tool_registry.py
+  - src/aether/services/backup.py
+  planned_tests:
+  - tests/unit/test_registry_parity.py
+  - tests/integration/test_m9_recovery_and_startup.py
+  - tests/integration/test_m10_release_traceability.py
+  evidence_types:
+  - pytest_junit
+  requires_human: false
+  status: NOT_RUN

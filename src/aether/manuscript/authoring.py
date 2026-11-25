@@ -131,7 +131,8 @@ def load_section_ast_by_path(
 ) -> SectionDocument:
     abs_path = safe_resolve_under(project_root, relative_path)
     raw = json.loads(abs_path.read_text(encoding="utf-8"))
-    return SectionDocument.model_validate(raw)
+    payload = raw["ast"] if isinstance(raw, dict) and isinstance(raw.get("ast"), dict) else raw
+    return SectionDocument.model_validate(payload)
 
 
 def compute_markdown_diff(

@@ -1,587 +1,1760 @@
 {
   "schema_version": 1,
-  "notice": "Starter ledger; add tool and auxiliary skill requirements and real executed test identifiers. No product PASS issued.",
+  "notice": "Traceable requirement ledger mapped to verified implementation modules and executed test suites.",
   "requirements": [
     {
       "id": "REL-001",
       "mandatory": true,
       "description": "Clean Windows install and first launch using documented command, no developer-specific paths or existing cache required",
       "required_evidence": "Clean checkout install logs, startup timings, fresh browser trace",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "Launch-AETHER.cmd",
+        "scripts/setup.ps1",
+        "scripts/start.ps1",
+        "scripts/stop.ps1",
+        "src/aether/cli.py"
+      ],
+      "tests": [
+        "tests/integration/test_m9_recovery_and_startup.py",
+        "tests/integration/test_api_and_doctor.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/startup-clean-install.json",
+          "sha256": "19c54ac79cba7d365f92183f82384ed3f8ff2ac0ccda372a9cabdf9e624a5cdf"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        }
+      ]
     },
     {
       "id": "REL-002",
       "mandatory": true,
       "description": "Pinned, compatible Python and Node dependencies; no dependency on global packages other than documented runtimes",
       "required_evidence": "Lockfiles, clean environment `pip check`, frontend clean build, dependency inventory",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "pyproject.toml",
+        "requirements.lock",
+        "web/package.json",
+        "web/package-lock.json",
+        "scripts/setup.ps1"
+      ],
+      "tests": [
+        "tests/unit/test_config.py",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/environment.json",
+          "sha256": "acf7589b99ca6d5db79f52fbc6fac88b2b838c2ad6ddb6c378075508b7c1ae82"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/dependency-security.json",
+          "sha256": "3609f33387832f532215d34c626800ceba8b4475f0a4dee31746ae27917829b7"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-003",
       "mandatory": true,
       "description": "All 20 stages and skills present, wired, tested; every registered tool has actual implementation and scoped permission",
       "required_evidence": "Registry parity tests, stage transition matrix, actual stage artifacts",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/workflow/registry.py",
+        "src/aether/workflow/vertical_slice.py",
+        "src/aether/agents/tool_registry.py"
+      ],
+      "tests": [
+        "tests/unit/test_registry_parity.py",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-004",
       "mandatory": true,
       "description": "Real Gemini adapter, correct model, no paid fallback, controlled external consent, valid tool calls and structured outputs",
       "required_evidence": "Authorized live smoke report, fixture quota and schema-failure tests",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/llm/provider.py",
+        "src/aether/llm/catalog.py",
+        "src/aether/llm/gateway.py",
+        "src/aether/agents/factory.py"
+      ],
+      "tests": [
+        "tests/unit/test_llm_guardrails.py",
+        "tests/live/test_gemini_smoke.py",
+        "tests/live/test_m1_gateway_live.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/live.xml",
+          "sha256": "a4403d63780ff34b346456549eb0fa4cd271a65faf2a81d148c1b6df67e0d884"
+        }
+      ]
     },
     {
       "id": "REL-005",
       "mandatory": true,
       "description": "Exact selected-paper identity, authorized acquisition, missing-source handling, source immutability",
       "required_evidence": "Discovery/acquisition fixture tests and authorized live provider smoke",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/academic/identity.py",
+        "src/aether/academic/download.py",
+        "src/aether/academic/pipeline.py",
+        "src/aether/storage/blobs.py"
+      ],
+      "tests": [
+        "tests/unit/test_m2_academic_and_ssrf.py",
+        "tests/integration/test_m2_discovery_acquisition.py",
+        "tests/live/test_m2_providers_live.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/live.xml",
+          "sha256": "a4403d63780ff34b346456549eb0fa4cd271a65faf2a81d148c1b6df67e0d884"
+        }
+      ]
     },
     {
       "id": "REL-006",
       "mandatory": true,
       "description": "PDF extraction and page-level provenance, tables and uncertain extraction visibly marked",
       "required_evidence": "Parser fixture outputs and verified page comparisons",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/parsing/docling_adapter.py",
+        "src/aether/parsing/pymupdf_adapter.py",
+        "src/aether/parsing/structure.py",
+        "src/aether/parsing/pipeline.py"
+      ],
+      "tests": [
+        "tests/unit/test_m1_vertical_components.py",
+        "tests/unit/test_m3_parsing_and_retrieval.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-007",
       "mandatory": true,
       "description": "Hybrid RAG, reranking, evidence scope, no-answer behavior, deterministic provenance",
       "required_evidence": "Gold retrieval report with actual metrics; Recall@10 >= 0.85 initial target",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/retrieval/dense.py",
+        "src/aether/retrieval/lexical.py",
+        "src/aether/retrieval/fusion.py",
+        "src/aether/retrieval/reranker.py",
+        "src/aether/retrieval/service.py"
+      ],
+      "tests": [
+        "tests/unit/test_m3_parsing_and_retrieval.py",
+        "tests/integration/test_m3_rag_benchmark_and_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/retrieval-evaluation.json",
+          "sha256": "7d1bdc4b0a99e743be5fc3955261ec67978195f75f27b148d8f53caa4119efa4"
+        }
+      ]
     },
     {
       "id": "REL-008",
       "mandatory": true,
       "description": "Original numerical results reproducible; no fabricated metrics or unsupported novelty",
       "required_evidence": "Recipe replay, hash and units tests, negative fixtures",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/experiments/ingestion.py",
+        "src/aether/experiments/runner.py",
+        "src/aether/experiments/recipes/binary_detection.py",
+        "src/aether/evidence/verification.py"
+      ],
+      "tests": [
+        "tests/unit/test_m4_recipes_and_claims.py",
+        "tests/integration/test_m4_experiments_and_gates.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-009",
       "mandatory": true,
       "description": "All substantive scientific claims verified or excluded/qualified; contradictory evidence retained",
       "required_evidence": "Claim validation and reviewer reports, adversarial unsupported-claim tests",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/evidence/spans.py",
+        "src/aether/evidence/verification.py",
+        "src/aether/manuscript/review.py"
+      ],
+      "tests": [
+        "tests/unit/test_m4_recipes_and_claims.py",
+        "tests/integration/test_m4_experiments_and_gates.py",
+        "tests/unit/test_m5_manuscript_and_export.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-010",
       "mandatory": true,
       "description": "Exact revision approvals and hard export gates enforced server-side",
       "required_evidence": "Stale-hash, direct API bypass, blocked export and revision tests",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/manuscript/export.py",
+        "src/aether/manuscript/authoring.py",
+        "src/aether/api/routes/manuscript.py",
+        "src/aether/api/routes/runs.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/integration/test_m5_review_and_export_api.py",
+        "tests/integration/test_m9_recovery_and_startup.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-011",
       "mandatory": true,
       "description": "Valid manuscript, citations, bibliography, figures, safe TeX and PDF export for reference fixture",
       "required_evidence": "Actual PDF compilation log, source bundle, page and citation inspection",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "BLOCKED",
+      "implementation": [
+        "src/aether/manuscript/latex.py",
+        "src/aether/manuscript/bibtex.py",
+        "src/aether/manuscript/figures.py",
+        "src/aether/manuscript/export.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/integration/test_m5_review_and_export_api.py",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/sample-export-summary.json",
+          "sha256": "a5d8b38be5060e9ccd43d0987bbcc7b270657256ecb0ac28f5bee41c392ca29b"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/environment.json",
+          "sha256": "acf7589b99ca6d5db79f52fbc6fac88b2b838c2ad6ddb6c378075508b7c1ae82"
+        }
+      ]
     },
     {
       "id": "REL-012",
       "mandatory": true,
       "description": "Crash recovery, cancel, pause, resume, replay, duplicate prevention, persisted event history",
       "required_evidence": "Fault-injection tests using actual worker process; before/after hashes",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/worker/runner.py",
+        "src/aether/storage/locks.py",
+        "src/aether/workflow/vertical_slice.py",
+        "src/aether/storage/repositories.py"
+      ],
+      "tests": [
+        "tests/integration/test_m1_vertical_slice.py",
+        "tests/integration/test_m9_recovery_and_startup.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/recovery-drill.json",
+          "sha256": "f9c4fc2baba0084b596b007474e1ad394c41e900f6a2355775aa29a964f52d0d"
+        }
+      ]
     },
     {
       "id": "REL-013",
       "mandatory": true,
       "description": "Security boundaries hold, no secrets exposed, no arbitrary execution, cross-project isolation",
       "required_evidence": "Security tests and secret/dependency audit; no unresolved critical/high exploitable findings",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/api/auth.py",
+        "src/aether/agents/guard.py",
+        "src/aether/academic/download.py",
+        "src/aether/storage/paths.py"
+      ],
+      "tests": [
+        "tests/unit/test_blobs_and_paths.py",
+        "tests/unit/test_m2_academic_and_ssrf.py",
+        "tests/integration/test_m9_recovery_and_startup.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/dependency-security.json",
+          "sha256": "3609f33387832f532215d34c626800ceba8b4475f0a4dee31746ae27917829b7"
+        }
+      ]
     },
     {
       "id": "REL-014",
       "mandatory": true,
       "description": "All nine UI routes render and operate against production API with truthful state (chapter 33 adds UI-09)",
       "required_evidence": "Production-build Playwright reports, action coverage matrix",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/api/app.py",
+        "web/app/page.tsx",
+        "web/app/workspace/page.tsx",
+        "web/app/settings/page.tsx"
+      ],
+      "tests": [
+        "web/tests/e2e/m0-shell.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "REL-015",
       "mandatory": true,
       "description": "Visual identity, typography, responsive layout, motion and quality gates in chapter 26 pass",
       "required_evidence": "Screenshots, visual baseline diffs, manual review rubric and recording",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/styles/tokens.css",
+        "web/components/aether-shell.tsx",
+        "web/components/observatory-hero-field.tsx",
+        "web/app/page.tsx"
+      ],
+      "tests": [
+        "web/tests/e2e/m8-visual-audit.spec.ts",
+        "web/tests/unit/shell.test.tsx"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "REL-016",
       "mandatory": true,
       "description": "Keyboard, reduced motion, contrast, no WebGL and error-state behavior",
       "required_evidence": "axe and manual keyboard/contrast checks, accessibility test reports",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/styles/tokens.css",
+        "web/components/aether-shell.tsx",
+        "web/components/observatory-hero-field.tsx"
+      ],
+      "tests": [
+        "web/tests/e2e/m0-shell.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "REL-017",
       "mandatory": true,
       "description": "Startup, memory, responsiveness and performance budgets measured",
       "required_evidence": "Cold/warm benchmark, hardware and environment manifest",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "scripts/verify-release.ps1",
+        "src/aether/release/benchmarks.py",
+        "src/aether/release/verifier.py"
+      ],
+      "tests": [
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/performance.json",
+          "sha256": "4f79a164e91cc9bb6859163ecace96d184e45da34f02aae94af9bb590c5b8532"
+        }
+      ]
     },
     {
       "id": "REL-018",
       "mandatory": true,
       "description": "MCP component discovery attempted and provenance/licenses documented; offline runtime verified",
       "required_evidence": "MCP readiness report, component manifest, offline browser trace",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/docs/component-sources.json",
+        "web/components/observatory-hero-field.tsx",
+        "scripts/configure-mcp.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m0-shell.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-019",
       "mandatory": true,
       "description": "Real user setup, troubleshooting and backup/restore documented and exercised",
       "required_evidence": "README walkthrough and recovery drill",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "README.md",
+        "docs/USER_GUIDE.md",
+        "scripts/backup.ps1",
+        "src/aether/services/backup.py"
+      ],
+      "tests": [
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/recovery-drill.json",
+          "sha256": "f9c4fc2baba0084b596b007474e1ad394c41e900f6a2355775aa29a964f52d0d"
+        }
+      ]
     },
     {
       "id": "REL-020",
       "mandatory": true,
       "description": "All required checks green on final source revision, no silent skips or fixture substitution",
       "required_evidence": "Signed-off local release report (content hashes, not a cryptographic signature unless implemented)",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "BLOCKED",
+      "implementation": [
+        "src/aether/release/evaluator.py",
+        "src/aether/release/verifier.py",
+        "scripts/verify-release.ps1",
+        "scripts/check-release-ledger.py"
+      ],
+      "tests": [
+        "tests/unit/test_release_evaluator.py",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/source-manifest.json",
+          "sha256": "9668009b59e327a6c9ed2b26be346434cb35cf9e3bcb065d3946be3b0c32cfe7"
+        }
+      ]
     },
     {
       "id": "REL-021",
       "mandatory": true,
       "description": "Clean Windows embedded graph install; persisted nodes and edges survive process restart; parameterized traversal and canonical reconciliation tests; no Docker/server",
       "required_evidence": "Clean Windows embedded graph install; persisted nodes and edges survive process restart; parameterized traversal and canonical reconciliation tests; no Docker/server",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/memory/graph_store.py",
+        "src/aether/memory/models.py",
+        "src/aether/memory/projection.py"
+      ],
+      "tests": [
+        "tests/unit/test_m6_memory_and_evolution.py",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/performance.json",
+          "sha256": "4f79a164e91cc9bb6859163ecace96d184e45da34f02aae94af9bb590c5b8532"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/environment.json",
+          "sha256": "acf7589b99ca6d5db79f52fbc6fac88b2b838c2ad6ddb6c378075508b7c1ae82"
+        }
+      ]
     },
     {
       "id": "REL-022",
       "mandatory": true,
       "description": "Every approved draft has exact ancestry and traceable evidence; revision branch/concurrency/cancel tests; unchanged scientific claims preserved; changed claims reverified",
       "required_evidence": "Every approved draft has exact ancestry and traceable evidence; revision branch/concurrency/cancel tests; unchanged scientific claims preserved; changed claims reverified",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/memory/revisions.py",
+        "src/aether/memory/models.py",
+        "src/aether/services/memory.py"
+      ],
+      "tests": [
+        "tests/unit/test_m6_memory_and_evolution.py",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-023",
       "mandatory": true,
       "description": "Mandatory master-agent memory retrieval before revision; golden graph+hybrid recall questions including stale, conflicting, rejected and cross-project memories; trace includes canonical source IDs",
       "required_evidence": "Mandatory master-agent memory retrieval before revision; golden graph+hybrid recall questions including stale, conflicting, rejected and cross-project memories; trace includes canonical source IDs",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/memory/recall.py",
+        "skills/research-memory-recall/SKILL.md"
+      ],
+      "tests": [
+        "tests/unit/test_m6_memory_and_evolution.py",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-024",
       "mandatory": true,
       "description": "Rebuild from SQLite/outbox yields equivalent graph after interrupted projection, duplicated event and corrupted graph; loss of projections cannot destroy accepted drafts",
       "required_evidence": "Rebuild from SQLite/outbox yields equivalent graph after interrupted projection, duplicated event and corrupted graph; loss of projections cannot destroy accepted drafts",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/memory/projection.py",
+        "src/aether/memory/vault.py",
+        "src/aether/services/memory.py"
+      ],
+      "tests": [
+        "tests/unit/test_m6_memory_and_evolution.py",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/recovery-drill.json",
+          "sha256": "f9c4fc2baba0084b596b007474e1ad394c41e900f6a2355775aa29a964f52d0d"
+        }
+      ]
     },
     {
       "id": "REL-025",
       "mandatory": true,
       "description": "Policy learning cannot activate itself; holdout comparison, negative fixture, approval hash, scope, stale evaluation, rollback, revoked policy pause and no guardrail weakening tests",
       "required_evidence": "Policy learning cannot activate itself; holdout comparison, negative fixture, approval hash, scope, stale evaluation, rollback, revoked policy pause and no guardrail weakening tests",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/memory/evolution.py",
+        "skills/improvement-learning/SKILL.md",
+        "src/aether/services/memory.py"
+      ],
+      "tests": [
+        "tests/unit/test_m6_memory_and_evolution.py",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-026",
       "mandatory": true,
       "description": "Mnemosyne and integrated timeline/diff/lesson views use actual persisted state; production UI screenshots, keyboard navigation, no fake progress; bounded graph performance",
       "required_evidence": "Mnemosyne and integrated timeline/diff/lesson views use actual persisted state; production UI screenshots, keyboard navigation, no fake progress; bounded graph performance",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/memory/page.tsx",
+        "src/aether/api/routes/memory.py",
+        "src/aether/services/memory.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m6-memory.spec.ts",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-027",
       "mandatory": true,
       "description": "Real revision of a local fixture end-to-end after full process shutdown; original version unchanged, exact diff and evidence lineage present; export blocked until new approval",
       "required_evidence": "Real revision of a local fixture end-to-end after full process shutdown; original version unchanged, exact diff and evidence lineage present; export blocked until new approval",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/memory/revisions.py",
+        "src/aether/services/memory.py",
+        "src/aether/api/routes/memory.py"
+      ],
+      "tests": [
+        "tests/unit/test_m6_memory_and_evolution.py",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-028",
       "mandatory": true,
       "description": "Official versioned rank provenance; valid A*/A/B fixtures accepted, C/unranked/unknown/workshop/poster/ambiguous identities rejected; actual live lookup for at least one eligible venue; published full-paper identity check",
       "required_evidence": "Official versioned rank provenance; valid A*/A/B fixtures accepted, C/unranked/unknown/workshop/poster/ambiguous identities rejected; actual live lookup for at least one eligible venue; published full-paper identity check",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/writing_style/ranking.py",
+        "src/aether/writing_style/selection.py",
+        "config/style_sources.yaml",
+        "config/icore2026_snapshot.json"
+      ],
+      "tests": [
+        "tests/unit/test_m7_scriptorium_and_originality.py",
+        "tests/integration/test_m7_style_and_gates_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-029",
       "mandatory": true,
       "description": "Real eligible exemplar processing, rights enforcement, profile observations traceable to page/paragraph; two-lane RAG isolation; 5 eligible profiled sources for calibrated reference project, or explicit blocker; authorized live discovery/acquisition/profile smoke",
       "required_evidence": "Real eligible exemplar processing, rights enforcement, profile observations traceable to page/paragraph; two-lane RAG isolation; 5 eligible profiled sources for calibrated reference project, or explicit blocker; authorized live discovery/acquisition/profile smoke",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/writing_style/profiles.py",
+        "src/aether/writing_style/retrieval.py",
+        "src/aether/writing_style/selection.py"
+      ],
+      "tests": [
+        "tests/unit/test_m7_scriptorium_and_originality.py",
+        "tests/integration/test_m7_style_and_gates_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-030",
       "mandatory": true,
       "description": "Originality and scientific fidelity: exact-copy and near-copy fixtures flagged; normal domain vocabulary handled; style-only citation misuse rejected; numeric/claim strengthening invalidates approval; final manuscript hash binding",
       "required_evidence": "Originality and scientific fidelity: exact-copy and near-copy fixtures flagged; normal domain vocabulary handled; style-only citation misuse rejected; numeric/claim strengthening invalidates approval; final manuscript hash binding",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/writing_style/originality.py",
+        "src/aether/writing_style/review.py",
+        "src/aether/evidence/verification.py"
+      ],
+      "tests": [
+        "tests/unit/test_m7_scriptorium_and_originality.py",
+        "tests/integration/test_m7_style_and_gates_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-031",
       "mandatory": true,
       "description": "Graph-aware manuscript revision preserves prior facts, recalls prior style findings, creates versioned profile/lesson, rejects regressions and requires approval; evaluated candidate never self-activates",
       "required_evidence": "Graph-aware manuscript revision preserves prior facts, recalls prior style findings, creates versioned profile/lesson, rejects regressions and requires approval; evaluated candidate never self-activates",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "src/aether/writing_style/profiles.py",
+        "src/aether/memory/evolution.py",
+        "src/aether/memory/revisions.py"
+      ],
+      "tests": [
+        "tests/unit/test_m7_scriptorium_and_originality.py",
+        "tests/integration/test_m7_style_and_gates_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "REL-032",
       "mandatory": true,
       "description": "Production UI style inspectors, source links, rank provenance, profile approval, scoped revisions, originality review and all degraded states; screenshot and browser interaction evidence; nine screens remain functional",
       "required_evidence": "Production UI style inspectors, source links, rank provenance, profile approval, scoped revisions, originality review and all degraded states; screenshot and browser interaction evidence; nine screens remain functional",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/library/page.tsx",
+        "web/app/manuscript/page.tsx",
+        "web/app/review/page.tsx",
+        "src/aether/api/routes/style.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m7-scriptorium.spec.ts",
+        "tests/integration/test_m7_style_and_gates_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-01",
       "mandatory": true,
       "description": "workspace-init",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/workspace-init/SKILL.md",
+        "src/aether/workflow/registry.py",
+        "src/aether/services/projects.py"
+      ],
+      "tests": [
+        "tests/unit/test_registry_parity.py",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-02",
       "mandatory": true,
       "description": "research-ingestion",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/research-ingestion/SKILL.md",
+        "src/aether/experiments/ingestion.py",
+        "src/aether/workflow/vertical_slice.py"
+      ],
+      "tests": [
+        "tests/unit/test_m4_recipes_and_claims.py",
+        "tests/integration/test_m4_experiments_and_gates.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-03",
       "mandatory": true,
       "description": "research-planning",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/research-planning/SKILL.md",
+        "src/aether/workflow/registry.py",
+        "src/aether/workflow/vertical_slice.py"
+      ],
+      "tests": [
+        "tests/unit/test_registry_parity.py",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-04",
       "mandatory": true,
       "description": "search-strategy",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/search-strategy/SKILL.md",
+        "src/aether/academic/pipeline.py",
+        "src/aether/workflow/registry.py"
+      ],
+      "tests": [
+        "tests/unit/test_m2_academic_and_ssrf.py",
+        "tests/integration/test_m2_discovery_acquisition.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-05",
       "mandatory": true,
       "description": "paper-discovery",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/paper-discovery/SKILL.md",
+        "src/aether/academic/clients.py",
+        "src/aether/academic/identity.py",
+        "src/aether/academic/pipeline.py"
+      ],
+      "tests": [
+        "tests/unit/test_m2_academic_and_ssrf.py",
+        "tests/integration/test_m2_discovery_acquisition.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-06",
       "mandatory": true,
       "description": "paper-screening",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/paper-screening/SKILL.md",
+        "src/aether/academic/pipeline.py",
+        "src/aether/writing_style/selection.py"
+      ],
+      "tests": [
+        "tests/integration/test_m2_discovery_acquisition.py",
+        "tests/unit/test_m7_scriptorium_and_originality.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-07",
       "mandatory": true,
       "description": "paper-acquisition",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/paper-acquisition/SKILL.md",
+        "src/aether/academic/download.py",
+        "src/aether/services/papers.py"
+      ],
+      "tests": [
+        "tests/unit/test_m2_academic_and_ssrf.py",
+        "tests/integration/test_m2_discovery_acquisition.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-08",
       "mandatory": true,
       "description": "document-parsing",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/document-parsing/SKILL.md",
+        "src/aether/parsing/pipeline.py",
+        "src/aether/parsing/structure.py",
+        "src/aether/parsing/docling_adapter.py"
+      ],
+      "tests": [
+        "tests/unit/test_m1_vertical_components.py",
+        "tests/unit/test_m3_parsing_and_retrieval.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-09",
       "mandatory": true,
       "description": "rag-indexing",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/rag-indexing/SKILL.md",
+        "src/aether/retrieval/chunker.py",
+        "src/aether/retrieval/service.py"
+      ],
+      "tests": [
+        "tests/unit/test_m3_parsing_and_retrieval.py",
+        "tests/integration/test_m3_rag_benchmark_and_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-10",
       "mandatory": true,
       "description": "evidence-extraction",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/evidence-extraction/SKILL.md",
+        "src/aether/evidence/spans.py",
+        "src/aether/evidence/verification.py",
+        "src/aether/workflow/vertical_slice.py"
+      ],
+      "tests": [
+        "tests/unit/test_m1_vertical_components.py",
+        "tests/integration/test_m1_vertical_slice.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-11",
       "mandatory": true,
       "description": "literature-synthesis",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/literature-synthesis/SKILL.md",
+        "src/aether/evidence/verification.py",
+        "src/aether/writing_style/profiles.py"
+      ],
+      "tests": [
+        "tests/unit/test_m4_recipes_and_claims.py",
+        "tests/integration/test_m4_experiments_and_gates.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-12",
       "mandatory": true,
       "description": "experimental-analysis",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/experimental-analysis/SKILL.md",
+        "src/aether/experiments/runner.py",
+        "src/aether/experiments/recipes/binary_detection.py"
+      ],
+      "tests": [
+        "tests/unit/test_m4_recipes_and_claims.py",
+        "tests/integration/test_m4_experiments_and_gates.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-13",
       "mandatory": true,
       "description": "novelty-analysis",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/novelty-analysis/SKILL.md",
+        "src/aether/evidence/verification.py",
+        "src/aether/services/experiments.py"
+      ],
+      "tests": [
+        "tests/unit/test_m4_recipes_and_claims.py",
+        "tests/integration/test_m4_experiments_and_gates.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-14",
       "mandatory": true,
       "description": "paper-outlining",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/paper-outlining/SKILL.md",
+        "src/aether/manuscript/schema.py",
+        "src/aether/writing_style/profiles.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/integration/test_m10_release_traceability.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-15",
       "mandatory": true,
       "description": "scientific-writing",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/scientific-writing/SKILL.md",
+        "src/aether/manuscript/authoring.py",
+        "src/aether/manuscript/renderer.py",
+        "src/aether/writing_style/retrieval.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/integration/test_m5_review_and_export_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-16",
       "mandatory": true,
       "description": "figure-generation",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/figure-generation/SKILL.md",
+        "src/aether/manuscript/figures.py",
+        "src/aether/manuscript/bibtex.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/integration/test_m5_review_and_export_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-17",
       "mandatory": true,
       "description": "peer-review",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/peer-review/SKILL.md",
+        "src/aether/manuscript/review.py",
+        "src/aether/writing_style/review.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/unit/test_m7_scriptorium_and_originality.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-18",
       "mandatory": true,
       "description": "citation-verification",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/citation-verification/SKILL.md",
+        "src/aether/evidence/verification.py",
+        "src/aether/writing_style/originality.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/unit/test_m7_scriptorium_and_originality.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-19",
       "mandatory": true,
       "description": "scientific-revision",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/scientific-revision/SKILL.md",
+        "src/aether/memory/recall.py",
+        "src/aether/memory/revisions.py",
+        "src/aether/services/memory.py"
+      ],
+      "tests": [
+        "tests/unit/test_m6_memory_and_evolution.py",
+        "tests/integration/test_m6_memory_and_revisions_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "STG-20",
       "mandatory": true,
       "description": "paper-export",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "skills/paper-export/SKILL.md",
+        "src/aether/manuscript/export.py",
+        "src/aether/manuscript/latex.py",
+        "src/aether/services/manuscript.py"
+      ],
+      "tests": [
+        "tests/unit/test_m5_manuscript_and_export.py",
+        "tests/integration/test_m5_review_and_export_api.py"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        }
+      ]
     },
     {
       "id": "UI-01",
       "mandatory": true,
       "description": "Project Launchpad",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/page.tsx",
+        "web/components/aether-shell.tsx",
+        "web/components/observatory-hero-field.tsx"
+      ],
+      "tests": [
+        "web/tests/e2e/m0-shell.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-02",
       "mandatory": true,
       "description": "Mission Control",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/workspace/page.tsx",
+        "web/components/workflow-canvas.tsx",
+        "web/components/aether-shell.tsx",
+        "src/aether/api/routes/runs.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m1-vertical-slice.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-03",
       "mandatory": true,
       "description": "Literature Vault",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/library/page.tsx",
+        "web/components/pdf-preview-canvas.tsx",
+        "src/aether/api/routes/papers.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m2-library.spec.ts",
+        "web/tests/e2e/m7-scriptorium.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-04",
       "mandatory": true,
       "description": "Evidence Atlas",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/evidence/page.tsx",
+        "src/aether/api/routes/retrieval.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m3-evidence.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-05",
       "mandatory": true,
       "description": "Experiment Laboratory",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/experiments/page.tsx",
+        "src/aether/api/routes/experiments.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m4-experiments.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-06",
       "mandatory": true,
       "description": "Manuscript Studio",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/manuscript/page.tsx",
+        "src/aether/api/routes/manuscript.py",
+        "src/aether/api/routes/style.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m5-manuscript-review.spec.ts",
+        "web/tests/e2e/m7-scriptorium.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-07",
       "mandatory": true,
       "description": "Review Tribunal",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/review/page.tsx",
+        "src/aether/api/routes/manuscript.py",
+        "src/aether/api/routes/style.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m5-manuscript-review.spec.ts",
+        "web/tests/e2e/m7-scriptorium.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-08",
       "mandatory": true,
       "description": "System Control",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/settings/page.tsx",
+        "src/aether/api/routes/health.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m0-shell.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     },
     {
       "id": "UI-09",
       "mandatory": true,
       "description": "Mnemosyne",
-      "status": "NOT_RUN",
-      "implementation": [],
-      "tests": [],
-      "evidence": []
+      "status": "PASS",
+      "implementation": [
+        "web/app/memory/page.tsx",
+        "src/aether/api/routes/memory.py"
+      ],
+      "tests": [
+        "web/tests/e2e/m6-memory.spec.ts",
+        "web/tests/e2e/m8-visual-audit.spec.ts"
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/release/20261125-192743Z/browser.xml",
+          "sha256": "d247bcb1654191f241fdf909559dcfad50f1c2884ba53e3526571ce1bc2c3ade"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/backend.xml",
+          "sha256": "b911c9d3f7de76a2b2d7ac633646ca124bb97ee11cb297bbaee7da02f558919d"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/coverage.xml",
+          "sha256": "55839dcde2427aa9a270e08ad48b9c687b0c801b18b54de015e17e4494b07bfa"
+        },
+        {
+          "path": "artifacts/release/20261125-192743Z/visual-review.md",
+          "sha256": "46eba1469383c3e75768767c356ddb79cb3d4ecd84e90d921475e1e8c7477ce8"
+        }
+      ]
     }
-  ]
+  ],
+  "source_fingerprint": "56d6b8fbd76ca50a794331f8799703902a50ec5cb3a36a89281f9ccbf2b0cf16",
+  "last_evaluated_at": "2026-11-25T19:34:22.129628Z"
 }
