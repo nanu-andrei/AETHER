@@ -78,7 +78,7 @@ export default function SettingsPage() {
           <p className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-3 text-xs text-[var(--muted)]">
             {caps.terms_notice}
           </p>
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Local capabilities matrix" className="overflow-x-auto">
             <table className="w-full text-left font-mono text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)] text-[var(--muted)]">

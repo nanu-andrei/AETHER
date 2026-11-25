@@ -42,10 +42,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 36–39
   - Exit: Versioned `ICORE2026` conference rank snapshot (`config/icore2026_snapshot.json`, `config/style_sources.yaml`), `verify_venue_rank` rejecting workshops/posters/C-tier/ambiguous venues (`writing_style/ranking.py`), full-text/rights/retraction/staleness exemplar gating (`writing_style/selection.py`), local PyMuPDF block rhetorical move profiling & exact-hash `WritingProfile` approval (`writing_style/profiles.py`), separated abstracted Style RAG blocking style-only factual citations (`writing_style/retrieval.py`), local n-gram originality screening blocking verified export on overlap (`writing_style/originality.py`), weighted 7-dimension 0–4 publication rubric (`writing_style/review.py`), `/style/*` API + CLI `style` subcommands + Scriptorium panels inside existing Observatory screens (`/library/`, `/manuscript/`, `/review/`) (`76` offline tests + `8/8` Playwright E2E PASS).
 
-- [ ] **M8 — Cinematic production UI**
+- [x] **M8 — Cinematic production UI** *(verified 2026-11-25)*
   - Skills: frontend-engineering, cinematic-ui
   - Chapters: 20–22, 26, 33, 39
-  - Exit: Nine real screens, both MCP attempts, responsive interaction tests and visual inspection.
+  - Exit: Elevated Observatory Launchpad hero (`web/components/observatory-hero-field.tsx`, Newsreader `clamp()` editorial scale, WebGL-free CSS/SVG astrolabe geometry), MCP provenance ledger (`web/docs/component-sources.json` referencing `@react-bits/Aurora-TS-TW`, `@react-bits/Threads-TS-TW`, `21st`), responsive mobile drawer & persistent Obsidian/Light theme + Low-Effects toggles (`web/components/aether-shell.tsx`), Light WCAG AA contrast tokens (`--accent: #00587a`, `--accent-fg`), keyboard-accessible scroll regions & TipTap labeling, and visual review across all 9 routes (`docs/acceptance/VISUAL_REVIEW.md`, `artifacts/screenshots/m8/*`, `9/9` Playwright E2E `m0..m8` PASS).
 
 - [ ] **M9 — Reliability, startup and security**
   - Skills: backend-engineering, debugging

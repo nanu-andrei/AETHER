@@ -255,7 +255,7 @@ function MissionControlInner() {
                 );
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[#06121a] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-fg)] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
             <span>Start vertical slice</span>
@@ -520,7 +520,7 @@ function MissionControlInner() {
         {mergedEvents.length === 0 ? (
           <p className="mt-2 font-mono text-xs text-[var(--muted)]">No events recorded for this run.</p>
         ) : (
-          <ul className="mt-3 max-h-56 overflow-y-auto space-y-1 font-mono text-xs">
+          <ul tabIndex={0} aria-label="Durable run event log" className="mt-3 max-h-56 overflow-y-auto space-y-1 font-mono text-xs">
             {mergedEvents.map((evt) => (
               <li key={evt.seq} className="flex items-center justify-between gap-4 border-b border-[var(--border)]/50 py-1">
                 <span className="text-[var(--accent)]">

@@ -314,7 +314,7 @@ function LiteratureVaultInner() {
           <button
             type="submit"
             disabled={!activeProjectId || actionBusy}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[#06121a] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
             <span>Discover &amp; Screen</span>
@@ -377,7 +377,7 @@ function LiteratureVaultInner() {
             <button
               type="submit"
               disabled={actionBusy}
-              className="rounded-lg bg-[var(--accent)] px-4 py-1.5 text-sm font-medium text-[#06121a]"
+              className="rounded-lg bg-[var(--accent)] px-4 py-1.5 text-sm font-medium text-[var(--accent-fg)]"
             >
               Register paper
             </button>
@@ -411,7 +411,7 @@ function LiteratureVaultInner() {
               onClick={() => setStatusFilter(tab.value)}
               className={`rounded-md px-3 py-1 text-xs font-medium ${
                 statusFilter === tab.value
-                  ? "bg-[var(--accent)] text-[#06121a]"
+                  ? "bg-[var(--accent)] text-[var(--accent-fg)]"
                   : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"
               }`}
             >
@@ -565,7 +565,7 @@ function LiteratureVaultInner() {
                             "Confirmed exact candidate identity.",
                           )
                         }
-                        className="shrink-0 rounded bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-[#06121a]"
+                        className="shrink-0 rounded bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-[var(--accent-fg)]"
                       >
                         Confirm match
                       </button>
@@ -649,7 +649,7 @@ function LiteratureVaultInner() {
                     type="button"
                     disabled={actionBusy}
                     onClick={() => handleAcquire(activePaper.paper_id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[#06121a]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-fg)]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>Acquire OA PDF</span>

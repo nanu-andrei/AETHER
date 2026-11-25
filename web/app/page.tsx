@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, FolderPlus, Lock, Play, Sparkles } from "lucide-react";
+import { ArrowRight, Compass, Cpu, FolderPlus, Lock, Play, ShieldCheck, Sparkles } from "lucide-react";
+import { ObservatoryHeroField } from "@/components/observatory-hero-field";
 import {
   ApiProblemError,
   createProject,
@@ -72,55 +73,98 @@ export default function LaunchpadPage() {
   const projects = projectsQuery.data?.items ?? [];
 
   return (
-    <section data-testid="project-launchpad" className="mx-auto max-w-5xl space-y-8">
-      <div className="rounded-xl border border-[var(--border)] bg-gradient-to-br from-[var(--surface)] via-[var(--surface)] to-[var(--surface-raised)] p-8 shadow-[var(--shadow)]">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-          AETHER · Observatory of Knowledge
-        </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[var(--text)]">
-          Source-grounded scientific research workbench
-        </h1>
-        <p className="mt-3 max-w-2xl text-base text-[var(--muted)]">
-          Deterministic 20-stage orchestration, isolated project evidence stores,
-          and human-gated publication workflows running locally on Windows.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setWizardOpen((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[#06121a] transition-opacity hover:opacity-90"
-          >
-            <FolderPlus className="h-4 w-4" />
-            <span>New project</span>
-          </button>
-          <Link
-            href="/settings/"
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--accent)]"
-          >
-            Inspect local capabilities
-          </Link>
-        </div>
-
-        {capsQuery.data && (
-          <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-4 font-mono text-xs text-[var(--muted)]">
-            <span>
-              Local core:{" "}
-              <strong className={capsQuery.data.local_ready ? "text-[var(--success)]" : "text-[var(--danger)]"}>
-                {capsQuery.data.local_ready ? "ready" : "blocked"}
-              </strong>
-            </span>
-            <span>
-              Gemini provider:{" "}
-              <strong className="text-[var(--text)]">{capsQuery.data.provider_config_state}</strong>
-            </span>
-            <span>
-              External inference:{" "}
-              <strong className="text-[var(--text)]">
-                {capsQuery.data.allow_external_llm ? "enabled" : "disabled (local-first)"}
-              </strong>
+    <section data-testid="project-launchpad" className="mx-auto max-w-5xl space-y-6">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[var(--surface)] via-[var(--surface)] to-[var(--surface-raised)] p-6 sm:p-8 lg:p-10 shadow-[var(--shadow)]">
+        <ObservatoryHeroField />
+        <div className="relative z-10">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent)]">
+              AETHER · Observatory of Knowledge
+            </p>
+            <span className="rounded-full border border-[var(--border)] bg-[var(--surface-raised)]/90 px-2.5 py-0.5 font-mono text-[11px] text-[var(--muted)]">
+              v0.1.0 · Local-First Windows
             </span>
           </div>
-        )}
+          <h1
+            style={{ fontSize: "clamp(2.25rem, 3.8vw, 3.5rem)" }}
+            className="mt-4 max-w-3xl font-serif font-medium leading-[1.08] tracking-tight text-[var(--text)]"
+          >
+            Source-grounded scientific research workbench
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--muted)]">
+            Deterministic 20-stage orchestration, isolated project evidence stores,
+            Scriptorium craft verification, and human-gated publication workflows running
+            locally on Windows.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setWizardOpen((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-90"
+            >
+              <FolderPlus className="h-4 w-4" />
+              <span>New project</span>
+            </button>
+            <Link
+              href="/settings/"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)]/90 px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              <Cpu className="h-4 w-4 text-[var(--accent)]" />
+              <span>Inspect local capabilities</span>
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--border)]/80 pt-5 sm:grid-cols-3">
+            <div className="rounded-xl border border-[var(--border)]/80 bg-[var(--bg)]/55 p-3.5">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]">
+                <Compass className="h-3.5 w-3.5" />
+                <span>9-Screen Observatory</span>
+              </div>
+              <p className="mt-1.5 text-xs text-[var(--muted)]">
+                Evidence Atlas, Experiment Lab, Manuscript Studio, Review Tribunal &amp; Mnemosyne.
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border)]/80 bg-[var(--bg)]/55 p-3.5">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--success)]">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Span Provenance</span>
+              </div>
+              <p className="mt-1.5 text-xs text-[var(--muted)]">
+                Verified evidence RAG stays strictly isolated from Scriptorium style guidance.
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border)]/80 bg-[var(--bg)]/55 p-3.5">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--secondary)]">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Canonical Core</span>
+              </div>
+              <p className="mt-1.5 text-xs text-[var(--muted)]">
+                Local SQLite &amp; embedded Qdrant with opt-in free-tier Gemini synthesis.
+              </p>
+            </div>
+          </div>
+
+          {capsQuery.data && (
+            <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[var(--border)]/60 pt-3 font-mono text-xs text-[var(--muted)]">
+              <span>
+                Local core:{" "}
+                <strong className={capsQuery.data.local_ready ? "text-[var(--success)]" : "text-[var(--danger)]"}>
+                  {capsQuery.data.local_ready ? "ready" : "blocked"}
+                </strong>
+              </span>
+              <span>
+                Gemini provider:{" "}
+                <strong className="text-[var(--text)]">{capsQuery.data.provider_config_state}</strong>
+              </span>
+              <span>
+                External inference:{" "}
+                <strong className="text-[var(--text)]">
+                  {capsQuery.data.allow_external_llm ? "enabled" : "disabled (local-first)"}
+                </strong>
+              </span>
+            </div>
+          )}
+        </div>
       </div>
 
       {wizardOpen && (
@@ -218,7 +262,7 @@ export default function LaunchpadPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[#06121a] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] disabled:opacity-50"
                 >
                   <Play className="h-4 w-4" />
                   <span>{submitting ? "Creating workspace..." : "Create & open workspace"}</span>

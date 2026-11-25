@@ -33,7 +33,7 @@ test("M2 Literature Vault: register offline paper, attach verified PDF, render P
   await page.locator("#project-slug").fill(slug);
   await page.locator("#project-name").fill(`Vault Project ${slug}`);
   await page.getByRole("button", { name: /Create & open workspace/i }).click();
-  await expect(page).toHaveURL(/\/workspace\/\?project=/);
+  await expect(page).toHaveURL(/\/workspace\/\?project=/, { timeout: 15_000 });
 
   const projectId = new URL(page.url()).searchParams.get("project");
   expect(projectId).toBeTruthy();

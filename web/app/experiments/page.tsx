@@ -284,7 +284,7 @@ function ExperimentLabInner() {
             id="exp-project-select"
             value={activeProjectId ?? ""}
             onChange={(e) => router.push(`/experiments/?project=${encodeURIComponent(e.target.value)}`)}
-            className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm text-[var(--text)]"
+            className="max-w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm text-[var(--text)]"
           >
             {projects.length === 0 ? <option value="">No projects yet</option> : null}
             {projects.map((p) => (
@@ -316,7 +316,7 @@ function ExperimentLabInner() {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="min-w-0 space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
             <Database className="h-4 w-4" />
             <span>Read-Only Original Work Inventory</span>
@@ -336,8 +336,8 @@ function ExperimentLabInner() {
             ) : (
               inv!.datasets.map((ds) => (
                 <div key={ds.relative_path} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs">
-                  <div className="flex items-center justify-between font-mono">
-                    <span className="text-[var(--text)]">{ds.relative_path}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                    <span className="break-all text-[var(--text)]">{ds.relative_path}</span>
                     <span className="text-[var(--accent)]">{ds.row_count} rows · sha {ds.sha256.slice(0, 10)}...</span>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -389,7 +389,7 @@ function ExperimentLabInner() {
             <button
               type="submit"
               disabled={!activeProjectId || busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[#06121a] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] disabled:opacity-50"
             >
               <Play className="h-4 w-4" />
               <span>Execute deterministic recipe</span>
@@ -397,7 +397,7 @@ function ExperimentLabInner() {
           </form>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="min-w-0 space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
               Registered Metrics &amp; Uncertainty ({results.length})
@@ -409,7 +409,7 @@ function ExperimentLabInner() {
               <div data-testid="metrics-echarts">
                 <ReactECharts option={chartOption} style={{ height: 210, width: "100%" }} />
               </div>
-              <div data-testid="experiment-results-list" className="max-h-[210px] overflow-auto space-y-2">
+              <div data-testid="experiment-results-list" tabIndex={0} role="region" aria-label="Experiment results list" className="max-h-[210px] overflow-auto space-y-2">
                 {results.slice(0, 12).map((r) => (
                   <div key={r.result_id} className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs">
                     <div className="flex items-center justify-between font-mono">
@@ -430,23 +430,23 @@ function ExperimentLabInner() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
             <Sparkles className="h-4 w-4" />
             <span>Staged Claims &amp; Contradiction Verification ({claims.length})</span>
           </div>
-          <form onSubmit={handleStageClaim} className="flex gap-2">
+          <form onSubmit={handleStageClaim} className="flex flex-wrap gap-2">
             <input
               id="stage-claim-input"
               value={claimText}
               onChange={(e) => setClaimText(e.target.value)}
               placeholder="Stage an original claim citing latest deterministic result..."
-              className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm text-[var(--text)]"
+              className="min-w-[160px] flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm text-[var(--text)]"
             />
             <button
               type="submit"
               disabled={!activeProjectId || busy || !claimText.trim()}
-              className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[#06121a] disabled:opacity-50"
+              className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-fg)] disabled:opacity-50"
             >
               Verify &amp; Stage Claim
             </button>
@@ -473,7 +473,7 @@ function ExperimentLabInner() {
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
             <ShieldAlert className="h-4 w-4" />
             <span>Novelty &amp; Contribution Approval Gate ({contribs.length})</span>
@@ -486,17 +486,17 @@ function ExperimentLabInner() {
               placeholder="Cautious contribution statement grounded in registered metrics..."
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm text-[var(--text)]"
             />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <input
                 aria-label="Contribution limitation"
                 value={contribLimitation}
                 onChange={(e) => setContribLimitation(e.target.value)}
-                className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--muted)]"
+                className="min-w-[160px] flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--muted)]"
               />
               <button
                 type="submit"
                 disabled={!activeProjectId || busy || !contribStatement.trim()}
-                className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[#06121a] disabled:opacity-50"
+                className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-fg)] disabled:opacity-50"
               >
                 Propose Contribution
               </button>

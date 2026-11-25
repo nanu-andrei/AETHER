@@ -6,6 +6,7 @@
   --text: #eef3fa;
   --muted: #9baac0;
   --accent: #69d6ff;
+  --accent-fg: #06121a;
   --secondary: #a99cff;
   --success: #51d6a7;
   --warning: #f0ba66;
@@ -23,13 +24,23 @@
   --border: #c3cbd8;
   --text: #182132;
   --muted: #4c5c70;
-  --accent: #006b91;
+  --accent: #00587a;
+  --accent-fg: #ffffff;
   --secondary: #5b43ad;
   --success: #08734d;
   --warning: #885100;
   --danger: #a91f38;
-  --focus: #006b91;
+  --focus: #00587a;
   color-scheme: light;
+}
+
+[data-effects="low"] *,
+[data-effects="low"] *::before,
+[data-effects="low"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -372,7 +372,7 @@ function MnemosyneAtlasInner() {
               onChange={(e) => {
                 router.push(`/memory/?project=${encodeURIComponent(e.target.value)}`);
               }}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]"
+              className="max-w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]"
             >
               {projects.map((p) => (
                 <option key={p.project_id} value={p.project_id}>
@@ -457,7 +457,7 @@ function MnemosyneAtlasInner() {
           </section>
 
           <section className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-8">
+            <div className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-[var(--text)]">Bounded Graph Neighborhood</h2>
                 <select
@@ -499,7 +499,7 @@ function MnemosyneAtlasInner() {
               ) : (
                 <p className="text-xs text-[var(--muted)]">No nodes projected yet.</p>
               )}
-              <div className="max-h-52 space-y-1.5 overflow-auto">
+              <div tabIndex={0} role="region" aria-label="Graph nodes list" className="max-h-52 space-y-1.5 overflow-auto">
                 {filteredNodes.slice(0, 25).map((n) => (
                   <button
                     key={n.node_id}
@@ -529,7 +529,7 @@ function MnemosyneAtlasInner() {
                   type="button"
                   disabled={busy}
                   onClick={handleSnapshot}
-                  className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-50"
+                  className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-50"
                 >
                   Capture Snapshot
                 </button>
@@ -555,7 +555,7 @@ function MnemosyneAtlasInner() {
                   </button>
                 </div>
               </div>
-              <div className="max-h-40 space-y-1.5 overflow-auto text-xs">
+              <div tabIndex={0} role="region" aria-label="Snapshot ancestry list" className="max-h-40 space-y-1.5 overflow-auto text-xs">
                 {(overview.snapshots ?? []).map((s) => {
                   const snap = s as { snapshot_id: string; snapshot_hash: string; branch_id: string };
                   return (
@@ -612,7 +612,7 @@ function MnemosyneAtlasInner() {
                 </button>
               </div>
 
-              <div className="max-h-48 space-y-2 overflow-auto text-xs" data-testid="policies-list">
+              <div tabIndex={0} role="region" aria-label="Policy proposals list" className="max-h-48 space-y-2 overflow-auto text-xs" data-testid="policies-list">
                 {(overview.policies ?? []).map((p) => {
                   const pol = p as {
                     policy_version_id: string;

@@ -136,7 +136,7 @@ export function PdfPreviewCanvas({
           {renderError}
         </div>
       ) : (
-        <div className="max-h-[420px] overflow-auto rounded border border-[var(--border)] bg-[#0f1722] p-2">
+        <div tabIndex={0} role="region" aria-label="Verified PDF preview" className="max-h-[420px] overflow-auto rounded border border-[var(--border)] bg-[#0f1722] p-2">
           {loading ? (
             <p className="py-6 text-center font-mono text-xs text-[var(--muted)]">
               Rendering verified PDF via PDF.js...

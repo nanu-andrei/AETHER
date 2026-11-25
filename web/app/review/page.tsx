@@ -177,7 +177,7 @@ function ReviewTribunalInner() {
               onChange={(e) => {
                 router.push(`/review/?project=${encodeURIComponent(e.target.value)}`);
               }}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]"
+              className="max-w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]"
             >
               {projects.map((p) => (
                 <option key={p.project_id} value={p.project_id}>
@@ -226,15 +226,15 @@ function ReviewTribunalInner() {
 
       {unlocked && activeProjectId && review && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
+          <div className="min-w-0 space-y-4 lg:col-span-7">
             <section className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
                     <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
                     6-Perspective Tribunal
                   </h2>
-                  <p className="mt-1 font-mono text-[11px] text-[var(--muted)]">
+                  <p className="mt-1 break-all font-mono text-[11px] text-[var(--muted)]">
                     Current manuscript hash: {review.manuscript_hash}
                   </p>
                 </div>
@@ -242,7 +242,7 @@ function ReviewTribunalInner() {
                   type="button"
                   disabled={busy}
                   onClick={handleRunReview}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-50"
                 >
                   <Play className="h-3.5 w-3.5" />
                   Run 6-Perspective Review
@@ -403,7 +403,7 @@ function ReviewTribunalInner() {
                   type="button"
                   disabled={busy || !isApprovedCurrent}
                   onClick={() => handleExport("verified")}
-                  className="rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-40"
+                  className="rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-40"
                 >
                   Export Verified Bundle
                 </button>

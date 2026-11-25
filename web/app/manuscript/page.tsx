@@ -154,6 +154,11 @@ function ManuscriptSectionComposer({
     extensions: [StarterKit],
     content: `<p>${initial.proseText.replace(/</g, "&lt;")}</p>`,
     immediatelyRender: false,
+    editorProps: {
+      attributes: {
+        "aria-label": "Manuscript section body editor",
+      },
+    },
     onUpdate: ({ editor: ed }) => {
       setProseText(ed.getText());
     },
@@ -343,7 +348,7 @@ function ManuscriptSectionComposer({
               type="button"
               disabled={busy}
               onClick={handleSaveSection}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
               Save Section AST
@@ -373,12 +378,14 @@ function ManuscriptSectionComposer({
             </div>
             <pre
               data-testid="rendered-markdown-preview"
+              tabIndex={0}
+              aria-label="Rendered markdown preview"
               className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px] text-[var(--text)]"
             >
               {initialDetail.rendered_markdown}
             </pre>
             {initialDetail.diff_unified && (
-              <pre className="max-h-36 overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px] text-[var(--muted)]">
+              <pre tabIndex={0} aria-label="Unified revision diff" className="max-h-36 overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px] text-[var(--muted)]">
                 {initialDetail.diff_unified}
               </pre>
             )}
@@ -392,7 +399,7 @@ function ManuscriptSectionComposer({
             <Plus className="h-4 w-4 text-[var(--secondary)]" />
             Authoritative Experiment Results ({resultsList.length})
           </h2>
-          <div className="max-h-48 space-y-2 overflow-auto" data-testid="grounding-results-list">
+          <div tabIndex={0} role="region" aria-label="Authoritative experiment results" className="max-h-48 space-y-2 overflow-auto" data-testid="grounding-results-list">
             {resultsList.length === 0 ? (
               <p className="text-xs text-[var(--muted)]">
                 No numeric results recorded yet. Run a recipe in Experiment Lab first.
@@ -425,7 +432,7 @@ function ManuscriptSectionComposer({
             <BookOpen className="h-4 w-4 text-[var(--accent)]" />
             Span-Verified Citations ({evidenceList.length})
           </h2>
-          <div className="max-h-48 space-y-2 overflow-auto" data-testid="grounding-evidence-list">
+          <div tabIndex={0} role="region" aria-label="Span-verified citations" className="max-h-48 space-y-2 overflow-auto" data-testid="grounding-evidence-list">
             {evidenceList.length === 0 ? (
               <p className="text-xs text-[var(--muted)]">
                 No span-verified evidence yet. Build chunks or approve evidence in Evidence Atlas.
@@ -599,7 +606,7 @@ function PublicationCraftPanel({
           {latestProfile.status}
         </div>
       )}
-      <div className="max-h-40 space-y-2 overflow-auto text-xs">
+      <div tabIndex={0} role="region" aria-label="Rhetorical pattern cards" className="max-h-40 space-y-2 overflow-auto text-xs">
         {patterns.slice(0, 4).map((pat) => (
           <div
             key={`${pat.pattern_id}-${pat.section_role}`}
@@ -677,7 +684,7 @@ function ManuscriptStudioInner() {
               onChange={(e) => {
                 router.push(`/manuscript/?project=${encodeURIComponent(e.target.value)}`);
               }}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]"
+              className="max-w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]"
             >
               {projects.map((p) => (
                 <option key={p.project_id} value={p.project_id}>

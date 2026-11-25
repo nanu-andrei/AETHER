@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "recorded_at": "2026-11-25",
+  "policy": "Zero external runtime CDN requests; React Bits and 21st.dev inspected at development time only; free-tier/open components and local WebGL-free Observatory geometry.",
+  "explorations": [
+    {
+      "id": "exploration-1-webgl-shader",
+      "source": "shadcn-react-bits (@react-bits/Aurora-TS-TW)",
+      "decision": "inspired_adapted_without_webgl",
+      "reason": "Full WebGL OGL shader adds runtime context-loss risk on headless Windows VMs; distilled into CSS/SVG spectral layers with zero GPU driver dependency."
+    },
+    {
+      "id": "exploration-2-contour-threads",
+      "source": "shadcn-react-bits (@react-bits/Threads-TS-TW)",
+      "decision": "inspired_astrolabe_hairlines",
+      "reason": "Adopted fine contour hairline rhythm as concentric Observatory orbital rings and a masked coordinate mesh in ObservatoryHeroField."
+    },
+    {
+      "id": "exploration-3-21st-dark-editorial",
+      "source": "21st.dev hero/observatory dark discovery",
+      "decision": "adapted_typographic_scale",
+      "reason": "Applied editorial Newsreader clamp(2.25rem, 3.8vw, 3.5rem) display scale paired with Geist Sans UI and Geist Mono instrumentation."
+    }
+  ],
+  "components": [
+    {
+      "file": "web/components/observatory-hero-field.tsx",
+      "inspiration": [
+        "@react-bits/Aurora-TS-TW",
+        "@react-bits/Threads-TS-TW"
+      ],
+      "license": "Project MIT / inspired original SVG+CSS adaptation (no third-party WebGL runtime)",
+      "reduced_motion_support": true,
+      "low_effects_support": true,
+      "external_network_calls": 0
+    },
+    {
+      "file": "web/components/aether-shell.tsx",
+      "inspiration": [
+        "shadcn/radix-nova shell",
+        "Observatory of Knowledge dark-glass sidebar"
+      ],
+      "license": "Project MIT / local Tailwind + lucide-react",
+      "reduced_motion_support": true,
+      "low_effects_support": true,
+      "responsive_breakpoints": [
+        "390x844",
+        "1024x768",
+        "1440x900",
+        "1920x1080"
+      ]
+    }
+  ]
+}

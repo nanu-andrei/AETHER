@@ -182,7 +182,7 @@ function EvidenceAtlasInner() {
                 setSearchResult(null);
               }}
               className={`rounded px-2.5 py-1 font-medium ${
-                lane === "literature" ? "bg-[var(--accent)] text-[#06121a]" : "text-[var(--muted)]"
+                lane === "literature" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)]"
               }`}
             >
               Factual Literature
@@ -194,7 +194,7 @@ function EvidenceAtlasInner() {
                 setSearchResult(null);
               }}
               className={`rounded px-2.5 py-1 font-medium ${
-                lane === "original_work" ? "bg-[var(--accent)] text-[#06121a]" : "text-[var(--muted)]"
+                lane === "original_work" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)]"
               }`}
             >
               Original Research
@@ -256,7 +256,7 @@ function EvidenceAtlasInner() {
           <button
             type="submit"
             disabled={!activeProjectId || busy || !queryText.trim()}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[#06121a] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] disabled:opacity-50"
           >
             <Search className="h-4 w-4" />
             <span>Search Evidence</span>
