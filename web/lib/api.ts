@@ -46,6 +46,7 @@ export type GraphNeighborhoodResponse = components["schemas"]["GraphNeighborhood
 export type MemoryOverviewResponse = components["schemas"]["MemoryOverviewResponse"];
 export type ObsidianExportResponse = components["schemas"]["ObsidianExportResponse"];
 export type MemoryContextSummary = components["schemas"]["MemoryContext"];
+export type StyleOverviewResponse = components["schemas"]["StyleOverviewResponse"];
 
 export class ApiProblemError extends Error {
   status: number;
@@ -943,6 +944,88 @@ export function exportMemoryVault(projectId: string): Promise<ObsidianExportResp
   return apiRequest<ObsidianExportResponse>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/memory/vault/export`,
     { method: "POST" },
+    true,
+  );
+}
+
+export function fetchStyleOverview(projectId: string): Promise<StyleOverviewResponse> {
+  return apiRequest<StyleOverviewResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/style/overview`,
+  );
+}
+
+export function verifyStyleExemplar(
+  projectId: string,
+  input: {
+    paper_id: string;
+    venue_name: string;
+    publication_year?: number | null;
+    track_label?: string;
+    publication_type?: string;
+    local_processing_allowed?: boolean;
+  },
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/style/exemplars/verify`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function buildStyleProfile(
+  projectId: string,
+  input: { article_type?: string; allow_limited?: boolean } = {},
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/style/profiles/build`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function decideStyleProfile(
+  projectId: string,
+  profileVersionId: string,
+  input: { decision: "approved" | "rejected"; expected_profile_hash: string; note?: string },
+): Promise<ApprovalRecord> {
+  return apiRequest<ApprovalRecord>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/style/profiles/${encodeURIComponent(profileVersionId)}/decide`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function runOriginalityScreen(projectId: string): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/style/originality`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function runPublicationStyleReview(
+  projectId: string,
+  profileVersionId?: string | null,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/style/review`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile_version_id: profileVersionId ?? null }),
+    },
     true,
   );
 }

@@ -23,8 +23,10 @@ from aether.manuscript.renderer import render_section_markdown
 from aether.manuscript.review import evaluate_manuscript_findings
 from aether.manuscript.schema import SectionDocument
 from aether.storage.blobs import put_blob_bytes
+from aether.storage.db import db_session
 from aether.storage.paths import safe_resolve_under
 from aether.storage.repositories import ProjectRepository
+from aether.writing_style.selection import assert_evidence_not_style_only
 
 
 class ExportBundleResult(StrictRecord):
@@ -88,6 +90,17 @@ def export_manuscript_bundle(
     live_blocking = [i for i in live_findings if i["severity"] in {"critical", "major"}]
 
     if mode == "verified":
+        assert_evidence_not_style_only(repo, evidence_ids=sorted(all_ev_ids))
+        with db_session(repo.db_path) as conn:
+            orig_row = conn.execute(
+                "SELECT status FROM originality_checks WHERE manuscript_hash = ? ORDER BY created_at DESC LIMIT 1",
+                (manuscript_hash,),
+            ).fetchone()
+        if orig_row is not None and str(orig_row["status"]) in {"flagged_needs_review", "blocked"}:
+            raise ValidationError(
+                "Verified export blocked by unresolved originality overlap review finding.",
+                code="originality_flagged_blocks_export",
+            )
         if open_blocking or live_blocking:
             raise ValidationError(
                 f"Verified export blocked: {len(open_blocking)} open stored and {len(live_blocking)} live critical/major review findings remain.",

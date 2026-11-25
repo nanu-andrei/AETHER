@@ -1,0 +1,78 @@
+{
+  "snapshot_id": "ICORE2026",
+  "ranking_system": "ICORE",
+  "checked_at": "2026-11-24",
+  "source_url": "https://portal.core.edu.au/conf-ranks/",
+  "venues": [
+    {
+      "canonical_venue_id": "icore:27",
+      "acronym": "MobiCom",
+      "title": "Annual International Conference on Mobile Computing and Networking",
+      "rank": "A*",
+      "record_url": "https://portal.core.edu.au/conf-ranks/27/"
+    },
+    {
+      "canonical_venue_id": "icore:45",
+      "acronym": "MobiSys",
+      "title": "International Conference on Mobile Systems, Applications, and Services",
+      "rank": "A",
+      "record_url": "https://portal.core.edu.au/conf-ranks/45/"
+    },
+    {
+      "canonical_venue_id": "icore:sensys",
+      "acronym": "SenSys",
+      "title": "ACM Conference on Embedded Networked Sensor Systems",
+      "rank": "A*",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    },
+    {
+      "canonical_venue_id": "icore:nsdi",
+      "acronym": "NSDI",
+      "title": "USENIX Symposium on Networked Systems Design and Implementation",
+      "rank": "A*",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    },
+    {
+      "canonical_venue_id": "icore:percom",
+      "acronym": "PerCom",
+      "title": "IEEE International Conference on Pervasive Computing and Communications",
+      "rank": "A*",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    },
+    {
+      "canonical_venue_id": "icore:ccs",
+      "acronym": "CCS",
+      "title": "ACM Conference on Computer and Communications Security",
+      "rank": "A*",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    },
+    {
+      "canonical_venue_id": "icore:wisec",
+      "acronym": "WiSec",
+      "title": "ACM Conference on Security and Privacy in Wireless and Mobile Networks",
+      "rank": "B",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    },
+    {
+      "canonical_venue_id": "icore:icml",
+      "acronym": "ICML",
+      "title": "International Conference on Machine Learning",
+      "rank": "A*",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    },
+    {
+      "canonical_venue_id": "icore:neurips",
+      "acronym": "NeurIPS",
+      "title": "Conference on Neural Information Processing Systems",
+      "rank": "A*",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    },
+    {
+      "canonical_venue_id": "icore:unranked-c",
+      "acronym": "LocalConfC",
+      "title": "Illustrative C-Tier Conference Fixture",
+      "rank": "OTHER",
+      "record_url": "https://portal.core.edu.au/conf-ranks/"
+    }
+  ]
+}

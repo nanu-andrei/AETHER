@@ -24,6 +24,7 @@ from aether.services.papers import PaperService
 from aether.services.projects import ProjectService
 from aether.services.retrieval import RetrievalAppService
 from aether.services.runs import RunService
+from aether.services.style import StyleAppService
 from aether.worker import WorkerRunner
 
 app = typer.Typer(
@@ -37,12 +38,14 @@ benchmark_app = typer.Typer(help="Evaluation benchmarks.")
 memory_app = typer.Typer(help="Mnemosyne graph memory diagnostics, rebuilds, and Obsidian vault export.")
 revisions_app = typer.Typer(help="Manuscript snapshot ancestry and diff comparison.")
 policy_app = typer.Typer(help="Controlled policy evaluation and rollback.")
+style_app = typer.Typer(help="AETHER Scriptorium venue ranking, style profiling, originality, and rubric review.")
 app.add_typer(db_app, name="db")
 app.add_typer(projects_app, name="projects")
 app.add_typer(benchmark_app, name="benchmark")
 app.add_typer(memory_app, name="memory")
 app.add_typer(revisions_app, name="revisions")
 app.add_typer(policy_app, name="policy")
+app.add_typer(style_app, name="style")
 
 console = Console()
 
@@ -520,6 +523,65 @@ def policy_rollback(
         typer.echo(json.dumps(res, indent=2))
         return
     console.print(f"Rolled back policy to {res['active_policy_id']} (revoked {res['revoked_policy_id']}).")
+
+
+@style_app.command("rank-verify")
+def style_rank_verify(
+    venue: Annotated[str, typer.Option("--venue", help="Conference acronym or title.")],
+    track: Annotated[str, typer.Option("--track", help="Publication track label.")] = "main_track",
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Verify official ICORE2026 conference rank and main-track eligibility."""
+    res = StyleAppService(Settings(), repo_root=_repo_root()).verify_venue(venue_name=venue, track_label=track)
+    if json_output:
+        typer.echo(json.dumps(res, indent=2))
+        return
+    console.print(f"Rank={res['rank']} | eligible={res['eligible_tier']} | {res['detail']}")
+
+
+@style_app.command("build-profile")
+def style_build_profile(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Build abstracted StylePatterns and WritingProfile proposal from eligible exemplars."""
+    res = StyleAppService(Settings(), repo_root=_repo_root()).build_profile(project)
+    if json_output:
+        typer.echo(json.dumps(res, indent=2))
+        return
+    console.print(
+        f"Profile {res['profile_version_id']} | calibration={res['calibration_state']} | "
+        f"patterns={res['pattern_count']} | approval={res['approval_id']}"
+    )
+
+
+@style_app.command("originality")
+def style_originality(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Run local n-gram originality screening against permitted corpus sources."""
+    res = StyleAppService(Settings(), repo_root=_repo_root()).run_originality(project)
+    if json_output:
+        typer.echo(json.dumps(res, indent=2))
+        return
+    console.print(f"Originality status={res['status']} | matches={len(res['matches'])}")
+
+
+@style_app.command("review")
+def style_review(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Run 7-category weighted publication style & originality review."""
+    res = StyleAppService(Settings(), repo_root=_repo_root()).run_style_review(project)
+    if json_output:
+        typer.echo(json.dumps(res, indent=2))
+        return
+    console.print(
+        f"Score={res['rubric_total_score']}/100 | hard_failure={res['hard_failure']} | "
+        f"originality={res['originality_status']}"
+    )
 
 
 if __name__ == "__main__":

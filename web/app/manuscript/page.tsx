@@ -19,9 +19,12 @@ import {
 } from "lucide-react";
 import {
   ApiProblemError,
+  buildStyleProfile,
+  decideStyleProfile,
   fetchManuscriptOverview,
   fetchProjects,
   fetchSectionDetail,
+  fetchStyleOverview,
   generateManuscriptFigure,
   saveManuscriptSection,
   useSessionUnlocked,
@@ -488,8 +491,128 @@ function ManuscriptSectionComposer({
             </div>
           )}
         </section>
+
+        <PublicationCraftPanel projectId={activeProjectId} onStatus={onStatus} onError={onError} />
       </div>
     </div>
+  );
+}
+
+function PublicationCraftPanel({
+  projectId,
+  onStatus,
+  onError,
+}: {
+  projectId: string;
+  onStatus: (msg: string | null) => void;
+  onError: (msg: string | null) => void;
+}) {
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState<boolean>(false);
+  const styleQuery = useQuery({
+    queryKey: ["style-overview", projectId],
+    queryFn: () => fetchStyleOverview(projectId),
+  });
+  const styleData = styleQuery.data;
+  const profiles = (styleData?.profiles ?? []) as Array<{
+    profile_version_id: string;
+    profile_hash: string;
+    calibration_state: string;
+    status: string;
+  }>;
+  const latestProfile = profiles[0] ?? null;
+  const patterns = (styleData?.active_patterns ?? []) as Array<{
+    pattern_id: string;
+    section_role: string;
+    ordered_moves: string[];
+    recommendation: string;
+    status: string;
+  }>;
+
+  async function handleBuildProfile() {
+    setBusy(true);
+    onError(null);
+    try {
+      const res = await buildStyleProfile(projectId, { allow_limited: true });
+      await queryClient.invalidateQueries({ queryKey: ["style-overview", projectId] });
+      onStatus(
+        `Built WritingProfile ${String(res.profile_version_id)} (${String(res.calibration_state)}, ${String(res.pattern_count)} patterns).`,
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Failed to build profile.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleApproveProfile() {
+    if (!latestProfile) return;
+    setBusy(true);
+    onError(null);
+    try {
+      await decideStyleProfile(projectId, latestProfile.profile_version_id, {
+        decision: "approved",
+        expected_profile_hash: latestProfile.profile_hash,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["style-overview", projectId] });
+      onStatus(`Approved WritingProfile ${latestProfile.profile_version_id}.`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Failed to approve profile.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section
+      className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+      data-testid="publication-craft-panel"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-[var(--text)]">
+          Publication Craft · Abstracted Style Patterns
+        </h2>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleBuildProfile}
+            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-1 text-[11px] font-medium text-[var(--text)]"
+          >
+            Build Style Profile
+          </button>
+          {latestProfile?.status === "proposed" && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleApproveProfile}
+              className="rounded bg-[var(--success)] px-2.5 py-1 text-[11px] font-medium text-[var(--bg)]"
+            >
+              Approve Profile
+            </button>
+          )}
+        </div>
+      </div>
+      {latestProfile && (
+        <div className="font-mono text-[11px] text-[var(--accent)]">
+          Profile: {latestProfile.profile_version_id} · calibration={latestProfile.calibration_state} · status=
+          {latestProfile.status}
+        </div>
+      )}
+      <div className="max-h-40 space-y-2 overflow-auto text-xs">
+        {patterns.slice(0, 4).map((pat) => (
+          <div
+            key={`${pat.pattern_id}-${pat.section_role}`}
+            className="rounded border border-[var(--border)] bg-[var(--bg)] p-2.5"
+          >
+            <div className="font-mono text-[11px] text-[var(--secondary)]">
+              [{pat.section_role}] {pat.ordered_moves.join(" → ")}
+            </div>
+            <p className="mt-1 text-[11px] text-[var(--muted)]">{pat.recommendation}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

@@ -20,7 +20,10 @@ import {
   exportManuscriptBundle,
   fetchProjects,
   fetchReviewOverview,
+  fetchStyleOverview,
   runManuscriptReview,
+  runOriginalityScreen,
+  runPublicationStyleReview,
   useSessionUnlocked,
   type ExportBundleResponse,
 } from "@/lib/api";
@@ -430,10 +433,109 @@ function ReviewTribunalInner() {
                 </div>
               )}
             </section>
+
+            <StyleAndOriginalityPanel
+              projectId={activeProjectId}
+              onStatus={setStatusMessage}
+              onError={setErrorMessage}
+            />
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function StyleAndOriginalityPanel({
+  projectId,
+  onStatus,
+  onError,
+}: {
+  projectId: string;
+  onStatus: (msg: string | null) => void;
+  onError: (msg: string | null) => void;
+}) {
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState<boolean>(false);
+  const styleQuery = useQuery({
+    queryKey: ["style-overview", projectId],
+    queryFn: () => fetchStyleOverview(projectId),
+  });
+  const latestOrig = styleQuery.data?.latest_originality as
+    | { status?: string; checked_corpus_hash?: string }
+    | null
+    | undefined;
+  const latestStyleRev = styleQuery.data?.latest_style_review as
+    | { rubric_total_score?: number; hard_failure?: number | boolean }
+    | null
+    | undefined;
+
+  async function handleOriginality() {
+    setBusy(true);
+    onError(null);
+    try {
+      const res = await runOriginalityScreen(projectId);
+      await queryClient.invalidateQueries({ queryKey: ["style-overview", projectId] });
+      onStatus(`Originality screen status='${String(res.status)}' (${(res.matches as unknown[]).length} matches).`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Originality screen failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleStyleReview() {
+    setBusy(true);
+    onError(null);
+    try {
+      const res = await runPublicationStyleReview(projectId);
+      await queryClient.invalidateQueries({ queryKey: ["style-overview", projectId] });
+      onStatus(
+        `Publication rubric: ${String(res.rubric_total_score)}/100 (hard_failure=${String(res.hard_failure)}, originality=${String(res.originality_status)}).`,
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Style review failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section
+      className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+      data-testid="style-originality-panel"
+    >
+      <h2 className="text-sm font-semibold text-[var(--text)]">
+        Scriptorium · Originality &amp; Publication Rubric
+      </h2>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleOriginality}
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
+        >
+          Run Originality Check
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleStyleReview}
+          className="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
+        >
+          Run Style Review
+        </button>
+      </div>
+      <div className="space-y-1 font-mono text-[11px] text-[var(--muted)]">
+        <div>Originality: {latestOrig ? String(latestOrig.status) : "not_run"}</div>
+        <div>
+          Rubric Score:{" "}
+          {latestStyleRev
+            ? `${String(latestStyleRev.rubric_total_score)}/100 (hard_failure=${Boolean(latestStyleRev.hard_failure)})`
+            : "not_run"}
+        </div>
+      </div>
+    </section>
   );
 }
 

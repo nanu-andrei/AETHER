@@ -704,4 +704,17 @@ class ObsidianExportResponse(StrictRecord):
     files: list[str] = Field(default_factory=list)
 
 
+class StyleOverviewResponse(StrictRecord):
+    project_id: str
+    ranking_snapshot_id: str
+    ranking_snapshot_sha256: str
+    venues: list[dict[str, Any]] = Field(default_factory=list)
+    exemplars: list[dict[str, Any]] = Field(default_factory=list)
+    profiles: list[dict[str, Any]] = Field(default_factory=list)
+    active_patterns: list[dict[str, Any]] = Field(default_factory=list)
+    latest_originality: dict[str, Any] | None = None
+    latest_style_review: dict[str, Any] | None = None
+
+
+
 

@@ -22,10 +22,12 @@ import {
   discoverProjectPapers,
   fetchProjectPapers,
   fetchProjects,
+  fetchStyleOverview,
   registerProjectPaper,
   updateProjectPaper,
   uploadPaperPdf,
   useSessionUnlocked,
+  verifyStyleExemplar,
   type PaperRecordSummary,
 } from "@/lib/api";
 import { PdfPreviewCanvas } from "@/components/pdf-preview-canvas";
@@ -713,11 +715,85 @@ function LiteratureVaultInner() {
                   source={activePaper.sources[0]}
                 />
               ) : null}
+
+              <RankedExemplarVerifier projectId={activeProjectId!} paper={activePaper} />
             </>
           )}
         </aside>
       </div>
     </section>
+  );
+}
+
+function RankedExemplarVerifier({
+  projectId,
+  paper,
+}: {
+  projectId: string;
+  paper: PaperRecordSummary;
+}) {
+  const queryClient = useQueryClient();
+  const [venueInput, setVenueInput] = useState<string>(paper.venue || "MobiCom");
+  const [lastVerdict, setLastVerdict] = useState<Record<string, unknown> | null>(null);
+  const [busy, setBusy] = useState<boolean>(false);
+
+  const styleQuery = useQuery({
+    queryKey: ["style-overview", projectId],
+    queryFn: () => fetchStyleOverview(projectId),
+  });
+  const matching = (styleQuery.data?.exemplars ?? []).find(
+    (e) => (e as { paper_id: string }).paper_id === paper.paper_id,
+  ) as { rank?: string; eligibility_status?: string; rejection_reason?: string } | undefined;
+
+  async function handleVerify() {
+    setBusy(true);
+    try {
+      const res = await verifyStyleExemplar(projectId, {
+        paper_id: paper.paper_id,
+        venue_name: venueInput.trim() || paper.venue || "Unknown",
+        publication_year: paper.year,
+      });
+      setLastVerdict(res);
+      await queryClient.invalidateQueries({ queryKey: ["style-overview", projectId] });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div
+      className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-xs"
+      data-testid="exemplar-verifier"
+    >
+      <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+        Scriptorium · ICORE2026 Exemplar Check
+      </p>
+      <div className="flex gap-2">
+        <input
+          aria-label="Exemplar venue"
+          value={venueInput}
+          onChange={(e) => setVenueInput(e.target.value)}
+          className="flex-1 rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text)]"
+        />
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleVerify}
+          className="rounded border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-3 py-1 font-medium text-[var(--accent)]"
+        >
+          Verify Exemplar Rank
+        </button>
+      </div>
+      {(lastVerdict || matching) && (
+        <div className="font-mono text-[11px] text-[var(--text)]">
+          Rank: {String((lastVerdict ?? matching)?.rank ?? "UNKNOWN")} · Status:{" "}
+          {String((lastVerdict ?? matching)?.eligibility_status ?? "unverified")}
+          {(lastVerdict ?? matching)?.rejection_reason
+            ? ` (${String((lastVerdict ?? matching)?.rejection_reason)})`
+            : ""}
+        </div>
+      )}
+    </div>
   );
 }
 

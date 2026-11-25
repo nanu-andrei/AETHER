@@ -1106,6 +1106,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/style/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Style Overview */
+        get: operations["get_style_overview_api_v1_projects__project_id__style_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style/rankings/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify Venue Ranking */
+        get: operations["verify_venue_ranking_api_v1_projects__project_id__style_rankings_verify_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style/exemplars/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Exemplar */
+        post: operations["verify_exemplar_api_v1_projects__project_id__style_exemplars_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style/profiles/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build Profile */
+        post: operations["build_profile_api_v1_projects__project_id__style_profiles_build_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style/profiles/{profile_version_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Profile */
+        post: operations["decide_profile_api_v1_projects__project_id__style_profiles__profile_version_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style/patterns/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Patterns */
+        get: operations["search_patterns_api_v1_projects__project_id__style_patterns_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style/originality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Originality */
+        post: operations["run_originality_api_v1_projects__project_id__style_originality_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Publication Style Review */
+        post: operations["run_publication_style_review_api_v1_projects__project_id__style_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1276,6 +1412,19 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+        };
+        /** BuildProfileBody */
+        BuildProfileBody: {
+            /**
+             * Article Type
+             * @default systems_research
+             */
+            article_type: string;
+            /**
+             * Allow Limited
+             * @default true
+             */
+            allow_limited: boolean;
         };
         /** CapabilitiesResponse */
         CapabilitiesResponse: {
@@ -1560,6 +1709,18 @@ export interface components {
             expected_snapshot_hash: string;
             /** Expected Main Head Id */
             expected_main_head_id?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** DecideProfileBody */
+        DecideProfileBody: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "rejected";
+            /** Expected Profile Hash */
+            expected_profile_hash: string;
             /** Note */
             note?: string | null;
         };
@@ -3123,6 +3284,44 @@ export interface components {
             /** Rationale */
             rationale?: string | null;
         };
+        /** StyleOverviewResponse */
+        StyleOverviewResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Ranking Snapshot Id */
+            ranking_snapshot_id: string;
+            /** Ranking Snapshot Sha256 */
+            ranking_snapshot_sha256: string;
+            /** Venues */
+            venues?: {
+                [key: string]: unknown;
+            }[];
+            /** Exemplars */
+            exemplars?: {
+                [key: string]: unknown;
+            }[];
+            /** Profiles */
+            profiles?: {
+                [key: string]: unknown;
+            }[];
+            /** Active Patterns */
+            active_patterns?: {
+                [key: string]: unknown;
+            }[];
+            /** Latest Originality */
+            latest_originality?: {
+                [key: string]: unknown;
+            } | null;
+            /** Latest Style Review */
+            latest_style_review?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** StyleReviewBody */
+        StyleReviewBody: {
+            /** Profile Version Id */
+            profile_version_id?: string | null;
+        };
         /** TableRefBlock */
         TableRefBlock: {
             /** Block Id */
@@ -3176,6 +3375,47 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VerifyExemplarBody */
+        VerifyExemplarBody: {
+            /** Paper Id */
+            paper_id: string;
+            /** Venue Name */
+            venue_name: string;
+            /** Canonical Venue Id */
+            canonical_venue_id?: string | null;
+            /** Publication Year */
+            publication_year?: number | null;
+            /**
+             * Track Label
+             * @default main_track
+             */
+            track_label: string;
+            /**
+             * Publication Type
+             * @default full_research
+             */
+            publication_type: string;
+            /**
+             * Publication Verified
+             * @default true
+             */
+            publication_verified: boolean;
+            /**
+             * Rights Reviewed
+             * @default true
+             */
+            rights_reviewed: boolean;
+            /**
+             * Local Processing Allowed
+             * @default true
+             */
+            local_processing_allowed: boolean;
+            /**
+             * External Processing Allowed
+             * @default false
+             */
+            external_processing_allowed: boolean;
         };
     };
     responses: never;
@@ -5581,6 +5821,300 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObsidianExportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_style_overview_api_v1_projects__project_id__style_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_venue_ranking_api_v1_projects__project_id__style_rankings_verify_get: {
+        parameters: {
+            query: {
+                venue_name: string;
+                track_label?: string;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_exemplar_api_v1_projects__project_id__style_exemplars_verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyExemplarBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_profile_api_v1_projects__project_id__style_profiles_build_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildProfileBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_profile_api_v1_projects__project_id__style_profiles__profile_version_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+                profile_version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideProfileBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_patterns_api_v1_projects__project_id__style_patterns_search_get: {
+        parameters: {
+            query?: {
+                section_role?: string | null;
+                query?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_originality_api_v1_projects__project_id__style_originality_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_publication_style_review_api_v1_projects__project_id__style_review_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleReviewBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

@@ -27,6 +27,7 @@ from aether.manuscript.schema import (
 from aether.storage.blobs import put_blob_bytes
 from aether.storage.paths import safe_resolve_under
 from aether.storage.repositories import ProjectRepository
+from aether.writing_style.selection import assert_evidence_not_style_only
 
 SECTION_DISPLAY_ORDER: dict[str, int] = {
     "abstract": 10,
@@ -105,6 +106,7 @@ def validate_section_grounding(
         elif isinstance(block, LimitationBlock):
             latex_text(block.text)
 
+    assert_evidence_not_style_only(repo, evidence_ids=ev_ids)
     evidence_to_key, _entries, _bib = build_verified_bibtex(repo, cited_evidence_ids=set(ev_ids))
     result_values = _collect_numeric_results(repo)
     for rid in res_ids:

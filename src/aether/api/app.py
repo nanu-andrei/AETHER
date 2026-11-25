@@ -28,6 +28,7 @@ from aether.api.routes import (
     projects,
     retrieval,
     runs,
+    style,
 )
 from aether.config.settings import Settings
 from aether.domain.errors import AetherError, StaleApprovalError
@@ -40,6 +41,7 @@ from aether.services.papers import PaperService
 from aether.services.projects import ProjectService
 from aether.services.retrieval import RetrievalAppService
 from aether.services.runs import RunService
+from aether.services.style import StyleAppService
 from aether.storage.paths import safe_resolve_under
 
 
@@ -161,6 +163,7 @@ def create_app(
     app.state.experiment_service = ExperimentAppService(cfg, repo_root=root)
     app.state.manuscript_service = ManuscriptAppService(cfg, repo_root=root)
     app.state.memory_service = MemoryAppService(cfg, repo_root=root)
+    app.state.style_service = StyleAppService(cfg, repo_root=root)
     app.state.catalog = project_service.catalog
     app.state.bootstrap_token = bootstrap_token or secrets.token_urlsafe(32)
 
@@ -244,6 +247,7 @@ def create_app(
     app.include_router(experiments.router)
     app.include_router(manuscript.router)
     app.include_router(memory.router)
+    app.include_router(style.router)
 
     @app.api_route(
         "/api/{path:path}",

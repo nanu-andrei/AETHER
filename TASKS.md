@@ -37,10 +37,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 28–35
   - Exit: Dual graph projection (`LadybugGraphStore` probe + rebuildable isolated `SqliteAdjacencyGraphStore` fallback meeting `<= 300ms` 10k-node/50k-edge neighborhood p95 SLA), crash-safe outbox & corrupt-graph quarantine rebuild (`memory/projection.py`), mandatory pre-revision recall + canonical SQLite hydration (`memory/recall.py`), optimistic branching/compare-and-swap revisions/injection guards (`memory/revisions.py`), frozen holdout policy evaluation/exact-hash approval/rollback pausing pinned runs (`memory/evolution.py`), Obsidian Markdown exporter preserving `Notes/` (`memory/vault.py`), `/memory/*` API + CLI `memory`/`revisions`/`policy` subcommands, and **UI-09 Mnemosyne Atlas** (`/memory/` with `@xyflow/react`) (`73` offline tests + `7/7` Playwright E2E PASS).
 
-- [ ] **M7 — Publication craft**
+- [x] **M7 — Publication craft** *(verified 2026-11-25)*
   - Skills: scientific-integrity, rag-engineering
   - Chapters: 36–39
-  - Exit: Ranked exemplar corpus and approved profiles, separated indexes, originality and scientific fidelity.
+  - Exit: Versioned `ICORE2026` conference rank snapshot (`config/icore2026_snapshot.json`, `config/style_sources.yaml`), `verify_venue_rank` rejecting workshops/posters/C-tier/ambiguous venues (`writing_style/ranking.py`), full-text/rights/retraction/staleness exemplar gating (`writing_style/selection.py`), local PyMuPDF block rhetorical move profiling & exact-hash `WritingProfile` approval (`writing_style/profiles.py`), separated abstracted Style RAG blocking style-only factual citations (`writing_style/retrieval.py`), local n-gram originality screening blocking verified export on overlap (`writing_style/originality.py`), weighted 7-dimension 0–4 publication rubric (`writing_style/review.py`), `/style/*` API + CLI `style` subcommands + Scriptorium panels inside existing Observatory screens (`/library/`, `/manuscript/`, `/review/`) (`76` offline tests + `8/8` Playwright E2E PASS).
 
 - [ ] **M8 — Cinematic production UI**
   - Skills: frontend-engineering, cinematic-ui

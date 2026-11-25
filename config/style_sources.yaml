@@ -1,0 +1,20 @@
+writing_style:
+  enabled: true
+  ranking_system: ICORE
+  ranking_snapshot: ICORE2026
+  snapshot_file: config/icore2026_snapshot.json
+  allowed_ranks: ["A*", "A", "B"]
+  preferred_ranks: ["A*", "A"]
+  required_article_type: full_research
+  min_profiled_exemplars: 5
+  target_profiled_exemplars: 10
+  min_preferred_rank_exemplars: 3
+  prefer_recent_years: 5
+  max_exemplars: 15
+  min_distinct_author_groups: 3
+  require_rights_review: true
+  allow_uncalibrated_draft_with_explicit_label: true
+  style_only_context: abstracted_profiles
+  raw_example_prose_in_writer_prompt: false
+  require_originality_review: true
+  profile_version: 1
