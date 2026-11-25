@@ -254,3 +254,82 @@ class BootstrapRequest(StrictRecord):
 class BootstrapResponse(StrictRecord):
     csrf_token: str
     expires_at: datetime
+
+
+class SessionStatusResponse(StrictRecord):
+    authenticated: bool
+    csrf_token: str | None = None
+    expires_at: datetime | None = None
+
+
+class StageAttemptSummary(StrictRecord):
+    attempt_id: str
+    run_id: str
+    stage_id: str
+    input_fingerprint: str
+    attempt_no: int = Field(ge=1)
+    status: StageStatus
+    ui_status: str
+    started_at: datetime
+    ended_at: datetime | None = None
+    output_manifest_id: str | None = None
+    error: dict[str, Any] | None = None
+
+
+class EvidenceSummary(StrictRecord):
+    evidence_id: str
+    chunk_id: str
+    source_id: str
+    source_hash: str
+    start_offset: int
+    end_offset: int
+    exact_text: str
+    relation: Literal["supports", "contradicts", "context"]
+    locator: dict[str, Any]
+    status: str
+
+
+class ExperimentResultSummary(StrictRecord):
+    result_id: str
+    experiment_id: str
+    recipe_id: str
+    dataset_manifest_hash: str
+    recipe_hash: str
+    metric: str
+    value: Any
+    units: str
+    uncertainty: dict[str, Any] | None = None
+    limitations: list[str]
+    created_at: datetime
+
+
+class SectionSummary(StrictRecord):
+    section_id: str
+    kind: str
+    current_revision_id: str | None = None
+    display_order: int
+    status: str
+    content_hash: str | None = None
+    author_kind: str | None = None
+    markdown: str = ""
+    claim_count: int = 0
+
+
+class RunDetailResponse(StrictRecord):
+    run: RunSummary
+    stage_attempts: tuple[StageAttemptSummary, ...]
+    approvals: tuple[ApprovalRecord, ...]
+    evidence_count: int = Field(ge=0)
+    experiment_result_count: int = Field(ge=0)
+    section_count: int = Field(ge=0)
+    recent_events: tuple[DomainEvent, ...] = ()
+
+
+class SampleSetupResponse(StrictRecord):
+    project_id: str
+    label: str
+    pdf_relative_path: str
+    csv_relative_path: str
+    pdf_sha256: str
+    csv_sha256: str
+

@@ -19,12 +19,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from aether import __version__
 from aether.api.auth import LoopbackSecurityMiddleware
-from aether.api.routes import health, projects
+from aether.api.routes import health, projects, runs
 from aether.config.settings import Settings
-from aether.domain.errors import AetherError
+from aether.domain.errors import AetherError, StaleApprovalError
 from aether.domain.ids import new_uuid
 from aether.domain.schemas import ProblemDetails
 from aether.services.projects import ProjectService
+from aether.services.runs import RunService
 from aether.storage.paths import safe_resolve_under
 
 
@@ -140,6 +141,7 @@ def create_app(
     app.state.settings = cfg
     app.state.repo_root = root
     app.state.project_service = project_service
+    app.state.run_service = RunService(cfg, repo_root=root)
     app.state.catalog = project_service.catalog
     app.state.bootstrap_token = bootstrap_token or secrets.token_urlsafe(32)
 
@@ -167,6 +169,9 @@ def create_app(
 
     @app.exception_handler(AetherError)
     async def handle_aether_error(request: Request, exc: AetherError) -> JSONResponse:
+        field_errors: dict[str, str] | None = None
+        if isinstance(exc, StaleApprovalError) and exc.current_target_hash:
+            field_errors = {"current_target_hash": exc.current_target_hash}
         return problem_response(
             status=exc.status_code,
             code=exc.code,
@@ -174,6 +179,7 @@ def create_app(
             detail=exc.message,
             request=request,
             retryable=exc.retryable,
+            field_errors=field_errors,
         )
 
     @app.exception_handler(RequestValidationError)
@@ -213,6 +219,7 @@ def create_app(
 
     app.include_router(health.router)
     app.include_router(projects.router)
+    app.include_router(runs.router)
 
     @app.api_route(
         "/api/{path:path}",

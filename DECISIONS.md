@@ -17,5 +17,8 @@
 - D015 (2026-11-25): Maintain `docs/requirements.json` (61 mandatory IDs checked by `verify-kit.py` & `check-release-ledger.py`) alongside `docs/acceptance/requirements.yaml` (78 IDs including `AUX-01..05` and `TOOL-*` families); `src/aether/release/` validates both.
 - D016 (2026-11-25): Enforce tool registry parity across Ch. 05, 06, 16, 29, 32, and 38 with explicit separation of LLM-visible `StructuredTool`s vs internal infrastructure tools.
 - D017 (2026-11-25): Include `ui_sessions`, `schema_migrations`, `instance_metadata`, and `venue_rankings` in `catalog.sqlite` and Scriptorium tables (`exemplar_records`, `move_observations`, `style_patterns`, `style_profiles`, `style_reviews`, `originality_checks`) in `research.sqlite`.
+- D018 (2026-11-25): M1 dense retrieval uses deterministic `LocalHashEmbedder` (384-d L2 unit vectors) with embedded Qdrant + SQLite FTS5 when local `BAAI/bge-m3` weights are absent, preserving swappable `TextEmbedder` protocol for M3 full benchmark.
+- D019 (2026-11-25): Configure Zod v4 `z.config({ jitless: true })` in frontend providers and event schemas so strict CSP `script-src` executes without `'unsafe-eval'` or `Function("")` violations.
+- D020 (2026-11-25): Keep `GET /api/v1/auth/session` non-error (`200 OK {authenticated: false}`) on unauthenticated checks to avoid startup browser 403 console errors while keeping all workspace/project/capabilities routes strictly gated by `require_session` (403).
 
 Append new decisions with date, rationale, options, affected tests and approval where required.

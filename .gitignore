@@ -9,6 +9,8 @@ __pycache__/
 node_modules/
 .next/
 web/out/
+web/test-results/
+web/playwright-report/
 projects/
 artifacts/
 *.sqlite*

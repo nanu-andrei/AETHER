@@ -7,10 +7,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 1–4, 12–15, 24
   - Exit: Clean `.venv` (Python 3.12.10) + `pyproject.toml` + `requirements.lock`; `aether doctor` offline (`local_ready=True`) & `--live` (`verified` on `gemini-3.5-flash-lite`); Next.js 16 static 9-route Observatory shell (`12` static HTML pages + OpenAPI typegen + SHA-256 CSP + Axe WCAG check via Playwright); SQLite WAL migrations + blob/path/auth/registry contracts (`20` stages, `5` aux skills, `25` runtime skills, `113` tools); independent `architect` + `security-reviewer` M0 PASS.
 
-- [ ] **M1 — Real vertical slice**
+- [x] **M1 — Real vertical slice** *(verified 2026-11-25)*
   - Skills: backend-engineering, agent-engineering, rag-engineering
   - Chapters: 13–20
-  - Exit: Licensed PDF + synthetic CSV, real parse/index/retrieval, one evidence-linked section, durable hold/resume, UI actual state.
+  - Exit: Licensed PDF + synthetic CSV (`sample_fixture.py`), real parse (`pymupdf` + `docling`) / chunk / FTS5 + Qdrant RRF index/retrieval, deterministic `binary_detection_v1`, byte-exact `validate_span` evidence (`supports` + `contradicts`), AST-rendered claim+result section, `SqliteSaver` LangGraph holds (`waiting_approval`, `waiting_quota`) & fingerprint reuse, OS-locked `WorkerRunner`, dual-process `start.ps1`/`stop.ps1`, real UI Launchpad (`/`) + Mission Control (`/workspace/`) + Playwright E2E & live `ModelGateway` smoke.
 
 - [ ] **M2 — Discovery and acquisition**
   - Skills: agent-engineering, rag-engineering

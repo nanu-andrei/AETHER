@@ -19,6 +19,8 @@ from aether.config.settings import Settings
 from aether.domain.statuses import CapabilityState
 from aether.services.doctor import run_doctor
 from aether.services.projects import ProjectService
+from aether.services.runs import RunService
+from aether.worker import WorkerRunner
 
 app = typer.Typer(
     name="aether",
@@ -121,6 +123,10 @@ def init_project(
         str,
         typer.Option("--language", help="Primary manuscript language."),
     ] = "en",
+    sample: Annotated[
+        bool,
+        typer.Option("--sample", help="Initialize with synthetic PDF + CSV vertical-slice fixtures."),
+    ] = False,
 ) -> None:
     """Create a new isolated local research project workspace."""
     settings = Settings()
@@ -131,6 +137,9 @@ def init_project(
         objective=objective,
         language=language,
     )
+    if sample:
+        RunService(settings, repo_root=_repo_root()).setup_sample_workspace(summary.project_id)
+        console.print(f"Initialized sample synthetic fixture inside '{summary.slug}'.")
     console.print(f"Created project '{summary.slug}' ({summary.project_id}).")
 
 
@@ -188,6 +197,73 @@ def serve(
         console.print("AETHER API listening on loopback; provide startup bootstrap token via launcher.")
     fastapi_app = create_app(settings, bootstrap_token=token, repo_root=_repo_root())
     uvicorn.run(fastapi_app, host="127.0.0.1", port=settings.port, log_level="info")
+
+
+@app.command()
+def worker(
+    once: Annotated[
+        bool,
+        typer.Option("--once", help="Claim and execute at most one queued/recoverable job, then exit."),
+    ] = False,
+    poll_interval: Annotated[
+        float,
+        typer.Option("--poll-interval", help="Seconds between job queue polls."),
+    ] = 0.5,
+) -> None:
+    """Run the single-owner durable AETHER research worker."""
+    settings = Settings()
+    runner = WorkerRunner(settings, repo_root=_repo_root())
+    if once:
+        handled = runner.run_once()
+        typer.echo(json.dumps(handled or {"status": "idle"}))
+        return
+    console.print(f"AETHER durable worker active ({runner.worker_id}) owning {runner.lock_path}.")
+    runner.run_forever(poll_interval=poll_interval)
+
+
+@app.command("run")
+def run_project(
+    project: Annotated[str, typer.Argument(help="Project slug or ID.")],
+    execute_now: Annotated[
+        bool,
+        typer.Option("--execute-now", help="Run one worker job inline cleanly under worker.lock."),
+    ] = False,
+    simulate_quota_hold: Annotated[
+        bool,
+        typer.Option("--simulate-quota-hold", help="Trigger durable quota hold before STG-10."),
+    ] = False,
+) -> None:
+    """Enqueue (and optionally execute once) a vertical-slice research run."""
+    settings = Settings()
+    run_svc = RunService(settings, repo_root=_repo_root())
+    summary = run_svc.enqueue_run(project, simulate_quota_hold=simulate_quota_hold)
+    console.print(f"Enqueued run {summary.run_id} (status={summary.status.value}).")
+    if execute_now:
+        res = WorkerRunner(settings, repo_root=_repo_root()).run_once()
+        console.print(json.dumps(res or {"status": "idle"}))
+
+
+@app.command()
+def approve(
+    project: Annotated[str, typer.Argument(help="Project slug or ID.")],
+    run_id: Annotated[str, typer.Argument(help="Target run ID.")],
+    approval_id: Annotated[str, typer.Argument(help="Approval request ID.")],
+    expected_hash: Annotated[str, typer.Option("--hash", help="Exact 64-char target_hash to approve.")],
+    decision: Annotated[str, typer.Option("--decision", help="approved or rejected.")] = "approved",
+    note: Annotated[str | None, typer.Option("--note", help="Optional human rationale.")] = None,
+) -> None:
+    """Record a human approval/rejection decision against an exact target hash."""
+    settings = Settings()
+    run_svc = RunService(settings, repo_root=_repo_root())
+    rec = run_svc.decide_approval(
+        project,
+        run_id=run_id,
+        approval_id=approval_id,
+        decision=decision,
+        expected_target_hash=expected_hash,
+        note=note,
+    )
+    console.print(f"Approval {rec.approval_id} decided: {rec.status} (hash={rec.target_hash[:12]}...).")
 
 
 if __name__ == "__main__":

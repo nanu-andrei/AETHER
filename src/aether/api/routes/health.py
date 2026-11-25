@@ -2,22 +2,25 @@
 
 from __future__ import annotations
 
+import secrets
 from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 
 from aether import __api_contract_version__, __version__
-from aether.api.auth import issue_session, require_session
+from aether.api.auth import SESSION_COOKIE_NAME, issue_session, require_session
 from aether.domain.ids import utc_now
 from aether.domain.schemas import (
     BootstrapRequest,
     BootstrapResponse,
     CapabilitiesResponse,
     HealthResponse,
+    SessionStatusResponse,
 )
 from aether.services.doctor import run_doctor
 from aether.storage.db import db_session
+from aether.storage.repositories import CatalogRepository
 
 router = APIRouter(prefix="/api/v1", tags=["system"])
 
@@ -85,6 +88,28 @@ def bootstrap_auth(
     return BootstrapResponse(
         csrf_token=issued["csrf_token"],
         expires_at=datetime.fromisoformat(issued["expires_at"].replace("Z", "+00:00")),
+    )
+
+
+@router.get("/auth/session", response_model=SessionStatusResponse)
+def current_session(request: Request) -> SessionStatusResponse:
+    """Inspect current loopback cookie cleanly (without 403 browser noise) and rotate CSRF if authenticated."""
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    if not token:
+        return SessionStatusResponse(authenticated=False)
+    catalog: CatalogRepository = request.app.state.catalog
+    session = catalog.validate_session(token)
+    if session is None:
+        return SessionStatusResponse(authenticated=False)
+    new_csrf = secrets.token_urlsafe(24)
+    rotated = catalog.rotate_session_csrf(
+        session_id=str(session["session_id"]),
+        new_csrf_token=new_csrf,
+    )
+    return SessionStatusResponse(
+        authenticated=True,
+        csrf_token=new_csrf,
+        expires_at=datetime.fromisoformat(rotated["expires_at"].replace("Z", "+00:00")),
     )
 
 

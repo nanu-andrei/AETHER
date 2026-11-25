@@ -10,18 +10,22 @@ import {
   FlaskConical,
   FileText,
   GitBranch,
+  KeyRound,
+  Lock,
   Scale,
   Settings,
   Sparkles,
   SunMedium,
   Moon,
+  Unlock,
 } from "lucide-react";
-
-type HealthSummary = {
-  status: string;
-  worker_status: string;
-  release_version: string;
-};
+import {
+  ApiProblemError,
+  refreshSession,
+  unlockWithBootstrapToken,
+  useSessionUnlocked,
+  type HealthSummary,
+} from "@/lib/api";
 
 const NAV_ITEMS = [
   { href: "/", label: "Launchpad", icon: Compass },
@@ -40,10 +44,19 @@ export function AetherShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [health, setHealth] = useState<HealthSummary | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
+  const unlocked = useSessionUnlocked();
+  const [unlockOpen, setUnlockOpen] = useState<boolean>(false);
+  const [bootstrapInput, setBootstrapInput] = useState<string>("");
+  const [unlockError, setUnlockError] = useState<string | null>(null);
+  const [unlockBusy, setUnlockBusy] = useState<boolean>(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    refreshSession().catch(() => {});
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,6 +77,25 @@ export function AetherShell({ children }: { children: React.ReactNode }) {
       });
     return () => controller.abort();
   }, []);
+
+  async function handleUnlockSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!bootstrapInput.trim()) {
+      setUnlockError("Enter bootstrap token from projects/.runtime/bootstrap.token.");
+      return;
+    }
+    setUnlockBusy(true);
+    setUnlockError(null);
+    try {
+      await unlockWithBootstrapToken(bootstrapInput);
+      setBootstrapInput("");
+      setUnlockOpen(false);
+    } catch (err: unknown) {
+      setUnlockError(err instanceof ApiProblemError ? err.message : "Failed to unlock session.");
+    } finally {
+      setUnlockBusy(false);
+    }
+  }
 
   return (
     <div
@@ -137,35 +169,99 @@ export function AetherShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center justify-between">
             <span>Worker</span>
-            <span>{health?.worker_status ?? "offline"}</span>
+            <span
+              className={
+                health?.worker_status === "online"
+                  ? "text-[var(--success)]"
+                  : "text-[var(--muted)]"
+              }
+            >
+              {health?.worker_status ?? "offline"}
+            </span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span>Session</span>
+            <span className={unlocked ? "text-[var(--success)]" : "text-[var(--warning)]"}>
+              {unlocked ? "unlocked" : "locked"}
+            </span>
           </div>
         </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 border-b border-[var(--border)] bg-[var(--surface)]/80 px-6 flex items-center justify-between">
+        <header className="h-14 border-b border-[var(--border)] bg-[var(--surface)]/80 px-6 flex items-center justify-between gap-4">
           <div className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
-            Local Research Workbench · M0 Shell
+            Local Research Workbench · Observatory
           </div>
-          <button
-            type="button"
-            onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
-            aria-label={theme === "dark" ? "Light theme — toggle color mode" : "Obsidian theme — toggle color mode"}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-1.5 text-xs text-[var(--text)] hover:border-[var(--accent)]"
-          >
-            {theme === "dark" ? (
-              <>
-                <SunMedium className="h-3.5 w-3.5" />
-                <span>Light</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-3.5 w-3.5" />
-                <span>Obsidian</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setUnlockOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-1.5 text-xs text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              {unlocked ? (
+                <>
+                  <Unlock className="h-3.5 w-3.5 text-[var(--success)]" />
+                  <span>Session unlocked</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5 text-[var(--warning)]" />
+                  <span>Unlock session</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+              aria-label={theme === "dark" ? "Light theme — toggle color mode" : "Obsidian theme — toggle color mode"}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-1.5 text-xs text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              {theme === "dark" ? (
+                <>
+                  <SunMedium className="h-3.5 w-3.5" />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5" />
+                  <span>Obsidian</span>
+                </>
+              )}
+            </button>
+          </div>
         </header>
+
+        {unlockOpen && (
+          <div className="border-b border-[var(--border)] bg-[var(--surface-raised)] px-6 py-3">
+            <form onSubmit={handleUnlockSubmit} className="mx-auto max-w-5xl flex flex-wrap items-center gap-3">
+              <KeyRound className="h-4 w-4 text-[var(--accent)] shrink-0" />
+              <label htmlFor="bootstrap-token-input" className="text-xs text-[var(--muted)]">
+                Bootstrap token (<code className="font-mono">projects/.runtime/bootstrap.token</code>)
+              </label>
+              <input
+                id="bootstrap-token-input"
+                type="password"
+                value={bootstrapInput}
+                onChange={(e) => setBootstrapInput(e.target.value)}
+                placeholder="Paste startup bootstrap token"
+                className="flex-1 min-w-[220px] rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--focus)]"
+              />
+              <button
+                type="submit"
+                disabled={unlockBusy}
+                className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[#06121a] disabled:opacity-50"
+              >
+                {unlockBusy ? "Verifying..." : "Authenticate"}
+              </button>
+              {unlockError && (
+                <span role="alert" className="text-xs text-[var(--danger)]">
+                  {unlockError}
+                </span>
+              )}
+            </form>
+          </div>
+        )}
 
         <main id="main-content" className="flex-1 p-6">
           {children}

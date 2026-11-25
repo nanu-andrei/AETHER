@@ -76,3 +76,8 @@ class QuotaExhaustedError(AetherError):
 class ExternalInferenceDisabledError(AetherError):
     def __init__(self, message: str = "External LLM inference is disabled") -> None:
         super().__init__("external_llm_disabled", message, status_code=503, retryable=False)
+
+
+class ValidationError(AetherError):
+    def __init__(self, message: str, *, code: str = "validation_error") -> None:
+        super().__init__(code, message, status_code=422, retryable=False)

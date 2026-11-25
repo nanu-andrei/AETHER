@@ -1,0 +1,285 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { components } from "./openapi-types";
+
+export type HealthSummary = components["schemas"]["HealthResponse"];
+export type CapabilitiesSummary = components["schemas"]["CapabilitiesResponse"];
+export type ProjectSummary = components["schemas"]["ProjectSummary"];
+export type RunSummary = components["schemas"]["RunSummary"];
+export type RunDetailResponse = components["schemas"]["RunDetailResponse"];
+export type StageAttemptSummary = components["schemas"]["StageAttemptSummary"];
+export type ApprovalRecord = components["schemas"]["ApprovalRecord"];
+export type EvidenceSummary = components["schemas"]["EvidenceSummary"];
+export type ExperimentResultSummary = components["schemas"]["ExperimentResultSummary"];
+export type SectionSummary = components["schemas"]["SectionSummary"];
+export type SampleSetupResponse = components["schemas"]["SampleSetupResponse"];
+export type BootstrapResponse = components["schemas"]["BootstrapResponse"];
+export type SessionStatusResponse = components["schemas"]["SessionStatusResponse"];
+
+export class ApiProblemError extends Error {
+  status: number;
+  code: string;
+  retryable: boolean;
+  fieldErrors?: Record<string, string> | null;
+
+  constructor(payload: {
+    status: number;
+    code: string;
+    detail: string;
+    retryable?: boolean;
+    field_errors?: Record<string, string> | null;
+  }) {
+    super(payload.detail);
+    this.name = "ApiProblemError";
+    this.status = payload.status;
+    this.code = payload.code;
+    this.retryable = Boolean(payload.retryable);
+    this.fieldErrors = payload.field_errors ?? null;
+  }
+}
+
+let memoryCsrfToken: string | null = null;
+const sessionListeners = new Set<() => void>();
+
+export function getCsrfToken(): string | null {
+  return memoryCsrfToken;
+}
+
+export function setCsrfToken(token: string | null): void {
+  memoryCsrfToken = token;
+  sessionListeners.forEach((listener) => listener());
+}
+
+export function subscribeSessionChange(listener: () => void): () => void {
+  sessionListeners.add(listener);
+  return () => {
+    sessionListeners.delete(listener);
+  };
+}
+
+export function useSessionUnlocked(): boolean {
+  return useSyncExternalStore(
+    subscribeSessionChange,
+    () => Boolean(memoryCsrfToken),
+    () => false,
+  );
+}
+
+async function parseErrorResponse(res: Response): Promise<never> {
+  let body: Record<string, unknown> | null = null;
+  try {
+    body = (await res.json()) as Record<string, unknown>;
+  } catch {
+    body = null;
+  }
+  throw new ApiProblemError({
+    status: res.status,
+    code: typeof body?.code === "string" ? body.code : `http_${res.status}`,
+    detail:
+      typeof body?.detail === "string"
+        ? body.detail
+        : `Request failed with HTTP ${res.status}`,
+    retryable: Boolean(body?.retryable),
+    field_errors:
+      body?.field_errors && typeof body.field_errors === "object"
+        ? (body.field_errors as Record<string, string>)
+        : null,
+  });
+}
+
+async function apiRequest<T>(
+  path: string,
+  init: RequestInit = {},
+  requiresCsrf = false,
+): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (requiresCsrf) {
+    if (!memoryCsrfToken) {
+      throw new ApiProblemError({
+        status: 403,
+        code: "session_locked",
+        detail: "Local session is locked. Unlock session with your startup bootstrap token first.",
+      });
+    }
+    headers.set("X-CSRF-Token", memoryCsrfToken);
+  }
+  const res = await fetch(path, {
+    ...init,
+    credentials: "include",
+    headers,
+  });
+  if (!res.ok) {
+    return parseErrorResponse(res);
+  }
+  return (await res.json()) as T;
+}
+
+export async function refreshSession(): Promise<SessionStatusResponse> {
+  const res = await fetch("/api/v1/auth/session", {
+    method: "GET",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    setCsrfToken(null);
+    return { authenticated: false, csrf_token: null, expires_at: null };
+  }
+  const data = (await res.json()) as SessionStatusResponse;
+  if (data.authenticated && data.csrf_token) {
+    setCsrfToken(data.csrf_token);
+  } else {
+    setCsrfToken(null);
+  }
+  return data;
+}
+
+export async function unlockWithBootstrapToken(token: string): Promise<BootstrapResponse> {
+  const res = await fetch("/api/v1/auth/bootstrap", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "X-AETHER-Bootstrap": token.trim(),
+    },
+    body: JSON.stringify({}),
+  });
+  if (!res.ok) {
+    return parseErrorResponse(res);
+  }
+  const data = (await res.json()) as BootstrapResponse;
+  setCsrfToken(data.csrf_token);
+  return data;
+}
+
+export function fetchHealth(): Promise<HealthSummary> {
+  return apiRequest<HealthSummary>("/api/v1/health");
+}
+
+export function fetchCapabilities(): Promise<CapabilitiesSummary> {
+  return apiRequest<CapabilitiesSummary>("/api/v1/capabilities");
+}
+
+export function fetchProjects(): Promise<{ items: ProjectSummary[]; limit: number; offset: number }> {
+  return apiRequest<{ items: ProjectSummary[]; limit: number; offset: number }>("/api/v1/projects");
+}
+
+export function fetchProject(projectId: string): Promise<ProjectSummary> {
+  return apiRequest<ProjectSummary>(`/api/v1/projects/${encodeURIComponent(projectId)}`);
+}
+
+export function createProject(input: {
+  slug: string;
+  display_name: string;
+  objective: string;
+  language?: string;
+}): Promise<ProjectSummary> {
+  return apiRequest<ProjectSummary>(
+    "/api/v1/projects",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function setupSampleProject(projectId: string): Promise<SampleSetupResponse> {
+  return apiRequest<SampleSetupResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/sample`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function fetchProjectRuns(projectId: string): Promise<{ items: RunSummary[] }> {
+  return apiRequest<{ items: RunSummary[] }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/runs`,
+  );
+}
+
+export function startProjectRun(
+  projectId: string,
+  options: { simulate_quota_hold?: boolean; use_docling?: boolean; idempotency_key?: string } = {},
+): Promise<RunSummary> {
+  return apiRequest<RunSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/runs`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(options),
+    },
+    true,
+  );
+}
+
+export function fetchRunDetail(projectId: string, runId: string): Promise<RunDetailResponse> {
+  return apiRequest<RunDetailResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}`,
+  );
+}
+
+export function pauseProjectRun(projectId: string, runId: string): Promise<RunSummary> {
+  return apiRequest<RunSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/pause`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function resumeProjectRun(projectId: string, runId: string): Promise<RunSummary> {
+  return apiRequest<RunSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/resume`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function cancelProjectRun(projectId: string, runId: string): Promise<RunSummary> {
+  return apiRequest<RunSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/cancel`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function submitApprovalDecision(
+  projectId: string,
+  runId: string,
+  input: {
+    approval_id: string;
+    decision: "approved" | "rejected";
+    expected_target_hash: string;
+    note?: string;
+  },
+): Promise<ApprovalRecord> {
+  return apiRequest<ApprovalRecord>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/approvals`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function fetchProjectEvidence(projectId: string): Promise<{ items: EvidenceSummary[] }> {
+  return apiRequest<{ items: EvidenceSummary[] }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/evidence`,
+  );
+}
+
+export function fetchProjectExperiments(
+  projectId: string,
+): Promise<{ items: ExperimentResultSummary[] }> {
+  return apiRequest<{ items: ExperimentResultSummary[] }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/experiments`,
+  );
+}
+
+export function fetchProjectSections(projectId: string): Promise<{ items: SectionSummary[] }> {
+  return apiRequest<{ items: SectionSummary[] }>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/sections`,
+  );
+}

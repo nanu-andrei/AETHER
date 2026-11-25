@@ -19,3 +19,37 @@ You are building a real local-first scientific research application, not a demo.
 All REL-001..032 are mandatory; STG-01..20, UI-01..09, auxiliary skills and every tool require traceable tests. `docs/requirements.json` is an initial registry, NOT proof. Extend it with executable test mappings and evidence. Run lint/types/tests, clean Windows launch, real authorized Gemini smoke, retrieval benchmark, scientific/export checks, recovery, graph revision and policy evaluation, browser interaction and screenshot inspection. Use `aether-release-verification` and implement the real `scripts/verify-release.ps1` per chapters 24–27, 34, 39. Distinguish offline-fixture, live-free, production-ui, windows-clean profiles. Only PASS on all gates permits fully verified release; FAIL/BLOCKED/NOT_RUN never count as success. Do not fabricate evidence. Human assessment remains necessary. `scripts/check-release-ledger.py` is an additional starter audit, not a substitute for real test execution or final evaluator.
 
 Update state, decisions, bugs, verification, tasks and handoff every milestone; record exact commands, exits, evidence, source revision, remaining risks. If quota or context ends, stop at durable checkpoint. Never claim product implemented just because the kit exists.
+
+## Context-Efficient Development Continuity Protocol (Mandatory)
+Effective immediately across all sessions without weakening any scientific, security, architectural, or release guardrail:
+
+### Persistent Memory & Checkpointing
+- Maintain `HANDOFF.md` as a compact, actionable checkpoint (preferably under 1,500 words, never an accumulated transcript) containing:
+  1. Current milestone and active task.
+  2. Completed and verified functionality.
+  3. Exact next implementation action.
+  4. Relevant source file paths and responsibilities.
+  5. Commands required to execute and test the current implementation.
+  6. Latest verification results and their artifact paths.
+  7. Outstanding bugs, blockers, and dependencies.
+  8. Relevant architectural decisions.
+  9. Required skills and reference documents for the next task.
+  10. Current Git commit and uncommitted changes.
+- Maintain `DEVELOPMENT_STATE.md`, `TASKS.md`, `DECISIONS.md`, `BUGS.md`, and `VERIFICATION.md` as structured persistent memory.
+- Update these continuity records after each meaningful implementation task, not only when a session ends.
+
+### Fast Session Resume
+- At the start of any resumed session, read `HANDOFF.md`, `DEVELOPMENT_STATE.md`, and `TASKS.md`, perform a lightweight Git and workspace consistency check, and immediately continue the next unfinished task without restarting completed milestones.
+- Perform broader codebase exploration only if saved state is inconsistent with the actual repository.
+
+### Context Efficiency Rules
+1. Do not repeatedly scan the entire repository.
+2. Do not repeatedly read the complete engineering specification (`docs/ENGINEERING_SPECIFICATION.md`).
+3. Load only the reference documents and skills relevant to the active milestone.
+4. Use existing development records to locate relevant implementation files.
+5. Read targeted code sections rather than entire large files whenever possible.
+6. Delegate bounded tasks to specialist agents with minimal necessary context.
+7. Require specialist agents to return concise summaries, modified file paths, verification results, and unresolved issues.
+8. Do not repeat completed work or successful expensive tests without a concrete regression-testing requirement.
+9. Store large test outputs and diagnostic logs as local artifacts under `artifacts/`, returning concise summaries and file references.
+10. Preserve all scientific, security, architectural, and release guardrails regardless of context optimization.

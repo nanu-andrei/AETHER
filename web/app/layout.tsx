@@ -7,6 +7,7 @@ import "@fontsource/geist-mono/500.css";
 import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./globals.css";
+import { AetherProviders } from "@/components/providers";
 import { AetherShell } from "@/components/aether-shell";
 
 export const metadata: Metadata = {
@@ -22,7 +23,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--text)]">
-        <AetherShell>{children}</AetherShell>
+        <AetherProviders>
+          <AetherShell>{children}</AetherShell>
+        </AetherProviders>
       </body>
     </html>
   );
