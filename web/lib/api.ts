@@ -34,6 +34,13 @@ export type ExperimentRunResponse = components["schemas"]["ExperimentRunResponse
 export type StagedClaimSummary = components["schemas"]["StagedClaimSummary"];
 export type LiteratureMatrixEntry = components["schemas"]["LiteratureMatrixEntry"];
 export type ContributionSummary = components["schemas"]["ContributionSummary"];
+export type SectionRevisionItem = components["schemas"]["SectionRevisionItem"];
+export type ManuscriptSectionDetailResponse = components["schemas"]["ManuscriptSectionDetailResponse"];
+export type ManuscriptOverviewResponse = components["schemas"]["ManuscriptOverviewResponse"];
+export type FigureGenerateResponse = components["schemas"]["FigureGenerateResponse"];
+export type ReviewIssueSummary = components["schemas"]["ReviewIssueSummary"];
+export type ReviewOverviewResponse = components["schemas"]["ReviewOverviewResponse"];
+export type ExportBundleResponse = components["schemas"]["ExportBundleResponse"];
 
 export class ApiProblemError extends Error {
   status: number;
@@ -606,6 +613,131 @@ export function decideContribution(
 ): Promise<ContributionSummary> {
   return apiRequest<ContributionSummary>(
     `/api/v1/projects/${encodeURIComponent(projectId)}/contributions/${encodeURIComponent(contributionId)}/decide`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function fetchManuscriptOverview(projectId: string): Promise<ManuscriptOverviewResponse> {
+  return apiRequest<ManuscriptOverviewResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/manuscript/sections`,
+  );
+}
+
+export function fetchSectionDetail(
+  projectId: string,
+  sectionId: string,
+): Promise<ManuscriptSectionDetailResponse> {
+  return apiRequest<ManuscriptSectionDetailResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/manuscript/sections/${encodeURIComponent(sectionId)}`,
+  );
+}
+
+export function saveManuscriptSection(
+  projectId: string,
+  sectionId: string,
+  input: {
+    section_kind:
+      | "abstract"
+      | "introduction"
+      | "related_work"
+      | "methodology"
+      | "results"
+      | "discussion"
+      | "conclusion"
+      | "limitations";
+    title: string;
+    is_synthetic: boolean;
+    blocks: Record<string, unknown>[];
+    expected_revision_id?: string | null;
+    check_concurrency?: boolean;
+  },
+): Promise<ManuscriptSectionDetailResponse> {
+  return apiRequest<ManuscriptSectionDetailResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/manuscript/sections/${encodeURIComponent(sectionId)}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function generateManuscriptFigure(
+  projectId: string,
+  input: { result_ids?: string[] | null; title?: string },
+): Promise<FigureGenerateResponse> {
+  return apiRequest<FigureGenerateResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/manuscript/figures`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function fetchReviewOverview(projectId: string): Promise<ReviewOverviewResponse> {
+  return apiRequest<ReviewOverviewResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/review/issues`,
+  );
+}
+
+export function runManuscriptReview(projectId: string): Promise<ReviewOverviewResponse> {
+  return apiRequest<ReviewOverviewResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/review/run`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function decideReviewIssue(
+  projectId: string,
+  issueId: string,
+  input: { status: "resolved" | "wont_fix"; resolution_note?: string },
+): Promise<ReviewIssueSummary> {
+  return apiRequest<ReviewIssueSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/review/issues/${encodeURIComponent(issueId)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function decideFinalManuscriptApproval(
+  projectId: string,
+  input: {
+    decision: "approved" | "rejected";
+    expected_manuscript_hash: string;
+    note?: string;
+  },
+): Promise<ApprovalRecord> {
+  return apiRequest<ApprovalRecord>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/review/final-approval`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function exportManuscriptBundle(
+  projectId: string,
+  input: { title: string; mode: "draft" | "verified"; compile_pdf?: boolean },
+): Promise<ExportBundleResponse> {
+  return apiRequest<ExportBundleResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/export`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

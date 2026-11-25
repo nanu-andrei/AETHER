@@ -27,10 +27,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 16, 19
   - Exit: Read-only AST code & CSV/PII data dictionary inventory (`experiments/ingestion.py`), 4 whitelisted deterministic recipes (`binary_detection_v1`, `descriptive_stats_v1`, `outlier_iqr_v1`, `compare_groups_v1` with Welch t-test & session-leakage check), `RESEARCH_V3_SQL` (`staged_claims`, `contributions`), contradiction/qualifier/retraction claim verifier & literature matrix & exact-hash contribution gate (`evidence/verification.py`), `/inventory`, `/experiments/run`, `/claims/*`, `/literature-matrix`, `/contributions/*` API, and **UI-05 Experiment Lab** (`/experiments/` with ECharts) (`63` offline tests + `5/5` Playwright E2E PASS).
 
-- [ ] **M5 — Authoring and export**
-  - Skills: scientific-integrity
-  - Chapters: 19, 23
-  - Exit: Versioned sections, figures, citations, independent review, hard export gate and PDF.
+- [x] **M5 — Authoring and export** *(verified 2026-11-25)*
+  - Skills: scientific-integrity, frontend-engineering
+  - Chapters: 8, 19, 23
+  - Exit: AST authoring with optimistic revision locking (`409` conflict) and automatic stale approval/issue invalidation (`manuscript/authoring.py`), verified BibTeX key/retraction guard (`manuscript/bibtex.py`), deterministic Matplotlib Okabe-Ito PNG+SVG figures (`manuscript/figures.py`), safe escaped LaTeX (`-no-shell-escape`, honest `"compiler_unavailable"` when `xelatex`/`pdflatex` absent) (`manuscript/latex.py`), 6-perspective scientific peer review (`manuscript/review.py`), hard verified export gate & zip-slip-safe bundle (`manuscript/export.py`), REST routes (`/manuscript/*`, `/review/*`, `/export/*`), CLI `verify`/`export`, **UI-06 Manuscript Studio** (`/manuscript/` with TipTap), and **UI-07 Review Tribunal** (`/review/`) (`68` offline tests + `6/6` Playwright E2E PASS).
 
 - [ ] **M6 — Graph memory and controlled evolution**
   - Skills: graph-memory

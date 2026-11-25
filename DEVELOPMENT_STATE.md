@@ -1,16 +1,16 @@
 # Development state
 
-- Current baseline commit: `4b3d4ad` (`feat(m3): complete structured parsing, hybrid RAG reranker, gold benchmark, and Evidence Atlas`; M4 commit immediately following ledger checkpoint)
+- Current baseline commit (prior to M5 commit): `2f2205f` (`feat(m4): complete original research ingestion, deterministic recipes, claim verification, and Experiment Lab`)
 - Completed scope:
-  - **M0 (`2233095`)**, **M1 (`f28927f`)**, **M2 (`0facc2f`)**, **M3 (`4b3d4ad`)** *(verified & committed)*.
-  - **M4 — Original research and scientific validation** *(verified offline + dual-process Playwright E2E)*:
-    - Read-only AST-only code & CSV/PII data dictionary inventory (`src/aether/experiments/ingestion.py`).
-    - Four whitelisted deterministic recipes (`src/aether/experiments/recipes/{binary_detection,descriptive_stats,outlier_detection,compare_groups}.py` + `runner.py` with dataset/recipe hashing, units, uncertainty, limitations, and session-leakage detection).
-    - Forward SQLite `RESEARCH_V3_SQL` (`staged_claims`, `contributions`), span/result/contradiction/qualifier/overclaim verification, `not_reported`-explicit literature comparison matrix, and exact-hash contribution approval gate (`src/aether/evidence/verification.py`).
-    - `ExperimentAppService` (`services/experiments.py`), `/inventory`, `/experiments/run`, `/claims/*`, `/literature-matrix`, `/contributions/*` REST API (`api/routes/experiments.py`), and **UI-05 Experiment Lab** (`web/app/experiments/page.tsx` with ECharts visualization).
+  - **M0 (`2233095`)**, **M1 (`f28927f`)**, **M2 (`0facc2f`)**, **M3 (`4b3d4ad`)**, **M4 (`2f2205f`)** *(verified & committed)*.
+  - **M5 — Authoring and export** *(verified offline + dual-process Playwright E2E)*:
+    - Extended structured AST blocks (`FigureRefBlock`, `TableRefBlock`, `LimitationBlock` in `src/aether/manuscript/schema.py` & `renderer.py`), optimistic concurrency (`409 revision_conflict`), unified Markdown diffs, and automatic stale invalidation of active `final_manuscript` approvals and `open` `review_issues` on any section edit (`src/aether/storage/repositories.py`, `src/aether/manuscript/authoring.py`).
+    - Verified BibTeX key synthesis & retracted/unverified citation blocking (`src/aether/manuscript/bibtex.py`), deterministic Matplotlib Okabe-Ito PNG+SVG figure generator from SQLite `results` with synthetic banner (`src/aether/manuscript/figures.py`), safe escaped LaTeX renderer rejecting raw TeX primitives (`\write18`, `\input`, `\openout1`, etc.) + `-no-shell-escape` compiler runner honestly reporting `"compiler_unavailable"` when host lacks TeX (`src/aether/manuscript/latex.py`).
+    - Independent 6-perspective peer review (`src/aether/manuscript/review.py`) and hard verified export gate + zip-slip-safe bundle excluding raw external copyrighted PDFs (`src/aether/manuscript/export.py`).
+    - `ManuscriptAppService` (`services/manuscript.py`), `/manuscript/*`, `/review/*`, `/export/*` routes (`api/routes/manuscript.py`), CLI `aether verify` / `aether export` (`cli.py`), **UI-06 Manuscript Studio** (`/manuscript/` with TipTap `immediatelyRender: false`) & **UI-07 Review Tribunal** (`/review/`).
 - Verification status:
-  - `scripts/test.ps1`: PASS (`pip check`, `ruff`, `mypy` 83 files, `63` offline pytest tests -> `artifacts/backend.xml`, `eslint`, `tsc`, `vitest`, `next build` 12 static pages).
-  - Dual-process `start.ps1` + Playwright (`m0`–`m4`) + `stop.ps1`: PASS (`5/5` in `43.2s`, `0` console/page/CSP errors).
+  - `scripts/test.ps1`: PASS (`pip check`, `ruff`, `mypy` 91 files, `68 passed, 3 deselected` -> `artifacts/backend.xml`, `eslint`, `tsc`, `vitest`, `next build` 12 static pages).
+  - Dual-process `start.ps1` + Playwright (`m0`–`m5`) + `stop.ps1`: PASS (`6/6` in `52.9s`, `0` console/page/CSP errors).
 - Runtime Gemini: Key configured (`GEMINI_API_KEY` present); live structured smoke verified; `allow_external_llm` remains `False` by default.
-- Known deferred issues: `BUG-008` (`ladybug 0.22.3` missing OpenSSL 3 DLLs on Windows PATH, deferred to M6); `tex_compiler` not installed on PATH (M5 honest blocker / source-only export).
-- Next: **M5 — Authoring and export** (`docs/references/08, 19, 23`, `scientific-integrity` skill: versioned AST manuscript editing with optimistic concurrency, Matplotlib deterministic figure/table/BibTeX generation, six-perspective independent peer review + hard export blocker gate, safe LaTeX renderer + controlled local TeX compilation / honest source-only export when compiler absent, **UI-06 Manuscript Studio** `/manuscript/` + **UI-07 Review Tribunal** `/review/`).
+- Known open/host notes: `BUG-008` (`ladybug 0.22.3` missing OpenSSL 3 DLLs on Windows PATH — resolving/rebuilding in **M6**); `tex_compiler` not installed on Windows PATH (`compile_tex_sandboxed` emits honest `"compiler_unavailable"` without fabricating `paper.pdf`).
+- Next: **M6 — Graph memory and controlled evolution** (`docs/references/28–35`, `graph-memory` skill: resolve/validate `BUG-008` LadybugDB DLL path or SQLite canonical projection + Ladybug graph parity/rebuild, Mnemosyne typed graph entities & revision ancestry edges, recall before revision / restart revision test, Obsidian Markdown vault export under `memory/vault/`, and frozen holdout evaluation + explicit approval & rollback for policy/skill evolution, plus **UI-08 Memory & Evolution** `/memory/`).

@@ -577,3 +577,87 @@ class ContributionSummary(StrictRecord):
     approval_id: str | None = None
     status: str
 
+
+class SectionRevisionItem(StrictRecord):
+    revision_id: str
+    section_id: str
+    parent_revision_id: str | None = None
+    ast_artifact_id: str
+    content_hash: str
+    author_kind: str
+    created_at: str
+
+
+class ManuscriptSectionDetailResponse(StrictRecord):
+    section_id: str
+    section_kind: str
+    display_order: int
+    status: str
+    revision_id: str
+    parent_revision_id: str | None = None
+    content_hash: str
+    rendered_markdown: str
+    diff_unified: str = ""
+    diff_added_lines: int = 0
+    diff_removed_lines: int = 0
+    document: dict[str, Any]
+    revisions: tuple[SectionRevisionItem, ...] = ()
+
+
+class ManuscriptOverviewResponse(StrictRecord):
+    project_id: str
+    manuscript_hash: str
+    sections: tuple[SectionSummary, ...] = ()
+    figures: tuple[ArtifactRecord, ...] = ()
+    verified_evidence: tuple[EvidenceSummary, ...] = ()
+    experiment_results: tuple[ExperimentResultSummary, ...] = ()
+
+
+class FigureGenerateResponse(StrictRecord):
+    png_artifact_id: str
+    svg_artifact_id: str
+    png_relative_path: str
+    svg_relative_path: str
+    png_sha256: str
+    svg_sha256: str
+    title: str
+    is_synthetic: bool
+    result_ids: tuple[str, ...] = ()
+    data_hash: str
+
+
+class ReviewIssueSummary(StrictRecord):
+    issue_id: str
+    run_id: str
+    section_revision_id: str
+    claim_id: str | None = None
+    severity: str
+    category: str
+    status: str
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReviewOverviewResponse(StrictRecord):
+    project_id: str
+    manuscript_hash: str
+    perspectives_evaluated: tuple[str, ...] = ()
+    issues: tuple[ReviewIssueSummary, ...] = ()
+    open_blocking_count: int = 0
+    ready_for_final_approval: bool = False
+    final_approval: ApprovalRecord | None = None
+
+
+class ExportBundleResponse(StrictRecord):
+    bundle_artifact_id: str
+    mode: Literal["draft", "verified"]
+    manuscript_hash: str
+    compiler_status: str
+    compiler_detail: str
+    pdf_generated: bool
+    is_synthetic: bool
+    file_count: int
+    files: tuple[str, ...] = ()
+    bundle_sha256: str
+    output_dir_relative: str
+
+

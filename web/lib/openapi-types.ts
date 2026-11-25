@@ -646,6 +646,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/manuscript/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Manuscript Overview */
+        get: operations["get_manuscript_overview_api_v1_projects__project_id__manuscript_sections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/manuscript/sections/{section_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Section Detail */
+        get: operations["get_section_detail_api_v1_projects__project_id__manuscript_sections__section_id__get"];
+        /** Save Section */
+        put: operations["save_section_api_v1_projects__project_id__manuscript_sections__section_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/manuscript/figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Figure */
+        post: operations["generate_figure_api_v1_projects__project_id__manuscript_figures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/manuscript/figures/{artifact_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Figure Image */
+        get: operations["get_figure_image_api_v1_projects__project_id__manuscript_figures__artifact_id__image_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/review/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review Overview */
+        get: operations["get_review_overview_api_v1_projects__project_id__review_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/review/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Review */
+        post: operations["run_review_api_v1_projects__project_id__review_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/review/issues/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Review Issue */
+        post: operations["decide_review_issue_api_v1_projects__project_id__review_issues__issue_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/review/final-approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Final Approval */
+        post: operations["decide_final_approval_api_v1_projects__project_id__review_final_approval_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export Manuscript */
+        post: operations["export_manuscript_api_v1_projects__project_id__export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/export/bundle/{artifact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Export Bundle */
+        get: operations["download_export_bundle_api_v1_projects__project_id__export_bundle__artifact_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -728,6 +899,35 @@ export interface components {
             created_at: string;
             /** Decided At */
             decided_at?: string | null;
+        };
+        /** ArtifactRecord */
+        ArtifactRecord: {
+            /** Artifact Id */
+            artifact_id: string;
+            /** Kind */
+            kind: string;
+            /** Relative Path */
+            relative_path: string;
+            /** Sha256 */
+            sha256: string;
+            /** Bytes */
+            bytes: number;
+            /** Schema Version */
+            schema_version: number;
+            /** Producer Stage */
+            producer_stage: string;
+            /** Producer Attempt Id */
+            producer_attempt_id?: string | null;
+            /**
+             * Valid
+             * @default true
+             */
+            valid: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** Body_upload_paper_pdf_api_v1_projects__project_id__papers__paper_id__upload_pdf_post */
         Body_upload_paper_pdf_api_v1_projects__project_id__papers__paper_id__upload_pdf_post: {
@@ -821,6 +1021,16 @@ export interface components {
              * @default []
              */
             items: components["schemas"]["RetrievalHitSummary"][];
+        };
+        /** CitationRun */
+        CitationRun: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "citation";
+            /** Evidence Ids */
+            evidence_ids: string[];
         };
         /** ClaimProposal */
         ClaimProposal: {
@@ -1011,6 +1221,16 @@ export interface components {
             /** Source Id */
             source_id?: string | null;
         };
+        /** DecideReviewIssueRequest */
+        DecideReviewIssueRequest: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "resolved" | "wont_fix";
+            /** Resolution Note */
+            resolution_note?: string | null;
+        };
         /** DiscoverPapersRequest */
         DiscoverPapersRequest: {
             /** Queries */
@@ -1171,15 +1391,148 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** ExportBundleRequest */
+        ExportBundleRequest: {
+            /**
+             * Title
+             * @default AETHER Research Manuscript
+             */
+            title: string;
+            /**
+             * Mode
+             * @default verified
+             * @enum {string}
+             */
+            mode: "draft" | "verified";
+            /**
+             * Compile Pdf
+             * @default true
+             */
+            compile_pdf: boolean;
+        };
+        /** ExportBundleResponse */
+        ExportBundleResponse: {
+            /** Bundle Artifact Id */
+            bundle_artifact_id: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "draft" | "verified";
+            /** Manuscript Hash */
+            manuscript_hash: string;
+            /** Compiler Status */
+            compiler_status: string;
+            /** Compiler Detail */
+            compiler_detail: string;
+            /** Pdf Generated */
+            pdf_generated: boolean;
+            /** Is Synthetic */
+            is_synthetic: boolean;
+            /** File Count */
+            file_count: number;
+            /**
+             * Files
+             * @default []
+             */
+            files: string[];
+            /** Bundle Sha256 */
+            bundle_sha256: string;
+            /** Output Dir Relative */
+            output_dir_relative: string;
+        };
+        /** FigureGenerateResponse */
+        FigureGenerateResponse: {
+            /** Png Artifact Id */
+            png_artifact_id: string;
+            /** Svg Artifact Id */
+            svg_artifact_id: string;
+            /** Png Relative Path */
+            png_relative_path: string;
+            /** Svg Relative Path */
+            svg_relative_path: string;
+            /** Png Sha256 */
+            png_sha256: string;
+            /** Svg Sha256 */
+            svg_sha256: string;
+            /** Title */
+            title: string;
+            /** Is Synthetic */
+            is_synthetic: boolean;
+            /**
+             * Result Ids
+             * @default []
+             */
+            result_ids: string[];
+            /** Data Hash */
+            data_hash: string;
+        };
+        /** FigureRefBlock */
+        FigureRefBlock: {
+            /** Block Id */
+            block_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "figure_ref";
+            /** Artifact Id */
+            artifact_id: string;
+            /** Label */
+            label: string;
+            /** Caption */
+            caption: string;
+            /**
+             * Is Synthetic
+             * @default false
+             */
+            is_synthetic: boolean;
+        };
+        /** FinalManuscriptApprovalRequest */
+        FinalManuscriptApprovalRequest: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "rejected";
+            /** Expected Manuscript Hash */
+            expected_manuscript_hash: string;
+            /** Note */
+            note?: string | null;
+        };
         /**
          * FreshnessStatus
          * @enum {string}
          */
         FreshnessStatus: "fresh" | "stale" | "invalidated" | "unknown";
+        /** GenerateFigureRequest */
+        GenerateFigureRequest: {
+            /** Result Ids */
+            result_ids?: string[] | null;
+            /**
+             * Title
+             * @default Deterministic Experiment Metrics
+             */
+            title: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Heading */
+        Heading: {
+            /** Block Id */
+            block_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "heading";
+            /** Level */
+            level: number;
+            /** Text */
+            text: string;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -1261,6 +1614,18 @@ export interface components {
             /** Bytes */
             bytes: number;
         };
+        /** LimitationBlock */
+        LimitationBlock: {
+            /** Block Id */
+            block_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "limitation";
+            /** Text */
+            text: string;
+        };
         /** LiteratureMatrixEntry */
         LiteratureMatrixEntry: {
             /** Paper Id */
@@ -1297,6 +1662,76 @@ export interface components {
         LiteratureMatrixResponse: {
             /** Items */
             items: components["schemas"]["LiteratureMatrixEntry"][];
+        };
+        /** ManuscriptOverviewResponse */
+        ManuscriptOverviewResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Manuscript Hash */
+            manuscript_hash: string;
+            /**
+             * Sections
+             * @default []
+             */
+            sections: components["schemas"]["SectionSummary"][];
+            /**
+             * Figures
+             * @default []
+             */
+            figures: components["schemas"]["ArtifactRecord"][];
+            /**
+             * Verified Evidence
+             * @default []
+             */
+            verified_evidence: components["schemas"]["EvidenceSummary"][];
+            /**
+             * Experiment Results
+             * @default []
+             */
+            experiment_results: components["schemas"]["ExperimentResultSummary"][];
+        };
+        /** ManuscriptSectionDetailResponse */
+        ManuscriptSectionDetailResponse: {
+            /** Section Id */
+            section_id: string;
+            /** Section Kind */
+            section_kind: string;
+            /** Display Order */
+            display_order: number;
+            /** Status */
+            status: string;
+            /** Revision Id */
+            revision_id: string;
+            /** Parent Revision Id */
+            parent_revision_id?: string | null;
+            /** Content Hash */
+            content_hash: string;
+            /** Rendered Markdown */
+            rendered_markdown: string;
+            /**
+             * Diff Unified
+             * @default
+             */
+            diff_unified: string;
+            /**
+             * Diff Added Lines
+             * @default 0
+             */
+            diff_added_lines: number;
+            /**
+             * Diff Removed Lines
+             * @default 0
+             */
+            diff_removed_lines: number;
+            /** Document */
+            document: {
+                [key: string]: unknown;
+            };
+            /**
+             * Revisions
+             * @default []
+             */
+            revisions: components["schemas"]["SectionRevisionItem"][];
         };
         /** PaperListResponse */
         PaperListResponse: {
@@ -1424,6 +1859,20 @@ export interface components {
              */
             checked_at: string;
         };
+        /** Paragraph */
+        Paragraph: {
+            /** Block Id */
+            block_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "paragraph";
+            /** Runs */
+            runs: (components["schemas"]["TextRun"] | components["schemas"]["CitationRun"] | components["schemas"]["ResultRun"])[];
+            /** Claim Ids */
+            claim_ids?: string[];
+        };
         /** ProjectListResponse */
         ProjectListResponse: {
             /** Items */
@@ -1538,6 +1987,21 @@ export interface components {
              * @default []
              */
             missing_metadata: string[];
+        };
+        /** ResultRun */
+        ResultRun: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "result";
+            /** Result Id */
+            result_id: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "integer" | "decimal_2" | "percent_1";
         };
         /** RetrievalHitSummary */
         RetrievalHitSummary: {
@@ -1673,6 +2137,55 @@ export interface components {
              */
             collections: components["schemas"]["CollectionStatusSummary"][];
         };
+        /** ReviewIssueSummary */
+        ReviewIssueSummary: {
+            /** Issue Id */
+            issue_id: string;
+            /** Run Id */
+            run_id: string;
+            /** Section Revision Id */
+            section_revision_id: string;
+            /** Claim Id */
+            claim_id?: string | null;
+            /** Severity */
+            severity: string;
+            /** Category */
+            category: string;
+            /** Status */
+            status: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            };
+        };
+        /** ReviewOverviewResponse */
+        ReviewOverviewResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Manuscript Hash */
+            manuscript_hash: string;
+            /**
+             * Perspectives Evaluated
+             * @default []
+             */
+            perspectives_evaluated: string[];
+            /**
+             * Issues
+             * @default []
+             */
+            issues: components["schemas"]["ReviewIssueSummary"][];
+            /**
+             * Open Blocking Count
+             * @default 0
+             */
+            open_blocking_count: number;
+            /**
+             * Ready For Final Approval
+             * @default false
+             */
+            ready_for_final_approval: boolean;
+            final_approval?: components["schemas"]["ApprovalRecord"] | null;
+        };
         /** RunDetailResponse */
         RunDetailResponse: {
             run: components["schemas"]["RunSummary"];
@@ -1772,10 +2285,51 @@ export interface components {
             /** Csv Sha256 */
             csv_sha256: string;
         };
+        /** SaveSectionRequest */
+        SaveSectionRequest: {
+            /**
+             * Section Kind
+             * @enum {string}
+             */
+            section_kind: "abstract" | "introduction" | "related_work" | "methodology" | "results" | "discussion" | "conclusion" | "limitations";
+            /** Title */
+            title: string;
+            /**
+             * Is Synthetic
+             * @default false
+             */
+            is_synthetic: boolean;
+            /** Blocks */
+            blocks: (components["schemas"]["Heading"] | components["schemas"]["Paragraph"] | components["schemas"]["FigureRefBlock"] | components["schemas"]["TableRefBlock"] | components["schemas"]["LimitationBlock"])[];
+            /** Expected Revision Id */
+            expected_revision_id?: string | null;
+            /**
+             * Check Concurrency
+             * @default true
+             */
+            check_concurrency: boolean;
+        };
         /** SectionListResponse */
         SectionListResponse: {
             /** Items */
             items: components["schemas"]["SectionSummary"][];
+        };
+        /** SectionRevisionItem */
+        SectionRevisionItem: {
+            /** Revision Id */
+            revision_id: string;
+            /** Section Id */
+            section_id: string;
+            /** Parent Revision Id */
+            parent_revision_id?: string | null;
+            /** Ast Artifact Id */
+            ast_artifact_id: string;
+            /** Content Hash */
+            content_hash: string;
+            /** Author Kind */
+            author_kind: string;
+            /** Created At */
+            created_at: string;
         };
         /** SectionSummary */
         SectionSummary: {
@@ -1920,6 +2474,34 @@ export interface components {
             uncertainty?: string | null;
             /** Rationale */
             rationale?: string | null;
+        };
+        /** TableRefBlock */
+        TableRefBlock: {
+            /** Block Id */
+            block_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "table_ref";
+            /** Label */
+            label: string;
+            /** Caption */
+            caption: string;
+            /** Headers */
+            headers: string[];
+            /** Rows */
+            rows?: string[][];
+        };
+        /** TextRun */
+        TextRun: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "text";
+            /** Text */
+            text: string;
         };
         /** UpdatePaperRequest */
         UpdatePaperRequest: {
@@ -3350,6 +3932,384 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContributionSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_manuscript_overview_api_v1_projects__project_id__manuscript_sections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManuscriptOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_section_detail_api_v1_projects__project_id__manuscript_sections__section_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManuscriptSectionDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_section_api_v1_projects__project_id__manuscript_sections__section_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManuscriptSectionDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_figure_api_v1_projects__project_id__manuscript_figures_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateFigureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FigureGenerateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_figure_image_api_v1_projects__project_id__manuscript_figures__artifact_id__image_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                artifact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_overview_api_v1_projects__project_id__review_issues_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_review_api_v1_projects__project_id__review_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_review_issue_api_v1_projects__project_id__review_issues__issue_id__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideReviewIssueRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewIssueSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_final_approval_api_v1_projects__project_id__review_final_approval_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalManuscriptApprovalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_manuscript_api_v1_projects__project_id__export_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportBundleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportBundleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_export_bundle_api_v1_projects__project_id__export_bundle__artifact_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                artifact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

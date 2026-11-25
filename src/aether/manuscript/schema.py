@@ -1,4 +1,4 @@
-"""Strict Pydantic AST schema for structured manuscript sections (Ch. 19.2)."""
+"""Strict Pydantic AST schema for structured manuscript sections and outlines (Ch. 19.2)."""
 
 from __future__ import annotations
 
@@ -50,7 +50,40 @@ class Paragraph(BaseModel):
     claim_ids: list[str] = Field(default_factory=list)
 
 
-SectionBlock = Annotated[Heading | Paragraph, Field(discriminator="kind")]
+class FigureRefBlock(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    block_id: str
+    kind: Literal["figure_ref"] = "figure_ref"
+    artifact_id: str
+    label: str = Field(min_length=1)
+    caption: str = Field(min_length=1)
+    is_synthetic: bool = False
+
+
+class TableRefBlock(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    block_id: str
+    kind: Literal["table_ref"] = "table_ref"
+    label: str = Field(min_length=1)
+    caption: str = Field(min_length=1)
+    headers: list[str] = Field(min_length=1)
+    rows: list[list[str]] = Field(default_factory=list)
+
+
+class LimitationBlock(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    block_id: str
+    kind: Literal["limitation"] = "limitation"
+    text: str = Field(min_length=1)
+
+
+SectionBlock = Annotated[
+    Heading | Paragraph | FigureRefBlock | TableRefBlock | LimitationBlock,
+    Field(discriminator="kind"),
+]
 
 
 class SectionDocument(BaseModel):

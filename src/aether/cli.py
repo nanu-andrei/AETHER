@@ -18,6 +18,7 @@ from aether.api.app import create_app
 from aether.config.settings import Settings
 from aether.domain.statuses import CapabilityState
 from aether.services.doctor import run_doctor
+from aether.services.manuscript import ManuscriptAppService
 from aether.services.papers import PaperService
 from aether.services.projects import ProjectService
 from aether.services.retrieval import RetrievalAppService
@@ -356,6 +357,55 @@ def benchmark_rag(
             f"{row.p50_ms:.2f}",
         )
     console.print(table)
+
+
+@app.command("verify")
+def verify_manuscript(
+    project: Annotated[str, typer.Argument(help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Run independent 6-perspective scientific review and compute manuscript approval readiness."""
+    settings = Settings()
+    svc = ManuscriptAppService(settings, repo_root=_repo_root())
+    report = svc.run_review(project)
+    if json_output:
+        typer.echo(json.dumps(report.model_dump(mode="json"), indent=2))
+    else:
+        console.print(
+            f"Manuscript hash: {report.manuscript_hash} | "
+            f"Open blocking issues: {report.open_blocking_count} | "
+            f"Ready for final approval: {report.ready_for_final_approval}"
+        )
+    if report.open_blocking_count > 0:
+        raise typer.Exit(code=1)
+
+
+@app.command("export")
+def export_manuscript(
+    project: Annotated[str, typer.Argument(help="Project slug or ID.")],
+    title: Annotated[str, typer.Option("--title", help="Manuscript title.")] = "AETHER Research Manuscript",
+    mode: Annotated[str, typer.Option("--mode", help="Export mode: draft or verified.")] = "verified",
+    no_pdf: Annotated[bool, typer.Option("--no-pdf", help="Skip LaTeX PDF compilation step.")] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Export sanitized Markdown, LaTeX, BibTeX, figures, and reproducibility manifest bundle."""
+    if mode not in {"draft", "verified"}:
+        raise typer.BadParameter("mode must be 'draft' or 'verified'")
+    settings = Settings()
+    svc = ManuscriptAppService(settings, repo_root=_repo_root())
+    res = svc.export_bundle(
+        project,
+        title=title,
+        mode=mode,  # type: ignore[arg-type]
+        compile_pdf=not no_pdf,
+    )
+    if json_output:
+        typer.echo(json.dumps(res.model_dump(mode="json"), indent=2))
+        return
+    console.print(
+        f"Exported {res.mode} bundle ({res.bundle_artifact_id}) -> {res.output_dir_relative} "
+        f"| files={res.file_count} | compiler={res.compiler_status}"
+    )
 
 
 if __name__ == "__main__":

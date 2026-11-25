@@ -977,6 +977,9 @@ class ProjectRepository:
         content_hash: str,
         author_kind: str,
         claims: list[dict[str, Any]],
+        expected_revision_id: str | None = None,
+        check_concurrency: bool = False,
+        section_status: str = "verified_slice",
     ) -> str:
         revision_id = new_uuid()
         now_iso = utc_now_iso()
@@ -986,6 +989,11 @@ class ProjectRepository:
                 (section_id,),
             ).fetchone()
             parent_rev = str(existing["current_revision_id"]) if existing and existing["current_revision_id"] else None
+            if check_concurrency and expected_revision_id != parent_rev:
+                raise ConflictError(
+                    f"Section '{section_id}' was updated concurrently (expected '{expected_revision_id}', current '{parent_rev}').",
+                    code="revision_conflict",
+                )
             if existing is None:
                 conn.execute(
                     """
@@ -1005,8 +1013,23 @@ class ProjectRepository:
                 (revision_id, section_id, parent_rev, ast_artifact_id, content_hash, author_kind, now_iso),
             )
             conn.execute(
-                "UPDATE sections SET current_revision_id = ?, status = 'verified_slice' WHERE section_id = ?",
-                (revision_id, section_id),
+                "UPDATE sections SET current_revision_id = ?, display_order = ?, status = ? WHERE section_id = ?",
+                (revision_id, display_order, section_status, section_id),
+            )
+            # Invalidate active final_manuscript approvals and mark open review issues stale whenever content changes
+            conn.execute(
+                """
+                UPDATE approvals
+                SET status = 'stale'
+                WHERE kind = 'final_manuscript' AND status IN ('pending', 'approved')
+                """
+            )
+            conn.execute(
+                """
+                UPDATE review_issues
+                SET status = 'stale'
+                WHERE status = 'open'
+                """
             )
             for claim in claims:
                 claim_id = str(claim.get("claim_id") or new_uuid())
@@ -1046,14 +1069,220 @@ class ProjectRepository:
             rows = conn.execute(
                 """
                 SELECT s.section_id, s.kind, s.current_revision_id, s.display_order, s.status,
-                       sr.ast_artifact_id, sr.content_hash, sr.author_kind,
+                       sr.parent_revision_id, sr.ast_artifact_id, sr.content_hash, sr.author_kind, sr.created_at,
                        a.relative_path AS ast_relative_path,
                        (SELECT COUNT(*) FROM claims c WHERE c.revision_id = sr.revision_id) AS claim_count
                 FROM sections s
                 LEFT JOIN section_revisions sr ON sr.revision_id = s.current_revision_id
                 LEFT JOIN artifacts a ON a.artifact_id = sr.ast_artifact_id
-                ORDER BY s.display_order ASC
+                ORDER BY s.display_order ASC, s.section_id ASC
                 """
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_section_detail(self, section_id: str) -> dict[str, Any]:
+        with db_session(self.db_path) as conn:
+            row = conn.execute(
+                """
+                SELECT s.section_id, s.kind, s.current_revision_id, s.display_order, s.status,
+                       sr.parent_revision_id, sr.ast_artifact_id, sr.content_hash, sr.author_kind, sr.created_at,
+                       a.relative_path AS ast_relative_path
+                FROM sections s
+                LEFT JOIN section_revisions sr ON sr.revision_id = s.current_revision_id
+                LEFT JOIN artifacts a ON a.artifact_id = sr.ast_artifact_id
+                WHERE s.section_id = ?
+                """,
+                (section_id,),
+            ).fetchone()
+        if row is None:
+            raise NotFoundError(f"Section '{section_id}' not found", code="section_not_found")
+        return dict(row)
+
+    def list_section_revisions(self, section_id: str, limit: int = 20) -> list[dict[str, Any]]:
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT sr.revision_id, sr.section_id, sr.parent_revision_id, sr.ast_artifact_id,
+                       sr.content_hash, sr.author_kind, sr.created_at,
+                       a.relative_path AS ast_relative_path
+                FROM section_revisions sr
+                JOIN artifacts a ON a.artifact_id = sr.ast_artifact_id
+                WHERE sr.section_id = ?
+                ORDER BY sr.created_at DESC
+                LIMIT ?
+                """,
+                (section_id, limit),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_revision_record(self, revision_id: str) -> dict[str, Any] | None:
+        with db_session(self.db_path) as conn:
+            row = conn.execute(
+                """
+                SELECT sr.revision_id, sr.section_id, sr.parent_revision_id, sr.ast_artifact_id,
+                       sr.content_hash, sr.author_kind, sr.created_at,
+                       a.relative_path AS ast_relative_path
+                FROM section_revisions sr
+                JOIN artifacts a ON a.artifact_id = sr.ast_artifact_id
+                WHERE sr.revision_id = ?
+                """,
+                (revision_id,),
+            ).fetchone()
+        return dict(row) if row is not None else None
+
+    def compute_current_manuscript_hash(self) -> str:
+        sections = self.list_sections()
+        canonical = [
+            {
+                "section_id": s["section_id"],
+                "kind": s["kind"],
+                "display_order": s["display_order"],
+                "revision_id": s["current_revision_id"],
+                "content_hash": s["content_hash"],
+            }
+            for s in sections
+        ]
+        return sha256_json(canonical)
+
+    def ensure_manuscript_run(self) -> str:
+        latest = self.get_latest_run()
+        if latest is not None:
+            return str(latest["run_id"])
+        run_id = new_uuid()
+        self.create_run(
+            run_id=run_id,
+            thread_id=f"manuscript:{self.project_id}",
+            config_hash=sha256_json({"scope": "manuscript_manual", "project_id": self.project_id}),
+            workflow_version="m5.0",
+            policy_version_id=self.get_active_policy_version_id(),
+            run_kind="initial",
+        )
+        return run_id
+
+    def record_review_issues(
+        self,
+        *,
+        run_id: str,
+        issues: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        now_iso = utc_now_iso()
+        with db_session(self.db_path, immediate=True) as conn:
+            conn.execute("UPDATE review_issues SET status = 'stale' WHERE status = 'open'")
+            for item in issues:
+                issue_id = str(item.get("issue_id") or new_uuid())
+                details = dict(item.get("details") or {})
+                details.setdefault("perspective", item.get("perspective", "general"))
+                details.setdefault("created_at", now_iso)
+                conn.execute(
+                    """
+                    INSERT INTO review_issues(
+                        issue_id, run_id, section_revision_id, claim_id, severity, category, status, details_json
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        issue_id,
+                        run_id,
+                        str(item["section_revision_id"]),
+                        item.get("claim_id"),
+                        str(item["severity"]),
+                        str(item["category"]),
+                        str(item.get("status") or "open"),
+                        json.dumps(details, sort_keys=True),
+                    ),
+                )
+        return self.list_review_issues(include_stale=False)
+
+    def list_review_issues(self, *, include_stale: bool = False) -> list[dict[str, Any]]:
+        where_clause = "" if include_stale else "WHERE status != 'stale'"
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                f"""
+                SELECT issue_id, run_id, section_revision_id, claim_id, severity, category, status, details_json
+                FROM review_issues
+                {where_clause}
+                ORDER BY
+                    CASE severity WHEN 'critical' THEN 0 WHEN 'major' THEN 1 WHEN 'minor' THEN 2 ELSE 3 END ASC,
+                    issue_id ASC
+                """
+            ).fetchall()
+        return [
+            {
+                "issue_id": str(r["issue_id"]),
+                "run_id": str(r["run_id"]),
+                "section_revision_id": str(r["section_revision_id"]),
+                "claim_id": str(r["claim_id"]) if r["claim_id"] is not None else None,
+                "severity": str(r["severity"]),
+                "category": str(r["category"]),
+                "status": str(r["status"]),
+                "details": json.loads(str(r["details_json"])),
+            }
+            for r in rows
+        ]
+
+    def decide_review_issue(
+        self,
+        *,
+        issue_id: str,
+        status: str,
+        resolution_note: str | None = None,
+    ) -> dict[str, Any]:
+        if status not in {"resolved", "wont_fix"}:
+            raise ValidationError(f"Unsupported review issue decision '{status}'", code="invalid_issue_decision")
+        with db_session(self.db_path, immediate=True) as conn:
+            row = conn.execute("SELECT * FROM review_issues WHERE issue_id = ?", (issue_id,)).fetchone()
+            if row is None:
+                raise NotFoundError(f"Review issue '{issue_id}' not found", code="review_issue_not_found")
+            details = json.loads(str(row["details_json"]))
+            details["resolution_note"] = (resolution_note or "").strip()
+            details["resolved_at"] = utc_now_iso()
+            conn.execute(
+                "UPDATE review_issues SET status = ?, details_json = ? WHERE issue_id = ?",
+                (status, json.dumps(details, sort_keys=True), issue_id),
+            )
+        matches = [item for item in self.list_review_issues(include_stale=True) if item["issue_id"] == issue_id]
+        return matches[0]
+
+    def get_latest_approval_for_kind(
+        self,
+        *,
+        kind: ApprovalKind,
+        target_hash: str | None = None,
+    ) -> ApprovalRecord | None:
+        with db_session(self.db_path) as conn:
+            if target_hash is not None:
+                row = conn.execute(
+                    """
+                    SELECT * FROM approvals
+                    WHERE kind = ? AND target_hash = ?
+                    ORDER BY created_at DESC LIMIT 1
+                    """,
+                    (kind.value, target_hash),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    """
+                    SELECT * FROM approvals
+                    WHERE kind = ?
+                    ORDER BY created_at DESC LIMIT 1
+                    """,
+                    (kind.value,),
+                ).fetchone()
+        return self._row_to_approval(row) if row is not None else None
+
+    def list_artifacts_by_kinds(self, kinds: tuple[str, ...]) -> list[dict[str, Any]]:
+        if not kinds:
+            return []
+        placeholders = ",".join("?" for _ in kinds)
+        with db_session(self.db_path) as conn:
+            rows = conn.execute(
+                f"""
+                SELECT artifact_id, kind, relative_path, sha256, bytes, producer_stage, created_at
+                FROM artifacts
+                WHERE kind IN ({placeholders})
+                ORDER BY created_at DESC
+                """,
+                kinds,
             ).fetchall()
         return [dict(r) for r in rows]
 
