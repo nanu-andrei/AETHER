@@ -661,3 +661,47 @@ class ExportBundleResponse(StrictRecord):
     output_dir_relative: str
 
 
+class GraphStatusResponse(StrictRecord):
+    project_id: str
+    generation_id: str
+    backend_kind: Literal["ladybug", "sqlite_adjacency"]
+    ladybug_native_loaded: bool
+    highwater_seq: int
+    node_count: int
+    edge_count: int
+    rebuilt: bool = False
+    replayed_events: int = 0
+
+
+class GraphNeighborhoodResponse(StrictRecord):
+    project_id: str
+    generation_id: str
+    backend_kind: Literal["ladybug", "sqlite_adjacency"]
+    nodes: list[dict[str, Any]] = Field(default_factory=list)
+    edges: list[dict[str, Any]] = Field(default_factory=list)
+    truncated: bool = False
+    latency_ms: float = 0.0
+
+
+class MemoryOverviewResponse(StrictRecord):
+    project_id: str
+    status: GraphStatusResponse
+    snapshots: list[dict[str, Any]] = Field(default_factory=list)
+    branches: list[dict[str, Any]] = Field(default_factory=list)
+    revision_plans: list[dict[str, Any]] = Field(default_factory=list)
+    policies: list[dict[str, Any]] = Field(default_factory=list)
+    lessons: list[dict[str, Any]] = Field(default_factory=list)
+    evaluations: list[dict[str, Any]] = Field(default_factory=list)
+    feedback: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class ObsidianExportResponse(StrictRecord):
+    project_id: str
+    vault_root: str
+    file_count: int
+    preserved_user_notes_dir: str
+    exported_at: str
+    files: list[str] = Field(default_factory=list)
+
+
+

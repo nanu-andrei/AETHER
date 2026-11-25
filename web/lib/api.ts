@@ -41,6 +41,11 @@ export type FigureGenerateResponse = components["schemas"]["FigureGenerateRespon
 export type ReviewIssueSummary = components["schemas"]["ReviewIssueSummary"];
 export type ReviewOverviewResponse = components["schemas"]["ReviewOverviewResponse"];
 export type ExportBundleResponse = components["schemas"]["ExportBundleResponse"];
+export type GraphStatusResponse = components["schemas"]["GraphStatusResponse"];
+export type GraphNeighborhoodResponse = components["schemas"]["GraphNeighborhoodResponse"];
+export type MemoryOverviewResponse = components["schemas"]["MemoryOverviewResponse"];
+export type ObsidianExportResponse = components["schemas"]["ObsidianExportResponse"];
+export type MemoryContextSummary = components["schemas"]["MemoryContext"];
 
 export class ApiProblemError extends Error {
   status: number;
@@ -743,6 +748,201 @@ export function exportManuscriptBundle(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     },
+    true,
+  );
+}
+
+export function fetchMemoryOverview(projectId: string): Promise<MemoryOverviewResponse> {
+  return apiRequest<MemoryOverviewResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/overview`,
+  );
+}
+
+export function fetchMemoryGraph(
+  projectId: string,
+  params?: { root_id?: string; max_hops?: number },
+): Promise<GraphNeighborhoodResponse> {
+  const sp = new URLSearchParams();
+  if (params?.root_id) sp.set("root_id", params.root_id);
+  if (params?.max_hops) sp.set("max_hops", String(params.max_hops));
+  const qs = sp.toString() ? `?${sp.toString()}` : "";
+  return apiRequest<GraphNeighborhoodResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/graph${qs}`,
+  );
+}
+
+export function rebuildMemoryGraph(projectId: string): Promise<GraphStatusResponse> {
+  return apiRequest<GraphStatusResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/rebuild`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function recallProjectMemory(
+  projectId: string,
+  input: { target_section_id?: string | null; query?: string | null },
+): Promise<MemoryContextSummary> {
+  return apiRequest<MemoryContextSummary>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/recall`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function createMemorySnapshot(
+  projectId: string,
+  branchName = "main",
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/snapshots`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ branch_name: branchName }),
+    },
+    true,
+  );
+}
+
+export function compareMemorySnapshots(
+  projectId: string,
+  oldSnapshotId: string,
+  newSnapshotId: string,
+): Promise<Record<string, unknown>> {
+  const sp = new URLSearchParams({
+    old_snapshot_id: oldSnapshotId,
+    new_snapshot_id: newSnapshotId,
+  });
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/snapshots/compare?${sp.toString()}`,
+  );
+}
+
+export function submitRevisionPlanRequest(
+  projectId: string,
+  input: {
+    base_snapshot_id: string;
+    request_text: string;
+    target_section_ids: string[];
+    expected_main_head_id?: string | null;
+  },
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/revisions/request`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function recordMemoryFeedback(
+  projectId: string,
+  input: {
+    target_kind: "ManuscriptSnapshot" | "SectionRevision" | "ReviewIssue" | "Decision";
+    target_id: string;
+    category: string;
+    decision: string;
+    notes: string;
+  },
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/feedback`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function proposeMemoryLesson(
+  projectId: string,
+  input: { task_family: string; category: string; lesson_text: string },
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/lessons`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function proposePolicyCandidate(
+  projectId: string,
+  config: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/policies`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ config }),
+    },
+    true,
+  );
+}
+
+export function evaluatePolicyCandidate(
+  projectId: string,
+  candidatePolicyId: string,
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/policies/evaluate`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ candidate_policy_id: candidatePolicyId }),
+    },
+    true,
+  );
+}
+
+export function activatePolicyCandidate(
+  projectId: string,
+  input: { candidate_policy_id: string; expected_policy_hash: string; note?: string },
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/policies/activate`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function rollbackPolicyVersion(
+  projectId: string,
+  input: { target_policy_id: string; reason?: string },
+): Promise<Record<string, unknown>> {
+  return apiRequest<Record<string, unknown>>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/policies/rollback`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function exportMemoryVault(projectId: string): Promise<ObsidianExportResponse> {
+  return apiRequest<ObsidianExportResponse>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/memory/vault/export`,
+    { method: "POST" },
     true,
   );
 }

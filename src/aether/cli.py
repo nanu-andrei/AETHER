@@ -19,6 +19,7 @@ from aether.config.settings import Settings
 from aether.domain.statuses import CapabilityState
 from aether.services.doctor import run_doctor
 from aether.services.manuscript import ManuscriptAppService
+from aether.services.memory import MemoryAppService
 from aether.services.papers import PaperService
 from aether.services.projects import ProjectService
 from aether.services.retrieval import RetrievalAppService
@@ -33,9 +34,15 @@ app = typer.Typer(
 db_app = typer.Typer(help="Database migration utilities.")
 projects_app = typer.Typer(help="Manage isolated local research projects.")
 benchmark_app = typer.Typer(help="Evaluation benchmarks.")
+memory_app = typer.Typer(help="Mnemosyne graph memory diagnostics, rebuilds, and Obsidian vault export.")
+revisions_app = typer.Typer(help="Manuscript snapshot ancestry and diff comparison.")
+policy_app = typer.Typer(help="Controlled policy evaluation and rollback.")
 app.add_typer(db_app, name="db")
 app.add_typer(projects_app, name="projects")
 app.add_typer(benchmark_app, name="benchmark")
+app.add_typer(memory_app, name="memory")
+app.add_typer(revisions_app, name="revisions")
+app.add_typer(policy_app, name="policy")
 
 console = Console()
 
@@ -406,6 +413,113 @@ def export_manuscript(
         f"Exported {res.mode} bundle ({res.bundle_artifact_id}) -> {res.output_dir_relative} "
         f"| files={res.file_count} | compiler={res.compiler_status}"
     )
+
+
+@memory_app.command("status")
+def memory_status(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Inspect Mnemosyne graph projection generation, outbox lag, and backend engine."""
+    res = MemoryAppService(Settings(), repo_root=_repo_root()).get_status(project)
+    if json_output:
+        typer.echo(json.dumps(res.model_dump(mode="json"), indent=2))
+        return
+    console.print(
+        f"Graph {res.generation_id} | backend={res.backend_kind} | nodes={res.node_count} | "
+        f"edges={res.edge_count} | highwater_seq={res.highwater_seq}"
+    )
+
+
+@memory_app.command("rebuild")
+def memory_rebuild(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Rebuild Mnemosyne derived graph generation from canonical SQLite state."""
+    res = MemoryAppService(Settings(), repo_root=_repo_root()).get_status(project, force_rebuild=True)
+    if json_output:
+        typer.echo(json.dumps(res.model_dump(mode="json"), indent=2))
+        return
+    console.print(f"Rebuilt graph generation {res.generation_id}: {res.node_count} nodes, {res.edge_count} edges.")
+
+
+@memory_app.command("export-obsidian")
+def memory_export_obsidian(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Export read-only Obsidian Markdown projection preserving author Notes/."""
+    res = MemoryAppService(Settings(), repo_root=_repo_root()).export_vault(project)
+    if json_output:
+        typer.echo(json.dumps(res.model_dump(mode="json"), indent=2))
+        return
+    console.print(f"Exported {res.file_count} Markdown notes to {res.vault_root} (preserved {res.preserved_user_notes_dir}).")
+
+
+@revisions_app.command("list")
+def revisions_list(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """List immutable manuscript snapshots and branches."""
+    ov = MemoryAppService(Settings(), repo_root=_repo_root()).get_overview(project)
+    if json_output:
+        typer.echo(json.dumps({"snapshots": ov.snapshots, "branches": ov.branches}, indent=2))
+        return
+    for s in ov.snapshots:
+        console.print(f"{s['snapshot_id']} | hash={str(s['snapshot_hash'])[:12]} | branch={s['branch_id']}")
+
+
+@revisions_app.command("compare")
+def revisions_compare(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    old_id: Annotated[str, typer.Option("--old", help="Older snapshot ID.")],
+    new_id: Annotated[str, typer.Option("--new", help="Newer snapshot ID.")],
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Compare two manuscript snapshots deterministically."""
+    diff = MemoryAppService(Settings(), repo_root=_repo_root()).compare_snapshots(
+        project, old_snapshot_id=old_id, new_snapshot_id=new_id
+    )
+    if json_output:
+        typer.echo(json.dumps(diff, indent=2))
+        return
+    console.print(f"Changed sections: {diff['changed_sections']} | Unchanged: {diff['unchanged_sections']}")
+
+
+@policy_app.command("evaluate")
+def policy_evaluate(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    candidate: Annotated[str, typer.Option("--candidate", help="Candidate policy_version_id.")],
+    baseline: Annotated[str | None, typer.Option("--baseline", help="Baseline policy_version_id.")] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Evaluate candidate PolicyVersion against frozen holdout metrics without self-activation."""
+    res = MemoryAppService(Settings(), repo_root=_repo_root()).evaluate_policy(
+        project, candidate_policy_id=candidate, baseline_policy_id=baseline
+    )
+    if json_output:
+        typer.echo(json.dumps(res, indent=2))
+        return
+    console.print(f"Evaluation {res['evaluation_id']}: verdict={res['verdict']} | state={res['policy_state']}")
+
+
+@policy_app.command("rollback")
+def policy_rollback(
+    project: Annotated[str, typer.Option("--project", help="Project slug or ID.")],
+    target: Annotated[str, typer.Option("--target", help="Target safe policy_version_id.")],
+    reason: Annotated[str, typer.Option("--reason", help="Audit reason for rollback.")] = "Human-triggered safe policy rollback",
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON output.")] = False,
+) -> None:
+    """Auditably roll back active policy and pause runs pinned to revoked policy."""
+    res = MemoryAppService(Settings(), repo_root=_repo_root()).rollback_policy(
+        project, target_policy_id=target, reason=reason
+    )
+    if json_output:
+        typer.echo(json.dumps(res, indent=2))
+        return
+    console.print(f"Rolled back policy to {res['active_policy_id']} (revoked {res['revoked_policy_id']}).")
 
 
 if __name__ == "__main__":

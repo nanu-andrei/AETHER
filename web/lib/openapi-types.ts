@@ -817,6 +817,295 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/memory/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Memory Overview */
+        get: operations["get_memory_overview_api_v1_projects__project_id__memory_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Memory Status */
+        get: operations["get_memory_status_api_v1_projects__project_id__memory_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rebuild Memory Graph */
+        post: operations["rebuild_memory_graph_api_v1_projects__project_id__memory_rebuild_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Memory Graph */
+        get: operations["get_memory_graph_api_v1_projects__project_id__memory_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recall Memory */
+        post: operations["recall_memory_api_v1_projects__project_id__memory_recall_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Snapshot */
+        post: operations["create_snapshot_api_v1_projects__project_id__memory_snapshots_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/snapshots/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare Snapshot Pair */
+        get: operations["compare_snapshot_pair_api_v1_projects__project_id__memory_snapshots_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/revisions/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Revision */
+        post: operations["request_revision_api_v1_projects__project_id__memory_revisions_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/revisions/candidate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Revision Candidate */
+        post: operations["apply_revision_candidate_api_v1_projects__project_id__memory_revisions_candidate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/revisions/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Revision Approval */
+        post: operations["decide_revision_approval_api_v1_projects__project_id__memory_revisions_decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Memory Feedback */
+        post: operations["add_memory_feedback_api_v1_projects__project_id__memory_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Lesson */
+        post: operations["propose_lesson_api_v1_projects__project_id__memory_lessons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Policy */
+        post: operations["propose_policy_api_v1_projects__project_id__memory_policies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/policies/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evaluate Policy */
+        post: operations["evaluate_policy_api_v1_projects__project_id__memory_policies_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/policies/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate Policy */
+        post: operations["activate_policy_api_v1_projects__project_id__memory_policies_activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/policies/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rollback Policy */
+        post: operations["rollback_policy_api_v1_projects__project_id__memory_policies_rollback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/memory/vault/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export Vault */
+        post: operations["export_vault_api_v1_projects__project_id__memory_vault_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -849,6 +1138,35 @@ export interface components {
              * @default
              */
             detail: string;
+        };
+        /** ActivatePolicyBody */
+        ActivatePolicyBody: {
+            /** Candidate Policy Id */
+            candidate_policy_id: string;
+            /** Expected Policy Hash */
+            expected_policy_hash: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** ApplyCandidateBody */
+        ApplyCandidateBody: {
+            /** Request Id */
+            request_id: string;
+            /** Section Id */
+            section_id: string;
+            /** Section Kind */
+            section_kind: string;
+            /** Title */
+            title: string;
+            /** Blocks */
+            blocks: (components["schemas"]["Heading"] | components["schemas"]["Paragraph"] | components["schemas"]["FigureRefBlock"] | components["schemas"]["TableRefBlock"] | components["schemas"]["LimitationBlock"])[];
+            /**
+             * Is Synthetic
+             * @default false
+             */
+            is_synthetic: boolean;
+            /** Expected Section Revision Id */
+            expected_section_revision_id?: string | null;
         };
         /** ApprovalDecisionRequest */
         ApprovalDecisionRequest: {
@@ -1185,6 +1503,14 @@ export interface components {
              */
             simulate_quota_hold: boolean;
         };
+        /** CreateSnapshotRequest */
+        CreateSnapshotRequest: {
+            /**
+             * Branch Name
+             * @default main
+             */
+            branch_name: string;
+        };
         /** DatasetColumnItem */
         DatasetColumnItem: {
             /** Name */
@@ -1220,6 +1546,22 @@ export interface components {
             pii_flagged_columns: string[];
             /** Source Id */
             source_id?: string | null;
+        };
+        /** DecideCandidateBody */
+        DecideCandidateBody: {
+            /** Candidate Snapshot Id */
+            candidate_snapshot_id: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "rejected";
+            /** Expected Snapshot Hash */
+            expected_snapshot_hash: string;
+            /** Expected Main Head Id */
+            expected_main_head_id?: string | null;
+            /** Note */
+            note?: string | null;
         };
         /** DecideReviewIssueRequest */
         DecideReviewIssueRequest: {
@@ -1298,6 +1640,13 @@ export interface components {
             created_at: string;
             /** Dedupe Key */
             dedupe_key: string;
+        };
+        /** EvaluatePolicyBody */
+        EvaluatePolicyBody: {
+            /** Candidate Policy Id */
+            candidate_policy_id: string;
+            /** Baseline Policy Id */
+            baseline_policy_id?: string | null;
         };
         /** EvidenceListResponse */
         EvidenceListResponse: {
@@ -1514,6 +1863,66 @@ export interface components {
              * @default Deterministic Experiment Metrics
              */
             title: string;
+        };
+        /** GraphNeighborhoodResponse */
+        GraphNeighborhoodResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Generation Id */
+            generation_id: string;
+            /**
+             * Backend Kind
+             * @enum {string}
+             */
+            backend_kind: "ladybug" | "sqlite_adjacency";
+            /** Nodes */
+            nodes?: {
+                [key: string]: unknown;
+            }[];
+            /** Edges */
+            edges?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+            /**
+             * Latency Ms
+             * @default 0
+             */
+            latency_ms: number;
+        };
+        /** GraphStatusResponse */
+        GraphStatusResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Generation Id */
+            generation_id: string;
+            /**
+             * Backend Kind
+             * @enum {string}
+             */
+            backend_kind: "ladybug" | "sqlite_adjacency";
+            /** Ladybug Native Loaded */
+            ladybug_native_loaded: boolean;
+            /** Highwater Seq */
+            highwater_seq: number;
+            /** Node Count */
+            node_count: number;
+            /** Edge Count */
+            edge_count: number;
+            /**
+             * Rebuilt
+             * @default false
+             */
+            rebuilt: boolean;
+            /**
+             * Replayed Events
+             * @default 0
+             */
+            replayed_events: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1733,6 +2142,128 @@ export interface components {
              */
             revisions: components["schemas"]["SectionRevisionItem"][];
         };
+        /** MemoryContext */
+        MemoryContext: {
+            /** Project Id */
+            project_id: string;
+            /** Base Snapshot Hash */
+            base_snapshot_hash?: string | null;
+            /** Policy Version Id */
+            policy_version_id: string;
+            /** Graph Generation Id */
+            graph_generation_id: string;
+            /** Projected Through */
+            projected_through: number;
+            /**
+             * Backend Kind
+             * @enum {string}
+             */
+            backend_kind: "ladybug" | "sqlite_adjacency";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "no_prior_history" | "blocked";
+            /**
+             * Verified Evidence Ids
+             * @default []
+             */
+            verified_evidence_ids: string[];
+            /**
+             * Relevant Issue Ids
+             * @default []
+             */
+            relevant_issue_ids: string[];
+            /**
+             * Conflicting Evidence Ids
+             * @default []
+             */
+            conflicting_evidence_ids: string[];
+            /**
+             * Prior Decision Ids
+             * @default []
+             */
+            prior_decision_ids: string[];
+            /**
+             * Approved Lesson Version Ids
+             * @default []
+             */
+            approved_lesson_version_ids: string[];
+            /**
+             * Historical Rejected Claim Ids
+             * @default []
+             */
+            historical_rejected_claim_ids: string[];
+            /**
+             * Excluded Ids And Reasons
+             * @default []
+             */
+            excluded_ids_and_reasons: [
+                string,
+                string
+            ][];
+            /**
+             * Graph Paths
+             * @default []
+             */
+            graph_paths: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+        };
+        /** MemoryOverviewResponse */
+        MemoryOverviewResponse: {
+            /** Project Id */
+            project_id: string;
+            status: components["schemas"]["GraphStatusResponse"];
+            /** Snapshots */
+            snapshots?: {
+                [key: string]: unknown;
+            }[];
+            /** Branches */
+            branches?: {
+                [key: string]: unknown;
+            }[];
+            /** Revision Plans */
+            revision_plans?: {
+                [key: string]: unknown;
+            }[];
+            /** Policies */
+            policies?: {
+                [key: string]: unknown;
+            }[];
+            /** Lessons */
+            lessons?: {
+                [key: string]: unknown;
+            }[];
+            /** Evaluations */
+            evaluations?: {
+                [key: string]: unknown;
+            }[];
+            /** Feedback */
+            feedback?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** ObsidianExportResponse */
+        ObsidianExportResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Vault Root */
+            vault_root: string;
+            /** File Count */
+            file_count: number;
+            /** Preserved User Notes Dir */
+            preserved_user_notes_dir: string;
+            /** Exported At */
+            exported_at: string;
+            /** Files */
+            files?: string[];
+        };
         /** PaperListResponse */
         PaperListResponse: {
             /** Items */
@@ -1873,6 +2404,48 @@ export interface components {
             /** Claim Ids */
             claim_ids?: string[];
         };
+        /**
+         * PolicyConfigSpec
+         * @description Strictly bounded procedural configuration (never allows arbitrary code, URLs, or threshold weakening).
+         */
+        PolicyConfigSpec: {
+            /**
+             * Dense Candidates
+             * @default 25
+             */
+            dense_candidates: number;
+            /**
+             * Lexical Candidates
+             * @default 25
+             */
+            lexical_candidates: number;
+            /**
+             * Final Chunks
+             * @default 8
+             */
+            final_chunks: number;
+            /**
+             * Max Retrieval Rounds
+             * @default 2
+             */
+            max_retrieval_rounds: number;
+            /**
+             * Query Expansion
+             * @default none
+             * @enum {string}
+             */
+            query_expansion: "none" | "decompose_by_method_and_limitations";
+            /**
+             * Review Checklists
+             * @default [
+             *       "verify_synthetic_disclosure",
+             *       "require_limitation_block"
+             *     ]
+             */
+            review_checklists: ("distinguish_motion_from_occupancy" | "verify_synthetic_disclosure" | "require_limitation_block")[];
+            /** Prompt Addendum */
+            prompt_addendum?: string | null;
+        };
         /** ProjectListResponse */
         ProjectListResponse: {
             /** Items */
@@ -1935,11 +2508,65 @@ export interface components {
             /** Run Id */
             run_id?: string | null;
         };
+        /** ProposeLessonBody */
+        ProposeLessonBody: {
+            /** Task Family */
+            task_family: string;
+            /** Category */
+            category: string;
+            /** Lesson Text */
+            lesson_text: string;
+            /** Applicability */
+            applicability?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Risk
+             * @default low
+             * @enum {string}
+             */
+            risk: "low" | "medium" | "high";
+            /**
+             * Scope
+             * @default project
+             * @enum {string}
+             */
+            scope: "project" | "shared_sanitized";
+        };
+        /** ProposePolicyBody */
+        ProposePolicyBody: {
+            config: components["schemas"]["PolicyConfigSpec"];
+            /** Parent Policy Id */
+            parent_policy_id?: string | null;
+        };
         /**
          * ProviderConfigState
          * @enum {string}
          */
         ProviderConfigState: "unconfigured" | "configured_unverified" | "verified" | "unavailable" | "quota_hold";
+        /** RecallRequest */
+        RecallRequest: {
+            /** Target Section Id */
+            target_section_id?: string | null;
+            /** Query */
+            query?: string | null;
+        };
+        /** RecordFeedbackBody */
+        RecordFeedbackBody: {
+            /**
+             * Target Kind
+             * @enum {string}
+             */
+            target_kind: "ManuscriptSnapshot" | "SectionRevision" | "ReviewIssue" | "Decision";
+            /** Target Id */
+            target_id: string;
+            /** Category */
+            category: string;
+            /** Decision */
+            decision: string;
+            /** Notes */
+            notes: string;
+        };
         /** RegisterManualPaperRequest */
         RegisterManualPaperRequest: {
             /** Title */
@@ -2185,6 +2812,27 @@ export interface components {
              */
             ready_for_final_approval: boolean;
             final_approval?: components["schemas"]["ApprovalRecord"] | null;
+        };
+        /** RevisionRequestBody */
+        RevisionRequestBody: {
+            /** Base Snapshot Id */
+            base_snapshot_id: string;
+            /** Request Text */
+            request_text: string;
+            /** Target Section Ids */
+            target_section_ids: string[];
+            /** Expected Main Head Id */
+            expected_main_head_id?: string | null;
+        };
+        /** RollbackPolicyBody */
+        RollbackPolicyBody: {
+            /** Target Policy Id */
+            target_policy_id: string;
+            /**
+             * Reason
+             * @default Human-triggered safe policy rollback
+             */
+            reason: string;
         };
         /** RunDetailResponse */
         RunDetailResponse: {
@@ -4310,6 +4958,629 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_memory_overview_api_v1_projects__project_id__memory_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_memory_status_api_v1_projects__project_id__memory_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rebuild_memory_graph_api_v1_projects__project_id__memory_rebuild_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_memory_graph_api_v1_projects__project_id__memory_graph_get: {
+        parameters: {
+            query?: {
+                root_id?: string | null;
+                max_hops?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphNeighborhoodResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recall_memory_api_v1_projects__project_id__memory_recall_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryContext"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_snapshot_api_v1_projects__project_id__memory_snapshots_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSnapshotRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_snapshot_pair_api_v1_projects__project_id__memory_snapshots_compare_get: {
+        parameters: {
+            query: {
+                old_snapshot_id: string;
+                new_snapshot_id: string;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_revision_api_v1_projects__project_id__memory_revisions_request_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisionRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_revision_candidate_api_v1_projects__project_id__memory_revisions_candidate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyCandidateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_revision_approval_api_v1_projects__project_id__memory_revisions_decide_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideCandidateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_memory_feedback_api_v1_projects__project_id__memory_feedback_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordFeedbackBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_lesson_api_v1_projects__project_id__memory_lessons_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeLessonBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_policy_api_v1_projects__project_id__memory_policies_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposePolicyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluate_policy_api_v1_projects__project_id__memory_policies_evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluatePolicyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_policy_api_v1_projects__project_id__memory_policies_activate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivatePolicyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rollback_policy_api_v1_projects__project_id__memory_policies_rollback_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RollbackPolicyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_vault_api_v1_projects__project_id__memory_vault_export_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-CSRF-Token"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObsidianExportResponse"];
                 };
             };
             /** @description Validation Error */

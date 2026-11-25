@@ -32,10 +32,10 @@ All unchecked except verified completed milestones. Work in order; each complete
   - Chapters: 8, 19, 23
   - Exit: AST authoring with optimistic revision locking (`409` conflict) and automatic stale approval/issue invalidation (`manuscript/authoring.py`), verified BibTeX key/retraction guard (`manuscript/bibtex.py`), deterministic Matplotlib Okabe-Ito PNG+SVG figures (`manuscript/figures.py`), safe escaped LaTeX (`-no-shell-escape`, honest `"compiler_unavailable"` when `xelatex`/`pdflatex` absent) (`manuscript/latex.py`), 6-perspective scientific peer review (`manuscript/review.py`), hard verified export gate & zip-slip-safe bundle (`manuscript/export.py`), REST routes (`/manuscript/*`, `/review/*`, `/export/*`), CLI `verify`/`export`, **UI-06 Manuscript Studio** (`/manuscript/` with TipTap), and **UI-07 Review Tribunal** (`/review/`) (`68` offline tests + `6/6` Playwright E2E PASS).
 
-- [ ] **M6 — Graph memory and controlled evolution**
-  - Skills: graph-memory
+- [x] **M6 — Graph memory and controlled evolution** *(verified 2026-11-25)*
+  - Skills: graph-memory, backend-engineering, frontend-engineering
   - Chapters: 28–35
-  - Exit: Restart revision, recall test, graph rebuild, frozen evaluation and approved rollback.
+  - Exit: Dual graph projection (`LadybugGraphStore` probe + rebuildable isolated `SqliteAdjacencyGraphStore` fallback meeting `<= 300ms` 10k-node/50k-edge neighborhood p95 SLA), crash-safe outbox & corrupt-graph quarantine rebuild (`memory/projection.py`), mandatory pre-revision recall + canonical SQLite hydration (`memory/recall.py`), optimistic branching/compare-and-swap revisions/injection guards (`memory/revisions.py`), frozen holdout policy evaluation/exact-hash approval/rollback pausing pinned runs (`memory/evolution.py`), Obsidian Markdown exporter preserving `Notes/` (`memory/vault.py`), `/memory/*` API + CLI `memory`/`revisions`/`policy` subcommands, and **UI-09 Mnemosyne Atlas** (`/memory/` with `@xyflow/react`) (`73` offline tests + `7/7` Playwright E2E PASS).
 
 - [ ] **M7 — Publication craft**
   - Skills: scientific-integrity, rag-engineering
